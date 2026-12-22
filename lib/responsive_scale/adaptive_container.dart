@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'container_query.dart';
 
 /// A simplified declarative wrapper around [ContainerQuery] that displays

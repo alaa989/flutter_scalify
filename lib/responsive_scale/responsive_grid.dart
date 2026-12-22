@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import '../responsive_scale/responsive_extensions.dart';
 import 'scalify_provider.dart';
 

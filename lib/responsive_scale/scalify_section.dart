@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'scalify_config.dart';
 import 'scalify_provider.dart';
 

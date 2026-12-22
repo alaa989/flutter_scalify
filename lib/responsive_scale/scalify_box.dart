@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 /// Defines how [ScalifyBox] should scale its content relative to its constraints.
 enum ScalifyFit {

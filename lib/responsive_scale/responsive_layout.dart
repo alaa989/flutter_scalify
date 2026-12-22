@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'responsive_extensions.dart';
 
 /// A widget that builds different layouts based on the screen orientation.

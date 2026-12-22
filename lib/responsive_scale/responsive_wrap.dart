@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'responsive_extensions.dart';
 
 /// A smart wrapping widget that displays children horizontally and
