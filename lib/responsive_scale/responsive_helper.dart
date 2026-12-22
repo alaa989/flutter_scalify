@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'scalify_config.dart';
+
 import 'responsive_data.dart';
+import 'scalify_config.dart';
 
 /// Helper class containing utility methods for responsive logic.
 class ResponsiveHelper {

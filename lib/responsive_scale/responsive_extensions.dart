@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'scalify_provider.dart';
-import 'responsive_data.dart';
+
 import 'global_responsive.dart';
+import 'responsive_data.dart';
 import 'responsive_helper.dart';
+import 'scalify_provider.dart';
 
 /// Context extension for accessing Responsive Data and Helpers
 extension ResponsiveContext on BuildContext {

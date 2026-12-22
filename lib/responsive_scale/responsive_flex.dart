@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+
+import '../responsive_scale/responsive_data.dart';
 import '../responsive_scale/responsive_extensions.dart';
 import 'scalify_provider.dart';
-import '../responsive_scale/responsive_data.dart';
 
 /// A smart widget that switches between [Row] and [Column].
 class ResponsiveFlex extends StatelessWidget {

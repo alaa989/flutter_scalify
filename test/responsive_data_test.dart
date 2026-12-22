@@ -1,7 +1,8 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_scalify/flutter_scalify.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('ResponsiveData', () {

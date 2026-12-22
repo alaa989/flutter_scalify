@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:ui' as ui;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+
+import 'global_responsive.dart';
 import 'responsive_data.dart';
 import 'scalify_config.dart';
-import 'global_responsive.dart';
 
 /// Internal rebuild aspects used by [InheritedModel].
 /// Improves performance by limiting widget rebuilds.
@@ -199,7 +201,7 @@ class _ScalifyProviderState extends State<ScalifyProvider>
   }
 
   void _showMigrationDialog(BuildContext context) {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Scalify: Migration Alert'),

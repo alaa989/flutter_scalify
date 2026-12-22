@@ -1,5 +1,3 @@
-// ignore_for_file: deprecated_member_use
-
 import 'package:flutter/material.dart';
 import 'package:flutter_scalify/flutter_scalify.dart';
 
@@ -1180,7 +1178,7 @@ class _ScalifyBoxGridItem extends StatelessWidget {
             borderRadius: ls.br(12),
             boxShadow: [
               BoxShadow(
-                  color: Colors.black.withOpacity(0.04),
+                  color: Colors.black.withAlpha(10),
                   blurRadius: ls.s(8),
                   offset: Offset(0, ls.s(4)))
             ],
@@ -2033,7 +2031,7 @@ class _TabListPage extends StatelessWidget {
                       borderRadius: BorderRadius.circular(8),
                       onTap: () {
                         // Push detail page — sidebar stays fixed!
-                        navKey.currentState?.push(MaterialPageRoute(
+                        navKey.currentState?.push(MaterialPageRoute<void>(
                           builder: (_) => _TabDetailPage(
                             parentLabel: label,
                             itemIndex: index,

@@ -1,7 +1,9 @@
 import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_scalify/flutter_scalify.dart';
+import 'package:flutter_test/flutter_test.dart';
+
 import 'test_helpers.dart';
 
 // A 1x1 transparent PNG encoded as bytes — works in test without real assets.
