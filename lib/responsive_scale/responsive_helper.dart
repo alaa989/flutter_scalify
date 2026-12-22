@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'responsive_data.dart';
-import 'scalify_config.dart';
+import 'scalify_provider.dart';
 
 /// Helper class containing utility methods for responsive logic.
 class ResponsiveHelper {
@@ -11,19 +11,10 @@ class ResponsiveHelper {
   /// Creates a [ResponsiveHelper] with the given [data].
   ResponsiveHelper.fromData(this.data);
 
-  /// Creates a [ResponsiveHelper] from the current [context].
-  ///
-  /// **Note:** This factory uses the default [ScalifyConfig] and does not
-  /// inherit the config from [ScalifyProvider]. For config-aware behavior,
-  /// use `context.responsiveHelper` instead.
-  factory ResponsiveHelper.fromContext(BuildContext context) {
-    const config = ScalifyConfig();
-    final mq = MediaQuery.maybeOf(context);
-    return ResponsiveHelper.fromData(
-      ResponsiveData.maybeFromMediaQuery(mq, config) ??
-          ResponsiveData.atDesignSize(config),
-    );
-  }
+  /// Creates a [ResponsiveHelper] with the data of the nearest [ScalifyProvider],
+  /// like `context.responsiveHelper`.
+  factory ResponsiveHelper.fromContext(BuildContext context) =>
+      ResponsiveHelper.fromData(ScalifyProvider.of(context));
 
   /// Returns the current screen type (mobile, tablet, desktop, etc.).
   ScreenType get screenType => data.screenType;

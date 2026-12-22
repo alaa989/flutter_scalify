@@ -16,9 +16,7 @@ class MyApp extends StatelessWidget {
         designHeight: 812,
         minScale: 0.5,
         maxScale: 3.0,
-        debounceWindowMillis: 16,
         minWidth: 160,
-        enableGranularNotifications: true,
         // The design token spacing system
         spacing: SpacingScale(xs: 4, sm: 8, md: 16, lg: 24, xl: 32, xxl: 48),
       ),

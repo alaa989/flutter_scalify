@@ -77,6 +77,22 @@ void main() {
       expect(Spacing.sm.insets.left, 6 * 1.04);
     });
 
+    testWidgets('applies at once, and ends with its provider', (tester) async {
+      final harness = Harness(tester, size: phone);
+      await harness.pumpApp(const Center(child: _Gap()));
+      final gap = find.byType(_Gap);
+      expect(tester.getSize(gap).width, closeTo(4.16, 0.001));
+
+      await harness.setConfig(
+        const ScalifyConfig(spacing: SpacingScale(xs: 99)),
+      );
+      expect(tester.getSize(gap).width, closeTo(102.96, 0.001));
+
+      await harness.pumpWidget(const SizedBox());
+      expect(Spacing.xs.value, 4);
+      harness.expectNoLayoutErrors();
+    });
+
     testWidgets('has default sizes', (tester) async {
       final harness = Harness(tester, size: phone);
       await harness.pumpApp(const SizedBox());
@@ -198,4 +214,12 @@ void main() {
       expect(find.text('val:true'), findsOneWidget);
     });
   });
+}
+
+/// Draws a token, and listens to nothing.
+class _Gap extends StatelessWidget {
+  const _Gap();
+
+  @override
+  Widget build(BuildContext context) => Spacing.xs.gapW;
 }

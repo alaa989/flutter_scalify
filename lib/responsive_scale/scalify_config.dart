@@ -84,18 +84,6 @@ class ScalifyConfig {
   /// Whether to respect the system's text scale factor (Accessibility).
   final bool respectTextScaleFactor;
 
-  /// Time in milliseconds to debounce resize events (Desktop/Web).
-  final int debounceWindowMillis;
-
-  /// Whether to use legacy tier mapping for [ContainerQuery] (Compatibility).
-  final bool legacyContainerTierMapping;
-
-  /// Enable granular notifications using InheritedModel to limit rebuilds (Performance).
-  final bool enableGranularNotifications;
-
-  /// Whether to show a deprecation banner in debug mode for legacy settings.
-  final bool showDeprecationBanner;
-
   /// Minimum width before the UI stops shrinking and enables horizontal scrolling.
   final double minWidth;
 
@@ -120,10 +108,6 @@ class ScalifyConfig {
     this.watch,
     this.spacing = const SpacingScale(),
     this.respectTextScaleFactor = true,
-    this.debounceWindowMillis = 120,
-    this.legacyContainerTierMapping = false,
-    this.enableGranularNotifications = false,
-    this.showDeprecationBanner = true,
     this.minWidth = 0.0,
   })  : assert(designWidth > 0 && designWidth < double.infinity,
             'designWidth must be positive and finite'),
@@ -182,10 +166,6 @@ class ScalifyConfig {
     ScalifyWatchConfig? watch,
     SpacingScale? spacing,
     bool? respectTextScaleFactor,
-    int? debounceWindowMillis,
-    bool? legacyContainerTierMapping,
-    bool? enableGranularNotifications,
-    bool? showDeprecationBanner,
     double? minWidth,
   }) {
     return ScalifyConfig(
@@ -210,13 +190,6 @@ class ScalifyConfig {
       spacing: spacing ?? this.spacing,
       respectTextScaleFactor:
           respectTextScaleFactor ?? this.respectTextScaleFactor,
-      debounceWindowMillis: debounceWindowMillis ?? this.debounceWindowMillis,
-      legacyContainerTierMapping:
-          legacyContainerTierMapping ?? this.legacyContainerTierMapping,
-      enableGranularNotifications:
-          enableGranularNotifications ?? this.enableGranularNotifications,
-      showDeprecationBanner:
-          showDeprecationBanner ?? this.showDeprecationBanner,
       minWidth: minWidth ?? this.minWidth,
     );
   }
@@ -245,10 +218,6 @@ class ScalifyConfig {
         other.watch == watch &&
         other.spacing == spacing &&
         other.respectTextScaleFactor == respectTextScaleFactor &&
-        other.debounceWindowMillis == debounceWindowMillis &&
-        other.legacyContainerTierMapping == legacyContainerTierMapping &&
-        other.enableGranularNotifications == enableGranularNotifications &&
-        other.showDeprecationBanner == showDeprecationBanner &&
         other.minWidth == minWidth;
   }
 
@@ -273,10 +242,6 @@ class ScalifyConfig {
         watch,
         spacing,
         respectTextScaleFactor,
-        debounceWindowMillis,
-        legacyContainerTierMapping,
-        enableGranularNotifications,
-        showDeprecationBanner,
         minWidth,
       ]);
 }

@@ -1,14 +1,14 @@
 import 'package:flutter/widgets.dart';
 
+import '../src/root_values.dart';
 import '../src/spacing_scale.dart';
-import 'global_responsive.dart';
 
 export '../src/spacing_scale.dart';
 
 /// Extension on [Spacing] for generating scaled UI elements.
 ///
-/// They take the sizes from [ScalifyConfig.spacing] and the scale from
-/// [GlobalResponsive], so they need no [BuildContext], like `.w`, `.h` and `.fz`.
+/// They take the sizes from [ScalifyConfig.spacing] and the scale from the root
+/// [ScalifyProvider], so they need no [BuildContext], like `.w`, `.h` and `.fz`.
 extension SpacingExtension on Spacing {
   // ─── Scaled Raw Values ──────────────────────────────────────────
 
@@ -16,7 +16,7 @@ extension SpacingExtension on Spacing {
   ///
   /// Usage: `final space = Spacing.md.value;` → `16 * scaleFactor`
   double get value {
-    final data = GlobalResponsive.data;
+    final data = RootValues.use(RootValue.spacing);
     return data.config.spacing.valueOf(this) * data.scaleFactor;
   }
 

@@ -81,9 +81,9 @@ class _ContainerQueryState extends State<ContainerQuery> {
         final current =
             ContainerQueryData(width: width, height: height, tier: tier);
 
-        // Subscribes to the provider, so that number extensions in the builder
-        // follow the window even if this container keeps its size.
-        ScalifyProvider.of(context);
+        // Subscribes to the provider, if there is one, so that the builder runs
+        // for a new window size even if this container keeps its own.
+        ScalifyProvider.maybeOf(context);
 
         final bool widthChanged = _prev == null ||
             (current.width - _prev!.width).abs() >= _reportedChange;

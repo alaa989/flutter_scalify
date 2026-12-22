@@ -1,82 +1,130 @@
-import 'dart:async';
-import 'dart:ui' as ui;
+import 'package:flutter/widgets.dart';
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-
-import 'global_responsive.dart';
+import '../src/root_values.dart';
 import 'responsive_data.dart';
 import 'scalify_config.dart';
 
-/// Internal rebuild aspects used by [InheritedModel].
-/// Improves performance by limiting widget rebuilds.
+/// A part of [ResponsiveData] that a widget can listen to with
+/// [ScalifyProvider.of].
+///
+/// The provider then only rebuilds the widget when that part changes. It can listen
+/// to several parts, with one call for each. A single call without an aspect makes
+/// it listen to everything.
+///
+/// No aspect covers [ResponsiveData.config]. A widget that uses the settings has to
+/// listen to everything. Number extensions such as `16.w` have a rule of their own,
+/// which can rebuild a listener too, see [ScalifyProvider].
 enum ScalifyAspect {
-  /// Listen when screen type changes (mobile / tablet / desktop).
+  /// [ResponsiveData.screenType].
   type,
 
-  /// Listen when scaleFactor changes.
+  /// The four scales: [ResponsiveData.scaleFactor], [ResponsiveData.scaleFont],
+  /// [ResponsiveData.scaleWidth] and [ResponsiveData.scaleHeight].
   scale,
 
-  /// Listen when textScaleFactor changes.
+  /// [ResponsiveData.textScaleFactor].
   text,
+
+  /// [ResponsiveData.size].
+  size,
 }
 
-/// Provider widget that calculates and shares [ResponsiveData].
+/// Computes [ResponsiveData] for the size of the window and gives it to the widgets
+/// below.
+///
+/// An app needs one, inside its `builder`:
+///
+/// ```dart
+/// MaterialApp(
+///   builder: (context, child) => ScalifyProvider(
+///     config: const ScalifyConfig(designWidth: 390, designHeight: 844),
+///     child: child,
+///   ),
+///   home: const HomePage(),
+/// )
+/// ```
+///
+/// It takes the size and the text size from the [MediaQuery] above it and listens
+/// to nothing else, so a keyboard that opens doesn't rebuild it. While the window
+/// has no usable size, for example 0×0, the last one stays. Until there is a first
+/// one, the size of the design stands in.
+///
+/// ## Context methods and number extensions
+///
+/// `context.w(16)`, [of] and everything else that takes a context use the nearest
+/// provider. So a provider below another one, like the one in a [ScalifySection],
+/// gives them sizes of their own.
+///
+/// `16.w` and the other number extensions have no context. They always use the
+/// root provider, the one without another provider above it. When a value that they
+/// use changes, every widget below the root is built again, also a `const` one, and
+/// keeps its state. Only build methods follow: a size that was read elsewhere, for
+/// example in `initState` or by a painter, stays as it was. Without a provider,
+/// number extensions give the sizes of the design.
+///
+/// They only follow in widgets below a provider, so put it around the whole app, as
+/// above. If a [GlobalKey] takes a widget out of it and back, the widget can keep
+/// old sizes until they change the next time.
+///
+/// An app with several windows needs a provider in each of them. Number extensions
+/// can't tell the windows apart: in all of them they follow the same provider,
+/// normally the first one in the tree. So use context methods there.
 class ScalifyProvider extends StatefulWidget {
+  /// The widget below this provider. With a [builder], it is passed to that.
   final Widget? child;
+
+  /// Builds the widgets below this provider. Its context is already below it, so it
+  /// can use the data, for example to scale a theme.
   final TransitionBuilder? builder;
+
+  /// The settings. New ones apply at once.
   final ScalifyConfig config;
 
-  /// Whether to observe platform metric changes (window resize, text scale).
-  ///
-  /// Set to `false` for nested providers (e.g., inside [ScalifySection]) that
-  /// should only react to parent-driven [MediaQuery] changes, not platform
-  /// events directly. This prevents duplicate debounce timers and ensures
-  /// the nested provider updates synchronously when its [MediaQuery] changes.
-  ///
-  /// Defaults to `true` for top-level providers.
-  final bool observeMetrics;
-
+  /// Creates a [ScalifyProvider] with a [child], a [builder] or both.
   const ScalifyProvider({
     super.key,
     this.child,
     this.builder,
     this.config = const ScalifyConfig(),
-    this.observeMetrics = true,
   }) : assert(child != null || builder != null,
             'Either child or builder must be provided');
 
-  /// Accesses the nearest [ResponsiveData] and registers a dependency.
-  /// Uses [aspect] to listen only to specific changes if granular notifications are enabled.
+  /// The data of the nearest provider above [context].
+  ///
+  /// The provider rebuilds the widget whenever it changes, or with an [aspect] only
+  /// when that part of it does. Throws a [FlutterError] if there is no provider,
+  /// where [maybeOf] returns null.
   static ResponsiveData of(BuildContext context, {ScalifyAspect? aspect}) {
-    final inherited =
-        context.dependOnInheritedWidgetOfExactType<_InheritedScalify>();
+    return maybeOf(context, aspect: aspect) ??
+        (throw FlutterError.fromParts(<DiagnosticsNode>[
+          ErrorSummary('No ScalifyProvider widget ancestor found.'),
+          ErrorDescription(
+            '${context.widget.runtimeType} widgets that use flutter_scalify '
+            'need a ScalifyProvider above them.',
+          ),
+          ErrorHint(
+            'Put one inside the builder of your app, so that every page is '
+            'below it:\n'
+            '  MaterialApp(\n'
+            '    builder: (context, child) => ScalifyProvider(child: child),\n'
+            '    home: const HomePage(),\n'
+            '  )',
+          ),
+          context.describeWidget('The widget without a provider was'),
+          context.describeOwnershipChain('Its ownership chain is'),
+        ]));
+  }
 
-    // Fallback: no provider above in the tree
-    if (inherited == null) {
-      final provWidget =
-          context.findAncestorWidgetOfExactType<ScalifyProvider>();
-      final cfg = provWidget?.config ?? const ScalifyConfig();
-      return ResponsiveData.maybeFromMediaQuery(
-              MediaQuery.maybeOf(context), cfg) ??
-          ResponsiveData.atDesignSize(cfg);
-    }
-
-    // If granular notifications disabled, just return data directly.
-    if (!inherited.data.config.enableGranularNotifications) {
-      return inherited.data;
-    }
-
-    // If caller provided an aspect, subscribe to it; otherwise return data.
-    if (aspect == null) {
-      return inherited.data;
-    }
-
-    return InheritedModel.inheritFrom<_InheritedScalify>(
-      context,
-      aspect: aspect,
-    )!
-        .data;
+  /// Like [of], but returns null if there is no provider above [context].
+  static ResponsiveData? maybeOf(
+    BuildContext context, {
+    ScalifyAspect? aspect,
+  }) {
+    // Not InheritedModel.inheritFrom: that forgets a widget which finds nothing, so
+    // it would not be built again when it moves below a provider.
+    return context
+        .dependOnInheritedWidgetOfExactType<_InheritedScalify>(aspect: aspect)
+        ?.data;
   }
 
   @override
@@ -84,221 +132,114 @@ class ScalifyProvider extends StatefulWidget {
 }
 
 class _ScalifyProviderState extends State<ScalifyProvider>
-    with WidgetsBindingObserver {
-  ResponsiveData _currentData = ResponsiveData.identity;
-  Timer? _debounceTimer;
-
-  /// Whether there has been a usable size, or else the design stands in for it.
-  bool _hasData = false;
+    implements RootProvider {
+  /// The window when it last had a usable size.
+  MediaQueryData? _window;
 
   @override
-  void initState() {
-    super.initState();
-    if (widget.observeMetrics) {
-      WidgetsBinding.instance.addObserver(this);
-    }
+  ResponsiveData get data => _data!;
+  ResponsiveData? _data;
 
-    WidgetsBinding.instance.addPostFrameCallback((_) => _performUpdate());
+  /// The same widget until this provider gets new ones. So a new window size
+  /// rebuilds what uses it, and not everything that [ScalifyProvider.builder] makes.
+  late Widget _content = _buildContent();
+
+  Widget _buildContent() {
+    final ScalifyProvider(:builder, :child) = widget;
+    if (builder == null) return child!;
+    return Builder(builder: (context) => builder(context, child));
   }
 
-  @override
-  void dispose() {
-    _debounceTimer?.cancel();
-    if (widget.observeMetrics) {
-      WidgetsBinding.instance.removeObserver(this);
-    }
-    super.dispose();
-  }
-
-  /// Responds to MediaQuery changes from parent widgets (e.g. DevicePreview).
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _performUpdate();
+    _update();
   }
 
   @override
-  void didChangeMetrics() => _debouncedUpdate();
-
-  @override
-  void didChangeTextScaleFactor() => _debouncedUpdate();
-
-  /// Debounced update for platform-driven events (resize, text scale).
-  /// Prevents jank during rapid Desktop/Web window resizing.
-  void _debouncedUpdate() {
-    final ms = widget.config.debounceWindowMillis;
-    if (ms <= 0) {
-      _performUpdate();
-      return;
-    }
-    _debounceTimer?.cancel();
-    _debounceTimer = Timer(Duration(milliseconds: ms), _performUpdate);
+  void didUpdateWidget(ScalifyProvider oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _content = _buildContent();
+    if (widget.config != oldWidget.config) _update();
   }
 
-  /// Resolves [MediaQueryData] from context, with fallback to [View] or [PlatformDispatcher].
-  MediaQueryData? _resolveMediaQuery() {
-    final mq = MediaQuery.maybeOf(context);
-    if (mq != null) return mq;
-
-    try {
-      final ui.FlutterView? view = View.maybeOf(context);
-      if (view != null) return MediaQueryData.fromView(view);
-      return MediaQueryData.fromView(
-          ui.PlatformDispatcher.instance.views.first);
-    } catch (e) {
-      debugPrint(
-        'Scalify: Could not resolve MediaQuery or View from context. '
-        'Ensure ScalifyProvider is placed inside a WidgetsApp or MaterialApp, '
-        'or that a valid View is available. Error: $e',
-      );
-      return null;
-    }
-  }
-
-  /// Synchronous update — called by all lifecycle methods to ensure
-  /// the scale factor is updated in the SAME frame as the constraints.
-  void _performUpdate() {
-    if (!mounted) return;
-
-    final mq = _resolveMediaQuery();
-    final newData = ResponsiveData.maybeFromMediaQuery(mq, widget.config);
-    if (newData == null) {
-      // No usable size, as at startup or in a closed panel. The last values stay.
-      if (!_hasData) _showDesign();
-      return;
-    }
-    _hasData = true;
-
-    if (newData != _currentData) {
-      // Update GlobalResponsive BEFORE setState so that
-      // all num extensions (.fz, .iz, .s, .w, .h, etc.)
-      // read the correct data during the rebuild.
-      GlobalResponsive.update(newData);
-      setState(() => _currentData = newData);
-    }
-  }
-
-  /// The design at its own size stands in until there is a usable size.
-  void _showDesign() {
-    final design = ResponsiveData.atDesignSize(widget.config);
-    // A section that has no size yet must not change the numbers of the page
-    // around it.
-    if (context.getInheritedWidgetOfExactType<_InheritedScalify>() == null) {
-      GlobalResponsive.update(design);
-    }
-    setState(() {
-      _currentData = design;
-      _hasData = true;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final showBanner = kDebugMode &&
-        widget.config.showDeprecationBanner &&
-        widget.config.legacyContainerTierMapping;
-
-    // Wrap widget.child with the banner Stack so the banner renders
-    // INSIDE the MaterialApp (the child becomes the `home:` parameter).
-    Widget? innerChild = widget.child;
-    if (showBanner && innerChild != null) {
-      innerChild = Stack(
-        children: [
-          innerChild,
-          _DeprecationBanner(onTap: () => _showMigrationDialog(context)),
-        ],
-      );
-    }
-
-    Widget child;
-    if (widget.builder != null) {
-      child = widget.builder!(context, innerChild);
+  /// Runs before every build that could need new data, so that all widgets below
+  /// get it in the same frame.
+  void _update() {
+    final config = widget.config;
+    final window = MediaQueryData(
+      size: MediaQuery.sizeOf(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    );
+    var data = ResponsiveData.maybeFromMediaQuery(window, config);
+    if (data != null) {
+      _window = window;
     } else {
-      child = innerChild!;
+      data = ResponsiveData.maybeFromMediaQuery(_window, config) ??
+          ResponsiveData.atDesignSize(config);
     }
 
-    return _InheritedScalify(
-      data: _currentData,
-      child: child,
-    );
+    if (data != _data) _data = data;
+
+    // Looked up every time: with a GlobalKey, this one can move below another one,
+    // and a new config that comes along with that is announced first.
+    final isRoot =
+        context.getInheritedWidgetOfExactType<_InheritedScalify>() == null;
+    if (isRoot) RootValues.publish(this);
   }
 
-  void _showMigrationDialog(BuildContext context) {
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Scalify: Migration Alert'),
-        content: const Text(
-          'You are using legacyContainerTierMapping. Please update your breakpoints for full precision.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('OK'),
-          )
-        ],
-      ),
-    );
+  @override
+  void deactivate() {
+    // Not in dispose, which comes after the frame. If this provider is only moved,
+    // didChangeDependencies announces it again.
+    RootValues.remove(this);
+    super.deactivate();
   }
+
+  @override
+  Widget build(BuildContext context) =>
+      _InheritedScalify(data: data, child: _content);
 }
 
 class _InheritedScalify extends InheritedModel<ScalifyAspect> {
+  const _InheritedScalify({required this.data, required super.child});
+
   final ResponsiveData data;
 
-  const _InheritedScalify({
-    required this.data,
-    required super.child,
-  });
+  @override
+  InheritedModelElement<ScalifyAspect> createElement() =>
+      _InheritedScalifyElement(this);
 
   @override
-  bool updateShouldNotify(covariant _InheritedScalify oldWidget) =>
+  bool updateShouldNotify(_InheritedScalify oldWidget) =>
       data != oldWidget.data;
 
   @override
   bool updateShouldNotifyDependent(
-    covariant _InheritedScalify oldWidget,
-    Set<ScalifyAspect> aspects,
+    _InheritedScalify oldWidget,
+    Set<ScalifyAspect> dependencies,
   ) {
-    if (aspects.contains(ScalifyAspect.type)) {
-      return data.screenType != oldWidget.data.screenType;
-    }
-
-    if (aspects.contains(ScalifyAspect.scale)) {
-      return data.scaleFactor != oldWidget.data.scaleFactor;
-    }
-
-    if (aspects.contains(ScalifyAspect.text)) {
-      return data.textScaleFactor != oldWidget.data.textScaleFactor;
-    }
-
-    return data != oldWidget.data;
+    final old = oldWidget.data;
+    return dependencies.any(
+      (aspect) => switch (aspect) {
+        ScalifyAspect.type => data.screenType != old.screenType,
+        ScalifyAspect.scale => data.scaleFactor != old.scaleFactor ||
+            data.scaleFont != old.scaleFont ||
+            data.scaleWidth != old.scaleWidth ||
+            data.scaleHeight != old.scaleHeight,
+        ScalifyAspect.text => data.textScaleFactor != old.textScaleFactor,
+        ScalifyAspect.size => data.size != old.size,
+      },
+    );
   }
 }
 
-class _DeprecationBanner extends StatelessWidget {
-  final VoidCallback onTap;
-
-  const _DeprecationBanner({required this.onTap});
+class _InheritedScalifyElement extends InheritedModelElement<ScalifyAspect> {
+  _InheritedScalifyElement(_InheritedScalify super.widget);
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-        child: Align(
-          alignment: Alignment.bottomCenter,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: FloatingActionButton.extended(
-              onPressed: onTap,
-              backgroundColor: Colors.orange.shade800,
-              icon: const Icon(
-                Icons.warning_amber_rounded,
-                color: Colors.white,
-              ),
-              label: const Text(
-                "Legacy Mode Active",
-                style: TextStyle(color: Colors.white),
-              ),
-            ),
-          ),
-        ),
-      );
+  void mount(Element? parent, Object? newSlot) {
+    super.mount(parent, newSlot);
+    RootValues.rebuildMoved(this);
+  }
 }

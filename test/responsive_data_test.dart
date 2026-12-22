@@ -6,24 +6,26 @@ import 'support/harness.dart';
 
 void main() {
   group('ResponsiveData', () {
-    group('identity', () {
+    group('atDesignSize', () {
       test('has default values', () {
-        const data = ResponsiveData.identity;
+        final data = _defaultDesign;
         expect(data.size, const Size(375, 812));
         expect(data.textScaleFactor, 1.0);
         expect(data.screenType, ScreenType.mobile);
         expect(data.scaleWidth, 1.0);
         expect(data.scaleHeight, 1.0);
         expect(data.scaleFactor, 1.0);
+        expect(data.scaleFont, 1.0);
       });
 
-      test('is the default design at its own size', () {
-        const data = ResponsiveData.identity;
-        final computed = ResponsiveData.atDesignSize(const ScalifyConfig());
+      test('is the design of the config at its own size', () {
+        const config = ScalifyConfig(designWidth: 1440, designHeight: 900);
+        final data = ResponsiveData.atDesignSize(config);
+        final computed = _dataOf(const Size(1440, 900), config);
         expect(data, computed);
         expect(data.hashCode, computed.hashCode);
-        expect(data.config, computed.config);
-        expect(data.scaleFont, 1.0);
+        expect(data.config, config);
+        expect(data.screenType, ScreenType.desktop);
       });
     });
 
@@ -263,7 +265,7 @@ void main() {
       });
 
       test('getters that only repeated or misled are gone', () {
-        const dynamic data = ResponsiveData.identity;
+        final dynamic data = _defaultDesign;
         for (final read in <Object? Function()>[
           () => data.isOverMaxWidth,
           () => data.scaleWidthId,
@@ -303,7 +305,7 @@ void main() {
 
     group('equality & hashCode', () {
       test('identical objects are equal', () {
-        const data = ResponsiveData.identity;
+        final data = _defaultDesign;
         expect(data == data, true);
       });
 
@@ -336,7 +338,7 @@ void main() {
       });
 
       test('not equal to non-ResponsiveData object', () {
-        const data = ResponsiveData.identity;
+        final data = _defaultDesign;
         expect(data == Object(), false);
       });
 
@@ -415,6 +417,53 @@ void main() {
           expect(data == other, false, reason: name);
           expect(other == data, false, reason: name);
         });
+      });
+
+      test('T23 the config counts, even if it changes no size and no scale',
+          () {
+        // At exactly 375×812 every scale is 1. 3.1.0 took all of these for its
+        // default data there, and dropped the config.
+        for (final window in const [Size(375, 812), Size(1280, 720)]) {
+          final data = _dataOf(window);
+          for (final config in const [
+            ScalifyConfig(minFontSize: 9),
+            ScalifyConfig(maxFontSize: 20),
+            ScalifyConfig(mobileBreakpoint: 500),
+            ScalifyConfig(spacing: SpacingScale(md: 20)),
+            ScalifyConfig(respectTextScaleFactor: false),
+            ScalifyConfig(minWidth: 320),
+            _withWatches,
+          ]) {
+            final other = _dataOf(window, config);
+            final reason = '$window, ${other.config.hashCode}';
+            expect(_allButConfig(other), _allButConfig(data), reason: reason);
+            expect(data == other, false, reason: reason);
+            expect(other == data, false, reason: reason);
+            expect(other.hashCode, isNot(data.hashCode), reason: reason);
+          }
+        }
+      });
+
+      test('T23 equal configs give equal data, in sets and maps too', () {
+        // Built anew each time, so that no two of them are the same object.
+        ResponsiveData build(double maxFontSize) => _dataOf(
+              const Size(375, 812),
+              ScalifyConfig(
+                watch: ScalifyWatchConfig(breakpoint: maxFontSize + 200),
+                spacing: SpacingScale(md: maxFontSize),
+                maxFontSize: maxFontSize,
+              ),
+            );
+        final (a, b, c) = (build(20), build(20), build(21));
+        expect(a.config, isNot(same(b.config)));
+        expect(a, b);
+        expect(b, a);
+        expect(a.hashCode, b.hashCode);
+
+        expect({a, b, c}, hasLength(2));
+        final names = {a: 'twenty', c: 'twenty-one'};
+        expect([names[b], names[build(21)]], ['twenty', 'twenty-one']);
+        expect(names[build(22)], isNull);
       });
     });
 
@@ -552,28 +601,59 @@ void main() {
         }
       });
 
-      testWidgets('T20 without a provider, the default design stands in',
+      testWidgets('T20 without a provider there is no data, at any size',
           (tester) async {
         final harness = Harness(tester, size: Size.zero);
-        late ResponsiveData fromProvider;
-        late ResponsiveData fromHelper;
-        await harness.pumpWidget(
-          Builder(
-            builder: (context) {
-              fromProvider = ScalifyProvider.of(context);
-              fromHelper = ResponsiveHelper.fromContext(context).data;
-              return const SizedBox();
-            },
-          ),
-        );
-        for (final data in [fromProvider, fromHelper]) {
-          expect(data, ResponsiveData.atDesignSize(const ScalifyConfig()));
-        }
+        await harness.pumpWidget(const _Page());
+        final context = tester.element(find.byType(_Page));
 
-        await harness.resize(const Size(1280, 720));
-        for (final data in [fromProvider, fromHelper]) {
-          expect(data, _dataOf(const Size(1280, 720)));
+        for (final window in const [Size.zero, Size(1280, 720)]) {
+          await harness.resize(window);
+          expect(ScalifyProvider.maybeOf(context), isNull, reason: '$window');
+          expect(
+            () => ScalifyProvider.of(context),
+            throwsFlutterError,
+            reason: '$window',
+          );
+          expect(
+            () => ResponsiveHelper.fromContext(context),
+            throwsFlutterError,
+            reason: '$window',
+          );
+          // Numbers have no context. They give the default design.
+          expect(
+            _numbers(),
+            {'w': 100, 'h': 100, 's': 100, 'fz': 100, 'pw': 375},
+            reason: '$window',
+          );
         }
+        harness.expectNoLayoutErrors();
+      });
+
+      testWidgets('T20 a new config applies while the window has no size',
+          (tester) async {
+        const first = ScalifyConfig(designWidth: 414, designHeight: 896);
+        const second = ScalifyConfig(designWidth: 1440, designHeight: 900);
+        final harness = Harness(tester, size: Size.zero);
+        await harness.pumpApp(const _Page(), config: first);
+        expect(_current(tester), ResponsiveData.atDesignSize(first));
+
+        // Before there was a size, the design of the new config stands in.
+        await harness.setConfig(second);
+        expect(_current(tester), ResponsiveData.atDesignSize(second));
+        expect(_numbers()['pw'], 1440);
+
+        // After that, the last size stays, with the settings that are new.
+        await harness.resize(const Size(390, 844));
+        await harness.resize(Size.zero);
+        expect(_current(tester), _dataOf(const Size(390, 844), second));
+        await harness.setConfig(first);
+        expect(_current(tester), _dataOf(const Size(390, 844), first));
+        expect(_numbers()['pw'], 390);
+        expect(_numbers()['w'], 100 * 390 / 414);
+
+        await harness.resize(const Size(812, 375));
+        expect(_current(tester), _dataOf(const Size(812, 375), first));
         harness.expectNoLayoutErrors();
       });
 
@@ -765,7 +845,11 @@ void main() {
         Size(1280, 720),
       ]) {
         await harness.resize(window);
-        expect(_current(tester), _dataOf(window), reason: '$window');
+        expect(
+          _allButConfig(_current(tester)),
+          _allButConfig(_dataOf(window)),
+          reason: '$window',
+        );
       }
       harness.expectNoLayoutErrors();
     });
@@ -896,11 +980,19 @@ void main() {
 
 const _withWatches = ScalifyConfig(watch: ScalifyWatchConfig());
 
+final _defaultDesign = ResponsiveData.atDesignSize(const ScalifyConfig());
+
 ResponsiveData _dataOf(
   Size window, [
   ScalifyConfig config = const ScalifyConfig(),
 ]) =>
     ResponsiveData.fromMediaQuery(MediaQueryData(size: window), config);
+
+/// Everything that a widget can show, apart from the settings.
+List<Object> _allButConfig(ResponsiveData data) => [
+      data.size, data.textScaleFactor, data.screenType, //
+      data.scaleWidth, data.scaleHeight, data.scaleFactor, data.scaleFont,
+    ];
 
 void _expectNoUsableSize(MediaQueryData? media) {
   const config = ScalifyConfig();

@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_scalify/flutter_scalify.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'support/harness.dart';
 
 void main() {
   group('ResponsiveHelper', () {
@@ -54,25 +56,74 @@ void main() {
       expect(desktopHelper.isLargeScreen, true);
     });
 
+    // At 1440×900 the three scales are 1.331, 1.664 and 1.108.
     test('scale returns value * scaleFactor', () {
-      final factor = mobileHelper.data.scaleFactor;
-      expect(mobileHelper.scale(10), 10 * factor);
+      expect(desktopHelper.scale(100), closeTo(133.1, 0.1));
+      expect(desktopHelper.scale(10), 10 * desktopHelper.data.scaleFactor);
+      expect(mobileHelper.scale(10), 10);
     });
 
     test('scaleWidth returns value * scaleWidth', () {
-      final sw = mobileHelper.data.scaleWidth;
-      expect(mobileHelper.scaleWidth(10), 10 * sw);
+      expect(desktopHelper.scaleWidth(100), closeTo(166.4, 0.1));
+      expect(desktopHelper.scaleWidth(10), 10 * desktopHelper.data.scaleWidth);
     });
 
     test('scaleHeight returns value * scaleHeight', () {
-      final sh = mobileHelper.data.scaleHeight;
-      expect(mobileHelper.scaleHeight(10), 10 * sh);
+      expect(desktopHelper.scaleHeight(100), closeTo(110.8, 0.1));
+      expect(
+        desktopHelper.scaleHeight(10),
+        10 * desktopHelper.data.scaleHeight,
+      );
     });
 
     test('autoScaleInt returns rounded scaled value', () {
-      final scaled = mobileHelper.autoScaleInt(10);
-      expect(scaled, isA<int>());
-      expect(scaled, (10 * mobileHelper.data.scaleFactor).round());
+      // 13.3 and 26.6.
+      expect(desktopHelper.autoScaleInt(10), 13);
+      expect(desktopHelper.autoScaleInt(20), 27);
+    });
+
+    group('fromContext', () {
+      const config = ScalifyConfig(
+        designWidth: 195,
+        designHeight: 422,
+        mobileBreakpoint: 380,
+      );
+
+      testWidgets('uses the window and the config of the provider',
+          (tester) async {
+        final harness = Harness(tester, size: const Size(390, 844));
+        await harness.pumpApp(const _HelperText(), config: config);
+        // With the default config: mobile, 104.
+        expect(find.text('tablet, 130'), findsOneWidget);
+      });
+
+      testWidgets('follows both', (tester) async {
+        final harness = Harness(tester, size: const Size(390, 844));
+        await harness.pumpApp(const _HelperText(), config: config);
+
+        await harness.resize(const Size(240, 427));
+        expect(find.text('mobile, 120'), findsOneWidget);
+        await harness.setConfig(const ScalifyConfig());
+        expect(find.text('mobile, 64'), findsOneWidget);
+        await harness.resize(const Size(1440, 900));
+        expect(find.text('desktop, 133'), findsOneWidget);
+        harness.expectNoLayoutErrors();
+      });
+
+      testWidgets('is about the section inside a section', (tester) async {
+        final harness = Harness(tester, size: const Size(1440, 900));
+        await harness.pumpApp(
+          const Align(
+            child: SizedBox(
+              width: 300,
+              height: 700,
+              child: ScalifySection(child: _HelperText()),
+            ),
+          ),
+        );
+        expect(find.text('mobile, 80'), findsOneWidget);
+        harness.expectNoLayoutErrors();
+      });
     });
 
     group('valueByScreen', () {
@@ -199,7 +250,26 @@ void main() {
     });
 
     test('textScaleFactor is accessible', () {
-      expect(mobileHelper.textScaleFactor, isA<double>());
+      expect(mobileHelper.textScaleFactor, 1);
+      final large = ResponsiveData.fromMediaQuery(
+        const MediaQueryData(
+          size: Size(375, 812),
+          textScaler: TextScaler.linear(1.5),
+        ),
+        const ScalifyConfig(),
+      );
+      expect(ResponsiveHelper.fromData(large).textScaleFactor, 1.5);
     });
   });
+}
+
+/// Shows the class of the window, and how large 100 pixels of the design are.
+class _HelperText extends StatelessWidget {
+  const _HelperText();
+
+  @override
+  Widget build(BuildContext context) {
+    final helper = ResponsiveHelper.fromContext(context);
+    return Text('${helper.screenType.name}, ${helper.autoScaleInt(100)}');
+  }
 }

@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../src/font_size.dart';
-import 'global_responsive.dart';
+import '../src/root_values.dart';
 import 'responsive_data.dart';
 import 'responsive_helper.dart';
 import 'scalify_config.dart';
@@ -76,24 +76,24 @@ double _fontSize(ResponsiveData data, num design) {
 }
 
 /// Numeric extensions for responsive scaling
+///
+/// They have no context, so they use the values of the root [ScalifyProvider], also
+/// inside a [ScalifySection].
 extension ResponsiveExtension on num {
-  // Access global data directly for performance
-  ResponsiveData get _g => GlobalResponsive.data;
-
   // --- The Performance Magic: Force Inline ---
 
   @pragma('vm:prefer-inline')
-  double get w => this * _g.scaleWidth;
+  double get w => this * RootValues.use(RootValue.scaleWidth).scaleWidth;
 
   @pragma('vm:prefer-inline')
-  double get h => this * _g.scaleHeight;
+  double get h => this * RootValues.use(RootValue.scaleHeight).scaleHeight;
 
   /// Radius. The same scale as [s].
   @pragma('vm:prefer-inline')
   double get r => s;
 
   @pragma('vm:prefer-inline')
-  double get s => this * _g.scaleFactor;
+  double get s => this * RootValues.use(RootValue.scaleFactor).scaleFactor;
 
   @pragma('vm:prefer-inline')
   double get sc => s;
@@ -107,30 +107,28 @@ extension ResponsiveExtension on num {
   /// Font size: follows [ResponsiveData.scaleFont], within the limits of
   /// [ScalifyConfig.minFontSize] and [ScalifyConfig.maxFontSize].
   @pragma('vm:prefer-inline')
-  double get fz => _fontSize(_g, this);
+  double get fz => _fontSize(RootValues.use(RootValue.fontSize), this);
 
   @pragma('vm:prefer-inline')
-  int get si => (this * _g.scaleFactor).round();
+  int get si => s.round();
 
   // --- Percentage Scaling ---
   /// Percentage of screen width (e.g. 50.pw = 50% of screen width)
   @pragma('vm:prefer-inline')
-  double get pw => (this / 100) * _g.width;
+  double get pw => (this / 100) * RootValues.use(RootValue.windowWidth).width;
 
   /// Percentage of screen height (e.g. 50.hp = 50% of screen height)
   /// Note: We use 'hp' because 'ph' is reserved for horizontal padding.
   @pragma('vm:prefer-inline')
-  double get hp => (this / 100) * _g.height;
+  double get hp => (this / 100) * RootValues.use(RootValue.windowHeight).height;
 
   // --- Spacing (SizedBox) ---
   SizedBox get sbh => SizedBox(height: h);
   SizedBox get sbw => SizedBox(width: w);
 
-  SizedBox sbhw({double? width}) =>
-      SizedBox(height: h, width: width != null ? width * _g.scaleWidth : null);
+  SizedBox sbhw({double? width}) => SizedBox(height: h, width: width?.w);
 
-  SizedBox sbwh({double? height}) => SizedBox(
-      width: w, height: height != null ? height * _g.scaleHeight : null);
+  SizedBox sbwh({double? height}) => SizedBox(width: w, height: height?.h);
 
   // --- Padding ---
   EdgeInsets get p => EdgeInsets.all(s);

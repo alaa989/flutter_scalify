@@ -277,7 +277,9 @@ class Harness {
 
   Future<void> _reset() async {
     // Flutter leaves the widgets of a failed test mounted. Dispose them before
-    // the settings change, or they would react to it.
+    // the settings change, or they would react to it. The package forgets which
+    // numbers were used when a provider goes, so the next test starts clean.
+    await tester.pumpWidget(const ScalifyProvider(child: SizedBox.shrink()));
     await tester.pumpWidget(const SizedBox.shrink());
     tester.view.reset();
     tester.platformDispatcher
@@ -286,8 +288,5 @@ class Harness {
     _androidText.dispose();
     _direction.dispose();
     _config.dispose();
-    // The values behind `16.w` and the other number extensions outlive their
-    // provider.
-    GlobalResponsive.reset();
   }
 }

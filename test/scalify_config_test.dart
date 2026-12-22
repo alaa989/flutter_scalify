@@ -25,10 +25,6 @@ void main() {
       expect(config.maxFontScale, 1.5);
       expect(config.minFontSize, 11.0);
       expect(config.maxFontSize, 256.0);
-      expect(config.debounceWindowMillis, 120);
-      expect(config.legacyContainerTierMapping, false);
-      expect(config.enableGranularNotifications, false);
-      expect(config.showDeprecationBanner, true);
       expect(config.spacing, const SpacingScale());
       expect(config.minWidth, 0.0);
     });
@@ -128,10 +124,6 @@ void main() {
           maxScale: 5.0,
           minFontSize: 8.0,
           maxFontSize: 300.0,
-          debounceWindowMillis: 200,
-          legacyContainerTierMapping: true,
-          enableGranularNotifications: true,
-          showDeprecationBanner: false,
           spacing: const SpacingScale(md: 20),
           minWidth: 320,
         );
@@ -146,10 +138,6 @@ void main() {
         expect(copy.maxScale, 5.0);
         expect(copy.minFontSize, 8.0);
         expect(copy.maxFontSize, 300.0);
-        expect(copy.debounceWindowMillis, 200);
-        expect(copy.legacyContainerTierMapping, true);
-        expect(copy.enableGranularNotifications, true);
-        expect(copy.showDeprecationBanner, false);
         expect(copy.spacing, const SpacingScale(md: 20));
         expect(copy.minWidth, 320);
       });
@@ -235,22 +223,6 @@ void main() {
         'respectTextScaleFactor': (
           const ScalifyConfig(respectTextScaleFactor: false),
           original.copyWith(respectTextScaleFactor: false),
-        ),
-        'debounceWindowMillis': (
-          const ScalifyConfig(debounceWindowMillis: 200),
-          original.copyWith(debounceWindowMillis: 200),
-        ),
-        'legacyContainerTierMapping': (
-          const ScalifyConfig(legacyContainerTierMapping: true),
-          original.copyWith(legacyContainerTierMapping: true),
-        ),
-        'enableGranularNotifications': (
-          const ScalifyConfig(enableGranularNotifications: true),
-          original.copyWith(enableGranularNotifications: true),
-        ),
-        'showDeprecationBanner': (
-          const ScalifyConfig(showDeprecationBanner: false),
-          original.copyWith(showDeprecationBanner: false),
         ),
         'minWidth': (
           const ScalifyConfig(minWidth: 320),
@@ -438,6 +410,10 @@ void main() {
         #memoryProtectionThreshold,
         #highResScaleFactor,
         #autoSwapDimensions,
+        #debounceWindowMillis,
+        #legacyContainerTierMapping,
+        #enableGranularNotifications,
+        #showDeprecationBanner,
       ]) {
         expect(
           () => _config({name: 1.0}),

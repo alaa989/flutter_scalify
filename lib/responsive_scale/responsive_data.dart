@@ -70,18 +70,6 @@ class ResponsiveData {
     required this.scaleFont,
   });
 
-  /// The data of the default design, 375×812, at its own size.
-  static const ResponsiveData identity = ResponsiveData._(
-    size: Size(375, 812),
-    textScaleFactor: 1.0,
-    screenType: ScreenType.mobile,
-    config: ScalifyConfig(),
-    scaleWidth: 1.0,
-    scaleHeight: 1.0,
-    scaleFactor: 1.0,
-    scaleFont: 1.0,
-  );
-
   /// The data of a window that is exactly as large as the design in [config].
   ///
   /// It stands in for a window that hasn't had a usable size yet.
@@ -227,8 +215,8 @@ class ResponsiveData {
 
   static const double _squareInCircle = (1 - math.sqrt1_2) / 2;
 
-  /// Compares the window and the scales exactly. [config] is left out, so two that
-  /// differ only in [ScalifyConfig.maxFontSize], for example, are equal.
+  /// Compares everything exactly, also the [config]. Some settings change what a
+  /// widget shows without changing a scale, like [ScalifyConfig.maxFontSize].
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
@@ -240,7 +228,8 @@ class ResponsiveData {
         other.scaleWidth == scaleWidth &&
         other.scaleHeight == scaleHeight &&
         other.scaleFactor == scaleFactor &&
-        other.scaleFont == scaleFont;
+        other.scaleFont == scaleFont &&
+        other.config == config;
   }
 
   @override
@@ -252,5 +241,6 @@ class ResponsiveData {
         scaleHeight,
         scaleFactor,
         scaleFont,
+        config,
       );
 }

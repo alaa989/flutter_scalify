@@ -141,6 +141,27 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
+    testWidgets('works without a provider', (tester) async {
+      final harness = Harness(tester, size: const Size(375, 812));
+      late ContainerQueryData query;
+      await harness.pumpWidget(
+        ContainerQuery(
+          breakpoints: const [200, 400],
+          builder: (context, data) {
+            query = data;
+            return const SizedBox();
+          },
+        ),
+      );
+      expect((query.width, query.height), (375, 812));
+      expect(query.tier, QueryTier.sm);
+
+      await harness.rotate();
+      expect((query.width, query.height), (812, 375));
+      expect(query.tier, QueryTier.md);
+      harness.expectNoLayoutErrors();
+    });
+
     testWidgets('works without custom breakpoints', (tester) async {
       late ContainerQueryData capturedData;
 

@@ -2,14 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_scalify/flutter_scalify.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/harness.dart';
 import 'test_helpers.dart';
 
 void main() {
-  // Ensure GlobalResponsive uses identity for predictable results
-  setUp(() {
-    GlobalResponsive.update(ResponsiveData.identity);
-  });
-
+  // Tests without a window of their own have no provider, so every scale is 1.0.
   group('ResponsiveExtension on num', () {
     group('with identity scale (1.0)', () {
       test('.w returns value * scaleWidth', () {
@@ -51,76 +48,70 @@ void main() {
     });
 
     group('with custom scale', () {
-      setUp(() {
-        const config = ScalifyConfig(designWidth: 375, designHeight: 812);
-        const mq = MediaQueryData(size: Size(750, 1624));
-        final data = ResponsiveData.fromMediaQuery(mq, config);
-        GlobalResponsive.update(data);
-      });
-
-      tearDown(() {
-        GlobalResponsive.update(ResponsiveData.identity);
-      });
+      Future<void> openWindow(WidgetTester tester) =>
+          Harness(tester, size: const Size(750, 1624)).pumpApp(
+            const SizedBox(),
+            config: const ScalifyConfig(designWidth: 375, designHeight: 812),
+          );
 
       // 1.2 × (2 ÷ 1.2)^0.15 is 1.2956 for .s, and 1.25 times that for the axes.
-      test('.w grows more slowly when screen is 2x design width', () {
+      testWidgets('.w grows more slowly when screen is 2x design width',
+          (tester) async {
+        await openWindow(tester);
         expect(100.w, closeTo(161.9, 0.1));
       });
 
-      test('.h grows more slowly when screen is 2x design height', () {
+      testWidgets('.h grows more slowly when screen is 2x design height',
+          (tester) async {
+        await openWindow(tester);
         expect(50.h, closeTo(81, 0.1));
       });
 
-      test('.s uses the UI scale', () {
+      testWidgets('.s uses the UI scale', (tester) async {
+        await openWindow(tester);
+        expect(20.s, closeTo(25.9, 0.1));
         final data = GlobalResponsive.data;
-        expect(20.s, closeTo(20 * data.scaleFactor, 0.1));
+        expect(20.s, 20 * data.scaleFactor);
       });
     });
 
     group('.fz font clamping', () {
-      test('respects minFontSize', () {
-        const mq = MediaQueryData(size: Size(240, 427));
-        final data = ResponsiveData.fromMediaQuery(mq, const ScalifyConfig());
-        GlobalResponsive.update(data);
+      testWidgets('respects minFontSize', (tester) async {
+        final harness = Harness(tester, size: const Size(240, 427));
+        await harness.pumpApp(const SizedBox());
 
         expect(12.fz, 11.0); // 9.6 without the limit
         expect(2.fz, 2.0); // never larger than it was designed
-
-        GlobalResponsive.update(ResponsiveData.identity);
       });
 
-      test('respects maxFontSize', () {
-        const config = ScalifyConfig(
-          designWidth: 100,
-          designHeight: 100,
-          maxFontSize: 50.0,
-          maxScale: 10.0,
+      testWidgets('respects maxFontSize', (tester) async {
+        final harness = Harness(tester, size: const Size(1000, 1000));
+        await harness.pumpApp(
+          const SizedBox(),
+          config: const ScalifyConfig(
+            designWidth: 100,
+            designHeight: 100,
+            maxFontSize: 50.0,
+            maxScale: 10.0,
+          ),
         );
-        const mq = MediaQueryData(size: Size(1000, 1000));
-        final data = ResponsiveData.fromMediaQuery(mq, config);
-        GlobalResponsive.update(data);
 
         expect(100.fz, 50.0);
-
-        GlobalResponsive.update(ResponsiveData.identity);
       });
 
-      test('respects textScaleFactor when enabled', () {
-        const config = ScalifyConfig(
-          designWidth: 375,
-          designHeight: 812,
-          respectTextScaleFactor: true,
+      testWidgets('respects textScaleFactor when enabled', (tester) async {
+        final harness = Harness(tester, size: const Size(375, 812));
+        await harness.setTextScale(2.0);
+        await harness.pumpApp(
+          const SizedBox(),
+          config: const ScalifyConfig(
+            designWidth: 375,
+            designHeight: 812,
+            respectTextScaleFactor: true,
+          ),
         );
-        const mq = MediaQueryData(
-          size: Size(375, 812),
-          textScaler: TextScaler.linear(2.0),
-        );
-        final data = ResponsiveData.fromMediaQuery(mq, config);
-        GlobalResponsive.update(data);
 
         expect(16.fz, closeTo(32, 0.1));
-
-        GlobalResponsive.update(ResponsiveData.identity);
       });
     });
 

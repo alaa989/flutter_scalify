@@ -40,14 +40,8 @@ MediaQueryData mediaQueryFor({
   );
 }
 
-/// Pumps the widget and then advances past the ScalifyProvider debounce timer.
-///
-/// Use this instead of `tester.pumpWidget(...)` + `tester.pumpAndSettle()`
-/// when testing with ScalifyProvider. This is much faster because it only
-/// advances by 20ms instead of waiting for the entire frame pipeline to idle.
+/// Pumps the widget and then one more frame, 20ms later.
 Future<void> pumpApp(WidgetTester tester, Widget app) async {
   await tester.pumpWidget(app);
-  // Advance past the debounce timer (default 16ms) so ScalifyProvider
-  // computes and propagates ResponsiveData to all descendants.
   await tester.pump(const Duration(milliseconds: 20));
 }

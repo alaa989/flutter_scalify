@@ -8,9 +8,9 @@ import 'scalify_provider.dart';
 /// 2. **Overrides [MediaQuery]** in the subtree, capping `size.width`
 ///    to [maxWidth]. This causes any child reading `MediaQuery.sizeOf`
 ///    to see the constrained width, ensuring scaling stays consistent.
-/// 3. Wraps the subtree in a new [ScalifyProvider] so that all responsive
-///    extensions (`.w`, `.h`, `.fz`, etc.) recalculate based on the
-///    capped width.
+/// 3. Wraps the subtree in a new [ScalifyProvider] so that all context
+///    methods (`context.w()`, `context.fz()`, etc.) recalculate based on the
+///    capped width. Number extensions such as `16.w` keep using the window's.
 /// 4. Uses [RepaintBoundary] to isolate the content paint — significantly
 ///    reducing paint cost during rapid Desktop/Web window resizing.
 ///
@@ -46,8 +46,8 @@ class AppWidthLimiter extends StatelessWidget {
     // Optimization: Use sizeOf to only listen to size changes.
     final mediaSize = MediaQuery.sizeOf(context);
 
-    // Optimization: Access config via specific aspect to prevent unnecessary rebuilds.
-    final cfg = ScalifyProvider.of(context, aspect: ScalifyAspect.scale).config;
+    // Without an aspect, because no aspect covers the config.
+    final cfg = ScalifyProvider.of(context).config;
     final limit = minWidth ?? cfg.minWidth;
 
     return LayoutBuilder(

@@ -24,9 +24,11 @@ import 'scalify_provider.dart';
 /// ## Important: Use Context-Based Extensions
 ///
 /// Inside a [ScalifySection], always use **context-based** scaling
-/// (e.g. `context.fz(16)`, `context.w(100)`) rather than **global**
-/// extensions (e.g. `16.fz`, `100.w`), because global extensions read
-/// from [GlobalResponsive] which reflects the **last** updated provider.
+/// (e.g. `context.fz(16)`, `context.w(100)`) rather than **number**
+/// extensions (e.g. `16.fz`, `100.w`). Those have no context, so they always
+/// use the values of the whole window.
+///
+/// It needs a [ScalifyProvider] above it, also with a [config] of its own.
 ///
 /// ## Example — Split Layout
 ///
@@ -49,8 +51,8 @@ class ScalifySection extends StatelessWidget {
   /// The child widget that will receive the local scaling context.
   final Widget child;
 
-  /// Optional config override. If null, inherits from the nearest parent
-  /// [ScalifyProvider], falling back to [ScalifyConfig] defaults.
+  /// Optional config override. If null, the one of the nearest [ScalifyProvider]
+  /// is used.
   final ScalifyConfig? config;
 
   /// Creates a [ScalifySection].
@@ -85,7 +87,6 @@ class ScalifySection extends StatelessWidget {
             ),
             child: ScalifyProvider(
               config: effectiveConfig,
-              observeMetrics: false,
               child: child,
             ),
           ),

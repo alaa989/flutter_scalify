@@ -1,56 +1,26 @@
-import 'package:flutter/foundation.dart';
+import '../src/root_values.dart';
 import 'responsive_data.dart';
 
-/// A global singleton that holds the current [ResponsiveData].
+/// The data behind `16.w` and the other number extensions, for code without a
+/// [BuildContext].
 ///
-/// This allows accessing responsive metrics without a [BuildContext],
-/// enabling `num` extensions like `.w`, `.h`, `.fz`, `.s` to work
-/// anywhere in the widget tree (including `const` widgets).
+/// It always belongs to the root [ScalifyProvider], the one without another
+/// provider above it. A [ScalifySection] and every other nested provider leave it
+/// alone. If there are several, for example one in each window, only one of them
+/// counts, normally the first one in the tree.
 ///
-/// ## Design
-///
-/// Scalify assumes a **single [ScalifyProvider]** per application.
-/// The provider automatically calls [update] during its lifecycle,
-/// keeping this singleton in sync with the current screen metrics.
-///
-/// ## When to use
-///
-/// Prefer `context.responsiveData` or [ResponsiveBuilder] when a
-/// [BuildContext] is available. Use [GlobalResponsive.data] only in
-/// scenarios where no context exists (e.g., utility functions, models).
-///
-/// ## Nested providers
-///
-/// If multiple [ScalifyProvider]s exist in the tree (e.g., inside
-/// [AppWidthLimiter]), the **last one to update** wins globally.
-/// This is intentional — the innermost provider reflects the constrained
-/// viewport, which is the correct scaling for its subtree.
-/// However, `num` extensions outside that subtree will also see the
-/// updated values until the outer provider recalculates.
-///
-/// In practice, this is rarely an issue because [AppWidthLimiter] only
-/// creates a nested provider when the screen exceeds `maxWidth`.
+/// Where there is a context, prefer `context.responsiveData` or a
+/// [ResponsiveBuilder]. They know the section and the window that a widget is in.
 class GlobalResponsive {
   GlobalResponsive._();
 
-  static ResponsiveData _data = ResponsiveData.identity;
-
-  /// Updates the global responsive data.
-  /// This is called automatically by [ScalifyProvider].
-  static void update(ResponsiveData data) {
-    _data = data;
-  }
-
-  /// Gets the current globally cached [ResponsiveData].
+  /// The current data. Only a root provider can change it.
   ///
-  /// Use this only when [BuildContext] is not available.
-  /// Returns [ResponsiveData.identity] if no [ScalifyProvider] has
-  /// initialized yet.
-  static ResponsiveData get data => _data;
-
-  /// Resets the global state. Intended for testing only.
-  @visibleForTesting
-  static void reset() {
-    _data = ResponsiveData.identity;
-  }
+  /// If a build method uses this, every widget below the root provider is built
+  /// again when anything in the data changes, for example with every pixel of a
+  /// resize. `context.responsiveData` rebuilds only the widget that uses it.
+  ///
+  /// Without a provider, this is the default design at its own size, and a debug
+  /// build prints a warning.
+  static ResponsiveData get data => RootValues.use(RootValue.everything);
 }
