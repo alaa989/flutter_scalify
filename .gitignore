@@ -43,3 +43,14 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Library lockfile. example/pubspec.lock stays tracked.
+/pubspec.lock
+
+# Generated output
+**/build/
+**/coverage/
+
+# Draft images
+/screenshots/drafts/
+/screenshots/raw/

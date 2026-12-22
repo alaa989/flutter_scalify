@@ -1,0 +1,48 @@
+# Private and local
+*.local.md
+*_PLAN.md
+/.claude/
+/.local_*/
+*.log
+*.timeline.json
+*.timeline_summary.json
+*.perfetto-trace
+/pana_report.json
+
+# Tools and generated output
+.dart_tool/
+build/
+coverage/
+doc/api/
+.idea/
+.vscode/
+*.iml
+.metadata
+.flutter-plugins-dependencies
+pubspec.lock
+
+# Also in .gitignore, which pub stops reading once this file exists
+*.class
+*.ipr
+*.iws
+*.pyc
+*.swp
+app.*.map.json
+app.*.symbols
+migrate_working_dir/
+
+# Local scripts
+/tool/
+
+# Large or draft images. The README links the GIF from GitHub.
+/screenshots/demo.gif
+/screenshots/drafts/
+/screenshots/raw/
+
+# Generated platform folders. `flutter create .` restores them.
+/example/android/
+/example/ios/
+/example/linux/
+/example/macos/
+/example/web/
+/example/windows/

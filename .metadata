@@ -7,15 +7,12 @@ version:
   revision: "8b872868494e429d94fa06dca855c306438b22c0"
   channel: "stable"
 
-project_type: app
+project_type: package
 
 # Tracks metadata for the flutter migrate command
 migration:
   platforms:
     - platform: root
-      create_revision: 8b872868494e429d94fa06dca855c306438b22c0
-      base_revision: 8b872868494e429d94fa06dca855c306438b22c0
-    - platform: macos
       create_revision: 8b872868494e429d94fa06dca855c306438b22c0
       base_revision: 8b872868494e429d94fa06dca855c306438b22c0
 
