@@ -24,7 +24,7 @@ void main() {
         expect(20.s, 20.0);
       });
 
-      test('.r returns value * min(scaleWidth, scaleHeight)', () {
+      test('.r returns value * scaleFactor', () {
         expect(12.r, 12.0);
       });
 
@@ -62,15 +62,16 @@ void main() {
         GlobalResponsive.update(ResponsiveData.identity);
       });
 
-      test('.w doubles when screen is 2x design width', () {
-        expect(100.w, closeTo(200, 0.1));
+      // 1.2 × (2 ÷ 1.2)^0.15 is 1.2956 for .s, and 1.25 times that for the axes.
+      test('.w grows more slowly when screen is 2x design width', () {
+        expect(100.w, closeTo(161.9, 0.1));
       });
 
-      test('.h doubles when screen is 2x design height', () {
-        expect(50.h, closeTo(100, 0.1));
+      test('.h grows more slowly when screen is 2x design height', () {
+        expect(50.h, closeTo(81, 0.1));
       });
 
-      test('.s uses min of width/height scale', () {
+      test('.s uses the UI scale', () {
         final data = GlobalResponsive.data;
         expect(20.s, closeTo(20 * data.scaleFactor, 0.1));
       });
@@ -78,7 +79,14 @@ void main() {
 
     group('.fz font clamping', () {
       test('respects minFontSize', () {
-        expect(2.fz, 6.0);
+        const mq = MediaQueryData(size: Size(240, 427));
+        final data = ResponsiveData.fromMediaQuery(mq, const ScalifyConfig());
+        GlobalResponsive.update(data);
+
+        expect(12.fz, 11.0); // 9.6 without the limit
+        expect(2.fz, 2.0); // never larger than it was designed
+
+        GlobalResponsive.update(ResponsiveData.identity);
       });
 
       test('respects maxFontSize', () {
@@ -356,7 +364,7 @@ void main() {
         ),
       );
 
-      expect(result, closeTo(200, 1));
+      expect(result, closeTo(161.9, 0.1));
     });
 
     testWidgets('context.h scales by height', (tester) async {
@@ -379,7 +387,7 @@ void main() {
         ),
       );
 
-      expect(result, closeTo(200, 1));
+      expect(result, closeTo(125, 0.1)); // 1.25 times the UI scale of 1
     });
 
     testWidgets('context.valueByScreen returns correct value', (tester) async {

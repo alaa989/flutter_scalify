@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_scalify/flutter_scalify.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/harness.dart';
 import 'test_helpers.dart';
 
 void main() {
@@ -114,6 +115,30 @@ void main() {
       );
 
       expect(changeCount, greaterThanOrEqualTo(1));
+    });
+
+    testWidgets('numbers in its builder follow the window', (tester) async {
+      final harness = Harness(tester, size: const Size(375, 812));
+      await harness.pumpApp(
+        Center(
+          // The container itself always keeps its size.
+          child: SizedBox(
+            width: 100,
+            height: 100,
+            child: ContainerQuery(
+              builder: (context, query) => Center(
+                child: SizedBox(key: const Key('box'), width: 10.s, height: 10),
+              ),
+            ),
+          ),
+        ),
+      );
+      final box = find.byKey(const Key('box'));
+      expect(tester.getSize(box).width, 10);
+
+      await harness.resize(const Size(768, 1024));
+      expect(tester.getSize(box).width, closeTo(13, 0.1));
+      harness.expectNoLayoutErrors();
     });
 
     testWidgets('works without custom breakpoints', (tester) async {

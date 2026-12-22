@@ -1,5 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'scalify_config.dart';
 import 'scalify_provider.dart';
 
 /// Semantic size categories for the container.
@@ -31,6 +30,9 @@ class ContainerQuery extends StatefulWidget {
 class _ContainerQueryState extends State<ContainerQuery> {
   ContainerQueryData? _prev;
   List<double>? _sortedBreaks;
+
+  /// Smaller changes in width are not reported to [ContainerQuery.onChanged].
+  static const double _reportedChange = 4.0;
 
   @override
   void initState() {
@@ -78,11 +80,13 @@ class _ContainerQueryState extends State<ContainerQuery> {
 
         final current =
             ContainerQueryData(width: width, height: height, tier: tier);
-        final cfg = _getConfig(context);
-        final tol = cfg.rebuildWidthPxThreshold;
 
-        final bool widthChanged =
-            _prev == null ? true : (current.width - _prev!.width).abs() >= tol;
+        // Subscribes to the provider, so that number extensions in the builder
+        // follow the window even if this container keeps its size.
+        ScalifyProvider.of(context);
+
+        final bool widthChanged = _prev == null ||
+            (current.width - _prev!.width).abs() >= _reportedChange;
         final bool tierChanged =
             _prev == null ? true : _prev!.tier != current.tier;
 
@@ -96,14 +100,6 @@ class _ContainerQueryState extends State<ContainerQuery> {
         return widget.builder(context, current);
       },
     );
-  }
-
-  ScalifyConfig _getConfig(BuildContext context) {
-    try {
-      return ScalifyProvider.of(context).config;
-    } catch (_) {
-      return const ScalifyConfig();
-    }
   }
 }
 

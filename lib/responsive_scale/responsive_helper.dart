@@ -17,9 +17,12 @@ class ResponsiveHelper {
   /// inherit the config from [ScalifyProvider]. For config-aware behavior,
   /// use `context.responsiveHelper` instead.
   factory ResponsiveHelper.fromContext(BuildContext context) {
+    const config = ScalifyConfig();
     final mq = MediaQuery.maybeOf(context);
-    final data = ResponsiveData.fromMediaQuery(mq, const ScalifyConfig());
-    return ResponsiveHelper.fromData(data);
+    return ResponsiveHelper.fromData(
+      ResponsiveData.maybeFromMediaQuery(mq, config) ??
+          ResponsiveData.atDesignSize(config),
+    );
   }
 
   /// Returns the current screen type (mobile, tablet, desktop, etc.).

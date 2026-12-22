@@ -23,7 +23,7 @@ void main() {
 
       GlobalResponsive.update(newData);
 
-      expect(GlobalResponsive.data.scaleWidth, closeTo(2.0, 0.01));
+      expect(GlobalResponsive.data.scaleWidth, closeTo(1.619, 0.001));
       expect(GlobalResponsive.data.size, const Size(750, 812));
 
       // Cleanup

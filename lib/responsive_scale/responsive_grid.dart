@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
-import '../responsive_scale/responsive_extensions.dart';
+import 'responsive_data.dart';
+import 'responsive_extensions.dart';
 import 'scalify_provider.dart';
 
 /// A powerful Grid wrapper supporting Manual & Auto-Fit modes.
@@ -76,8 +77,13 @@ class _ResponsiveGridState extends State<ResponsiveGrid> {
     final width = responsive.size.width;
     final config = responsive.config;
 
-    final currentConfigKey = Object.hash(widget.spacing, widget.runSpacing,
-        widget.childAspectRatio, widget.minItemWidth, widget.scaleMinItemWidth);
+    final currentConfigKey = Object.hash(
+        responsive.screenType,
+        widget.spacing,
+        widget.runSpacing,
+        widget.childAspectRatio,
+        widget.minItemWidth,
+        widget.scaleMinItemWidth);
 
     // Optimization: Cache updated with visual config key
     if (_cachedDelegate == null ||
@@ -98,7 +104,7 @@ class _ResponsiveGridState extends State<ResponsiveGrid> {
         );
       } else {
         int crossAxisCount;
-        if (width < config.watchBreakpoint) {
+        if (responsive.screenType == ScreenType.watch) {
           crossAxisCount = widget.watch ?? 1;
         } else if (width < config.mobileBreakpoint) {
           crossAxisCount = widget.mobile ?? 2;

@@ -1,8 +1,10 @@
 import 'package:flutter/widgets.dart';
 
+import '../src/font_size.dart';
 import 'global_responsive.dart';
 import 'responsive_data.dart';
 import 'responsive_helper.dart';
+import 'scalify_config.dart';
 import 'scalify_provider.dart';
 
 /// Context extension for accessing Responsive Data and Helpers
@@ -37,24 +39,14 @@ extension ResponsiveContext on BuildContext {
 
   double w(double value) => value * responsiveData.scaleWidth;
   double h(double value) => value * responsiveData.scaleHeight;
-  double r(double value) {
-    final s = responsiveData.scaleWidth < responsiveData.scaleHeight
-        ? responsiveData.scaleWidth
-        : responsiveData.scaleHeight;
-    return value * s;
-  }
+
+  /// Radius (matches `.r`). The same scale as [s].
+  double r(double value) => value * responsiveData.scaleFactor;
 
   double sp(double value) => value * responsiveData.scaleFactor;
 
-  /// Font size with clamp and accessibility support (matches `.fz`)
-  double fz(double value) {
-    final g = responsiveData;
-    double size = value * g.scaleFactor;
-    if (g.config.respectTextScaleFactor) {
-      size *= g.textScaleFactor;
-    }
-    return size.clamp(g.config.minFontSize, g.config.maxFontSize);
-  }
+  /// Font size with limits and accessibility support (matches `.fz`)
+  double fz(double value) => _fontSize(responsiveData, value);
 
   /// Icon size (matches `.iz`)
   double iz(double value) => value * responsiveData.scaleFactor;
@@ -67,6 +59,20 @@ extension ResponsiveContext on BuildContext {
 
   /// Percentage of screen height (e.g. `context.hp(25)` = 25% of screen height)
   double hp(double percent) => (percent / 100) * responsiveData.height;
+}
+
+/// The font size behind `.fz` and `context.fz()`.
+double _fontSize(ResponsiveData data, num design) {
+  final config = data.config;
+  final scale = config.respectTextScaleFactor
+      ? data.scaleFont * data.textScaleFactor
+      : data.scaleFont;
+  return scaledFontSize(
+    design,
+    scale,
+    min: config.minFontSize,
+    max: config.maxFontSize,
+  );
 }
 
 /// Numeric extensions for responsive scaling
@@ -82,11 +88,9 @@ extension ResponsiveExtension on num {
   @pragma('vm:prefer-inline')
   double get h => this * _g.scaleHeight;
 
+  /// Radius. The same scale as [s].
   @pragma('vm:prefer-inline')
-  double get r {
-    final s = _g.scaleWidth < _g.scaleHeight ? _g.scaleWidth : _g.scaleHeight;
-    return this * s;
-  }
+  double get r => s;
 
   @pragma('vm:prefer-inline')
   double get s => this * _g.scaleFactor;
@@ -100,16 +104,10 @@ extension ResponsiveExtension on num {
   @pragma('vm:prefer-inline')
   double get iz => s;
 
+  /// Font size: follows [ResponsiveData.scaleFont], within the limits of
+  /// [ScalifyConfig.minFontSize] and [ScalifyConfig.maxFontSize].
   @pragma('vm:prefer-inline')
-  double get fz {
-    final g = _g;
-    double size = this * g.scaleFactor;
-    if (g.config.respectTextScaleFactor) {
-      size *= g.textScaleFactor;
-    }
-
-    return size.clamp(g.config.minFontSize, g.config.maxFontSize);
-  }
+  double get fz => _fontSize(_g, this);
 
   @pragma('vm:prefer-inline')
   int get si => (this * _g.scaleFactor).round();

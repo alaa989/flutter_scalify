@@ -1,8 +1,8 @@
-import 'dart:math' as math;
-
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_scalify/flutter_scalify.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'support/harness.dart';
 
 void main() {
   group('ResponsiveData', () {
@@ -17,31 +17,27 @@ void main() {
         expect(data.scaleFactor, 1.0);
       });
 
-      test('quantized IDs are correct for identity', () {
+      test('is the default design at its own size', () {
         const data = ResponsiveData.identity;
-        expect(data.scaleWidthId, 1000);
-        expect(data.scaleHeightId, 1000);
-        expect(data.scaleFactorId, 1000);
-        expect(data.textScaleFactorId, 100);
+        final computed = ResponsiveData.atDesignSize(const ScalifyConfig());
+        expect(data, computed);
+        expect(data.hashCode, computed.hashCode);
+        expect(data.config, computed.config);
+        expect(data.scaleFont, 1.0);
       });
     });
 
     group('fromMediaQuery', () {
-      test('returns identity when MediaQuery is null', () {
-        final data = ResponsiveData.fromMediaQuery(null, const ScalifyConfig());
-        expect(data, ResponsiveData.identity);
+      test('reports that there is no usable size when MediaQuery is null', () {
+        _expectNoUsableSize(null);
       });
 
-      test('returns identity when width is 0', () {
-        const mq = MediaQueryData(size: Size(0, 812));
-        final data = ResponsiveData.fromMediaQuery(mq, const ScalifyConfig());
-        expect(data, ResponsiveData.identity);
+      test('reports that there is no usable size when width is 0', () {
+        _expectNoUsableSize(const MediaQueryData(size: Size(0, 812)));
       });
 
-      test('returns identity when height is 0', () {
-        const mq = MediaQueryData(size: Size(375, 0));
-        final data = ResponsiveData.fromMediaQuery(mq, const ScalifyConfig());
-        expect(data, ResponsiveData.identity);
+      test('reports that there is no usable size when height is 0', () {
+        _expectNoUsableSize(const MediaQueryData(size: Size(375, 0)));
       });
 
       test('calculates correct scale for design size match', () {
@@ -59,9 +55,11 @@ void main() {
         const mq = MediaQueryData(size: Size(750, 812));
         final data = ResponsiveData.fromMediaQuery(mq, config);
 
-        expect(data.scaleWidth, 2.0);
-        expect(data.scaleHeight, 1.0);
-        expect(data.scaleFactor, 1.0); // min(2.0, 1.0)
+        // Twice the design's shorter side: 1.2 × (2 ÷ 1.2)^0.15.
+        expect(data.scaleFactor, closeTo(1.2956, 0.0001));
+        // 2.0 and 1.0, limited to 1.25 times more or less than that.
+        expect(data.scaleWidth, closeTo(1.2956 * 1.25, 0.0001));
+        expect(data.scaleHeight, closeTo(1.2956 / 1.25, 0.0001));
       });
 
       test('calculates correct scale for half-width screen', () {
@@ -70,8 +68,8 @@ void main() {
         final data = ResponsiveData.fromMediaQuery(mq, config);
 
         expect(data.scaleWidth, 0.5);
-        expect(data.scaleHeight, 1.0);
-        expect(data.scaleFactor, 0.5); // min(0.5, 1.0)
+        expect(data.scaleHeight, 0.625); // 1.0, limited to 1.25 × 0.5
+        expect(data.scaleFactor, 0.5);
       });
 
       test('clamps scale to minScale', () {
@@ -80,26 +78,30 @@ void main() {
         const mq = MediaQueryData(size: Size(100, 812));
         final data = ResponsiveData.fromMediaQuery(mq, config);
 
-        expect(data.scaleWidth, 0.8); // 100/375 = 0.267 clamped to 0.8
+        expect(data.scaleFactor, 0.8); // 100/375 = 0.267 clamped to 0.8
+        expect(data.scaleWidth, 0.64); // 0.267 again, limited to 0.8 ÷ 1.25
       });
 
       test('clamps scale to maxScale', () {
         const config =
             ScalifyConfig(designWidth: 375, designHeight: 812, maxScale: 2.0);
-        const mq = MediaQueryData(size: Size(1500, 812));
+        // Growth is slow, so only a giant window gets there.
+        const mq = MediaQueryData(size: Size(20000, 20000));
         final data = ResponsiveData.fromMediaQuery(mq, config);
 
         expect(data.scaleWidth, 2.0); // clamped
+        expect(data.scaleHeight, 2.0);
+        expect(data.scaleFactor, 2.0);
       });
     });
 
     group('screenType detection', () {
       const config = ScalifyConfig();
 
-      test('watch < 300', () {
+      test('mobile < 300, not watch', () {
         const mq = MediaQueryData(size: Size(200, 400));
         final data = ResponsiveData.fromMediaQuery(mq, config);
-        expect(data.screenType, ScreenType.watch);
+        expect(data.screenType, ScreenType.mobile);
       });
 
       test('mobile 300-600', () {
@@ -152,61 +154,51 @@ void main() {
     });
 
     group('high-res dampening', () {
-      test('applies dampening above memoryProtectionThreshold', () {
-        const config = ScalifyConfig(
-          designWidth: 375,
-          memoryProtectionThreshold: 1920,
-          highResScaleFactor: 0.65,
-          maxScale: 10.0,
-        );
+      test('large screens grow slowly', () {
         const mq = MediaQueryData(size: Size(2560, 1440));
-        final data = ResponsiveData.fromMediaQuery(mq, config);
+        final data = ResponsiveData.fromMediaQuery(mq, const ScalifyConfig());
 
-        // Manual calculation:
-        // thresholdScale = 1920 / 375 = 5.12
-        // excessWidth = 2560 - 1920 = 640
-        // dampenedPart = (640 / 375) * 0.65 = 1.1093
-        // total = 5.12 + 1.1093 = 6.2293
-        const expected = (1920 / 375) + ((640 / 375) * 0.65);
-        expect(data.scaleWidth, closeTo(expected, 0.01));
+        expect(data.scaleFactor, closeTo(1.429, 0.001));
+        expect(data.scaleFont, closeTo(1.317, 0.001));
+        expect(data.scaleWidth, closeTo(1.786, 0.001));
+        expect(data.scaleHeight, closeTo(1.773, 0.001));
       });
 
-      test('no dampening below threshold', () {
-        const config = ScalifyConfig(
-          designWidth: 375,
-          memoryProtectionThreshold: 1920,
-        );
-        const mq = MediaQueryData(size: Size(1000, 812));
-        final data = ResponsiveData.fromMediaQuery(mq, config);
+      test('no dampening up to exactScaleLimit', () {
+        const atLimit = MediaQueryData(size: Size(450, 974.4));
+        final data =
+            ResponsiveData.fromMediaQuery(atLimit, const ScalifyConfig());
+        expect(data.scaleWidth, 1.2);
+        expect(data.scaleFactor, 1.2);
+        expect(data.scaleFont, 1.2);
 
-        expect(data.scaleWidth, closeTo(1000 / 375, 0.01));
+        const beyond = MediaQueryData(size: Size(451, 974.4));
+        final dampened =
+            ResponsiveData.fromMediaQuery(beyond, const ScalifyConfig());
+        expect(dampened.scaleWidth, 451 / 375);
+        expect(dampened.scaleFactor, inExclusiveRange(1.2, 451 / 375));
+        expect(
+          dampened.scaleFont,
+          inExclusiveRange(1.2, dampened.scaleFactor),
+        );
       });
     });
 
-    group('autoSwapDimensions', () {
-      test('swaps design dimensions in landscape', () {
-        const config = ScalifyConfig(
-          designWidth: 375,
-          designHeight: 812,
-          autoSwapDimensions: true,
-        );
+    group('rotation', () {
+      test('keeps the UI and font scale in landscape', () {
         // Landscape: width > height
         const mq = MediaQueryData(size: Size(812, 375));
-        final data = ResponsiveData.fromMediaQuery(mq, config);
+        final data = ResponsiveData.fromMediaQuery(mq, const ScalifyConfig());
 
-        // In landscape, designWidth becomes 812, designHeight becomes 375
-        expect(data.scaleWidth, closeTo(812 / 812, 0.01)); // 1.0
-        expect(data.scaleHeight, closeTo(375 / 375, 0.01)); // 1.0
+        expect(data.scaleFactor, 1.0);
+        expect(data.scaleFont, 1.0);
+        expect(data.scaleWidth, 1.25);
+        expect(data.scaleHeight, 0.8);
       });
 
-      test('does not swap in portrait', () {
-        const config = ScalifyConfig(
-          designWidth: 375,
-          designHeight: 812,
-          autoSwapDimensions: true,
-        );
+      test('changes nothing in portrait', () {
         const mq = MediaQueryData(size: Size(375, 812));
-        final data = ResponsiveData.fromMediaQuery(mq, config);
+        final data = ResponsiveData.fromMediaQuery(mq, const ScalifyConfig());
 
         expect(data.scaleWidth, 1.0);
         expect(data.scaleHeight, 1.0);
@@ -226,8 +218,9 @@ void main() {
 
     group('helper getters', () {
       test('isSmallScreen for watch', () {
-        const mq = MediaQueryData(size: Size(200, 400));
-        final data = ResponsiveData.fromMediaQuery(mq, const ScalifyConfig());
+        const mq = MediaQueryData(size: Size(200, 200));
+        final data = ResponsiveData.fromMediaQuery(mq, _withWatches);
+        expect(data.screenType, ScreenType.watch);
         expect(data.isSmallScreen, true);
         expect(data.isMediumScreen, false);
         expect(data.isLargeScreen, false);
@@ -258,27 +251,53 @@ void main() {
         expect(data.height, 812);
       });
 
-      test('isOverMaxWidth', () {
+      test('screenType tells whether the desktop breakpoint is passed', () {
         const mq = MediaQueryData(size: Size(2000, 900));
         final data = ResponsiveData.fromMediaQuery(mq, const ScalifyConfig());
-        expect(data.isOverMaxWidth, true);
+        expect(data.screenType, ScreenType.largeDesktop);
 
         const mqSmall = MediaQueryData(size: Size(375, 812));
         final dataSmall =
             ResponsiveData.fromMediaQuery(mqSmall, const ScalifyConfig());
-        expect(dataSmall.isOverMaxWidth, false);
+        expect(dataSmall.screenType, ScreenType.mobile);
+      });
+
+      test('getters that only repeated or misled are gone', () {
+        const dynamic data = ResponsiveData.identity;
+        for (final read in <Object? Function()>[
+          () => data.isOverMaxWidth,
+          () => data.scaleWidthId,
+          () => data.scaleHeightId,
+          () => data.scaleFactorId,
+          () => data.textScaleFactorId,
+        ]) {
+          expect(read, throwsNoSuchMethodError);
+        }
+      });
+
+      test('isShort tells a rotated phone from a tablet', () {
+        bool isShort(double width, double height) => _dataOf(
+              Size(width, height),
+            ).isShort;
+
+        expect(isShort(812, 375), true);
+        expect(isShort(768, 1024), false);
+        // Only the height counts, up to 480.
+        expect(isShort(1920, 479), true);
+        expect(isShort(1920, 480), false);
+        expect(isShort(375, 812), false);
       });
     });
 
     group('scaleFactor (combined)', () {
-      test('uses min of width and height scale', () {
-        const config = ScalifyConfig(designWidth: 375, designHeight: 812);
-        const mq = MediaQueryData(size: Size(750, 812));
+      test('compares the shorter side of the window and of the design', () {
+        // 414 ÷ 390 either way, although the design is a landscape one.
+        const config = ScalifyConfig(designWidth: 844, designHeight: 390);
+        const mq = MediaQueryData(size: Size(414, 896));
         final data = ResponsiveData.fromMediaQuery(mq, config);
 
-        const expectedW = 750 / 375; // 2.0
-        const expectedH = 812 / 812; // 1.0
-        expect(data.scaleFactor, math.min(expectedW, expectedH));
+        expect(data.scaleFactor, 414 / 390);
+        expect(data.scaleFont, 414 / 390);
       });
     });
 
@@ -306,22 +325,613 @@ void main() {
         expect(a == b, false);
       });
 
-      test('small width difference within tolerance is equal', () {
-        const config = ScalifyConfig(rebuildWidthPxThreshold: 4.0);
+      test('small width difference is a difference', () {
+        const config = ScalifyConfig();
         const mqA = MediaQueryData(size: Size(375, 812));
         const mqB = MediaQueryData(size: Size(377, 812));
         final a = ResponsiveData.fromMediaQuery(mqA, config);
         final b = ResponsiveData.fromMediaQuery(mqB, config);
-        // Difference 2px < 4px threshold, and scale difference
-        // (377/375 - 1.0 = 0.00533) < rebuildScaleThreshold (0.01)
-        // Both size and scale are within tolerance → equal
-        expect(a == b, true);
+        expect(a == b, false);
+        expect(b == a, false);
       });
 
       test('not equal to non-ResponsiveData object', () {
         const data = ResponsiveData.identity;
         expect(data == Object(), false);
       });
+
+      test('T23 equality is exact and symmetric, with matching hashes', () {
+        // 0.1px apart. 3.1.0 took neighbours for equal, although their hashes
+        // differed, and one could be equal to two others that weren't.
+        List<ResponsiveData> build() => [
+              for (var i = 0; i <= 80; i++) _dataOf(Size(371 + i / 10, 812)),
+            ];
+        final data = build();
+        final again = build();
+
+        for (final (i, a) in data.indexed) {
+          for (final (j, b) in again.indexed) {
+            expect(a == b, i == j, reason: '${a.size} and ${b.size}');
+            expect(b == a, a == b, reason: '${a.size} and ${b.size}');
+          }
+          expect(a, isNot(same(again[i])));
+          expect(a.hashCode, again[i].hashCode, reason: '${a.size}');
+        }
+
+        // So lookups in sets and maps work.
+        expect({...data, ...again}, hasLength(data.length));
+        final names = {for (final item in data) item: item.size};
+        for (final item in again) {
+          expect(names[item], item.size);
+        }
+      });
+
+      test('T23 the size counts, even if no scale changes', () {
+        for (final (a, b) in const [
+          (Size(1280, 720), Size(1280.01, 720)),
+          (Size(768, 2400), Size(768, 2400.01)),
+        ]) {
+          final (data, other) = (_dataOf(a), _dataOf(b));
+          expect(
+            (other.scaleWidth, other.scaleHeight),
+            (data.scaleWidth, data.scaleHeight),
+          );
+          expect(other.scaleFactor, data.scaleFactor);
+          expect(data == other, false, reason: '$a and $b');
+          expect(other == data, false, reason: '$a and $b');
+        }
+      });
+
+      test('T23 every real difference counts', () {
+        final data = _dataOf(const Size(1280, 720));
+        final different = <String, ResponsiveData>{
+          'width': _dataOf(const Size(1281, 720)),
+          'height': _dataOf(const Size(1280, 720.5)),
+          'text size': ResponsiveData.fromMediaQuery(
+            const MediaQueryData(
+              size: Size(1280, 720),
+              textScaler: TextScaler.linear(1.001),
+            ),
+            const ScalifyConfig(),
+          ),
+          'class': _dataOf(
+            const Size(1280, 720),
+            const ScalifyConfig(smallDesktopBreakpoint: 1300),
+          ),
+          'UI scale': _dataOf(
+            const Size(1280, 720),
+            const ScalifyConfig(uiGrowth: 0.2),
+          ),
+          'font scale': _dataOf(
+            const Size(1280, 720),
+            const ScalifyConfig(fontGrowth: 0.1),
+          ),
+          'width and height scale': _dataOf(
+            const Size(1280, 720),
+            const ScalifyConfig(axisStretch: 1.1),
+          ),
+        };
+        different.forEach((name, other) {
+          expect(data == other, false, reason: name);
+          expect(other == data, false, reason: name);
+        });
+      });
+    });
+
+    group('usable sizes', () {
+      test('T20 zero, negative, NaN and infinite sides give no data', () {
+        const wrong = <double>[
+          0,
+          -0.0,
+          -1,
+          -375,
+          double.nan,
+          double.infinity,
+          double.negativeInfinity,
+        ];
+        for (final side in wrong) {
+          _expectNoUsableSize(MediaQueryData(size: Size(side, 812)));
+          _expectNoUsableSize(MediaQueryData(size: Size(375, side)));
+          _expectNoUsableSize(MediaQueryData(size: Size(side, side)));
+        }
+      });
+
+      test('T20 every other size gives scales within the limits', () {
+        const sides = <double>[
+          double.minPositive, 0.001, 1, 50, 187, 375, 812, 2880, 5120, //
+          10000, 1e9, double.maxFinite,
+        ];
+        for (final width in sides) {
+          for (final height in sides) {
+            final data = _dataOf(Size(width, height));
+            final reason = '$width×$height';
+            expect(data.scaleFactor, inInclusiveRange(0.5, 2), reason: reason);
+            expect(data.scaleFont, inInclusiveRange(0.8, 1.5), reason: reason);
+            for (final axis in [data.scaleWidth, data.scaleHeight]) {
+              expect(axis, inInclusiveRange(0.4, 2), reason: reason);
+            }
+          }
+        }
+      });
+
+      testWidgets('T20 a window that starts at 0×0 shows the design',
+          (tester) async {
+        // A desktop design: a window without a size must not become a phone.
+        const design = ScalifyConfig(designWidth: 1440, designHeight: 900);
+        final harness = Harness(tester, size: Size.zero);
+        await harness.pumpApp(const _Page(), config: design);
+        final atStart = _current(tester);
+        expect(atStart, ResponsiveData.atDesignSize(design));
+        expect(atStart.config, design);
+        expect(atStart.size, const Size(1440, 900));
+        expect(atStart.screenType, ScreenType.desktop);
+        expect(
+            _numbers(), {'w': 100, 'h': 100, 's': 100, 'fz': 100, 'pw': 1440});
+
+        await harness.resize(const Size(960, 1200));
+        final sized = _current(tester);
+        expect(sized, _dataOf(const Size(960, 1200), design));
+        expect(sized.screenType, ScreenType.smallDesktop);
+        expect(_numbers()['pw'], 960);
+
+        await harness.resize(Size.zero);
+        expect(_current(tester), same(sized));
+        expect(_numbers()['pw'], 960);
+        harness.expectNoLayoutErrors();
+      });
+
+      testWidgets('T20 a window that starts at 0×0 already has its settings',
+          (tester) async {
+        // The size and scales are those of the default design. Only the limit
+        // tells this config from it.
+        final harness = Harness(tester, size: Size.zero);
+        await harness.pumpApp(
+          const _Page(),
+          config: const ScalifyConfig(maxFontSize: 20),
+        );
+        expect(_current(tester).config.maxFontSize, 20);
+        expect(24.fz, 20);
+
+        await harness.resize(const Size(375, 812));
+        expect(_current(tester).config.maxFontSize, 20);
+        expect(24.fz, 20);
+        harness.expectNoLayoutErrors();
+      });
+
+      testWidgets('T20 the last values stay, even if they were 375×812',
+          (tester) async {
+        // Every scale is 1 in every window, as in the default design.
+        const design = ScalifyConfig(
+          designWidth: 1440,
+          designHeight: 900,
+          axisStretch: 1,
+          minScale: 1,
+          maxScale: 1,
+          minFontScale: 1,
+          maxFontScale: 1,
+        );
+        final harness = Harness(tester, size: const Size(375, 812));
+        await harness.pumpApp(const _Page(), config: design);
+        expect(100.pw, 375);
+
+        await harness.resize(Size.zero);
+        expect(_current(tester).size, const Size(375, 812));
+        expect(_current(tester).screenType, ScreenType.mobile);
+        expect(100.pw, 375);
+        harness.expectNoLayoutErrors();
+      });
+
+      testWidgets('T20 a closed section leaves the numbers of the page alone',
+          (tester) async {
+        for (final design in const [Size(414, 896), Size(1440, 900)]) {
+          final harness = Harness(tester, size: const Size(390, 844));
+          final config = ScalifyConfig(
+            designWidth: design.width,
+            designHeight: design.height,
+          );
+          await harness.pumpApp(
+            const Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 0,
+                height: 300,
+                child: ScalifySection(child: _Page()),
+              ),
+            ),
+            config: config,
+          );
+          expect(_current(tester).size, design);
+          expect(_numbers()['pw'], 390, reason: '$design');
+          expect(
+            _numbers()['fz'],
+            100 * _dataOf(const Size(390, 844), config).scaleFont,
+            reason: '$design',
+          );
+          harness.expectNoLayoutErrors();
+          await harness.pumpWidget(const SizedBox());
+        }
+      });
+
+      testWidgets('T20 without a provider, the default design stands in',
+          (tester) async {
+        final harness = Harness(tester, size: Size.zero);
+        late ResponsiveData fromProvider;
+        late ResponsiveData fromHelper;
+        await harness.pumpWidget(
+          Builder(
+            builder: (context) {
+              fromProvider = ScalifyProvider.of(context);
+              fromHelper = ResponsiveHelper.fromContext(context).data;
+              return const SizedBox();
+            },
+          ),
+        );
+        for (final data in [fromProvider, fromHelper]) {
+          expect(data, ResponsiveData.atDesignSize(const ScalifyConfig()));
+        }
+
+        await harness.resize(const Size(1280, 720));
+        for (final data in [fromProvider, fromHelper]) {
+          expect(data, _dataOf(const Size(1280, 720)));
+        }
+        harness.expectNoLayoutErrors();
+      });
+
+      testWidgets('T20 a section that collapses keeps its last values',
+          (tester) async {
+        final harness = Harness(tester, size: const Size(1280, 720));
+        final width = ValueNotifier<double>(0);
+        addTearDown(width.dispose);
+        await harness.pumpApp(
+          Align(
+            alignment: Alignment.topLeft,
+            child: ValueListenableBuilder<double>(
+              valueListenable: width,
+              builder: (context, width, child) =>
+                  SizedBox(width: width, height: 700, child: child),
+              child: const ScalifySection(child: _Page()),
+            ),
+          ),
+        );
+        // Nothing to go by yet, so it shows the design.
+        expect(_current(tester).size, const Size(375, 812));
+        expect(_current(tester).scaleFactor, 1);
+
+        width.value = 300;
+        await tester.pump();
+        final open = _current(tester);
+        expect(open, _dataOf(const Size(300, 700)));
+
+        width.value = 0;
+        await tester.pump();
+        expect(_current(tester), same(open));
+        harness.expectNoLayoutErrors();
+      });
+
+      testWidgets('T20 a window without a size keeps its last values',
+          (tester) async {
+        final harness = Harness(tester, size: const Size(390, 844));
+        await harness.pumpApp(const _Page());
+
+        for (final window in const [
+          Size(1280, 720),
+          Size(240, 390),
+          Size(1, 1),
+          Size(10000, 10000),
+          Size(375, 812),
+        ]) {
+          await harness.resize(window);
+          final before = _current(tester);
+          final numbers = _numbers();
+          expect(before, _dataOf(window));
+
+          for (final nothing in [
+            Size.zero,
+            Size(0, window.height),
+            Size(window.width, 0),
+          ]) {
+            await harness.resize(nothing);
+            expect(_current(tester), same(before), reason: '$window, $nothing');
+            expect(_numbers(), numbers, reason: '$window, $nothing');
+          }
+        }
+        harness.expectNoLayoutErrors();
+      });
     });
   });
+
+  group('T19 breakpoints', () {
+    const configs = <String, ScalifyConfig>{
+      'default': ScalifyConfig(),
+      'custom': ScalifyConfig(
+        designWidth: 1440,
+        designHeight: 900,
+        mobileBreakpoint: 480,
+        tabletBreakpoint: 840,
+        smallDesktopBreakpoint: 1000.5,
+        desktopBreakpoint: 1600,
+      ),
+    };
+    for (final MapEntry(key: name, value: config) in configs.entries) {
+      testWidgets('one pixel before, at and after each one, $name config',
+          (tester) async {
+        final harness = Harness(tester, size: const Size(320, 700));
+        await harness.pumpApp(const _Page(), config: config);
+
+        for (final (breakpoint, below, from) in [
+          (config.mobileBreakpoint, ScreenType.mobile, ScreenType.tablet),
+          (config.tabletBreakpoint, ScreenType.tablet, ScreenType.smallDesktop),
+          (
+            config.smallDesktopBreakpoint,
+            ScreenType.smallDesktop,
+            ScreenType.desktop,
+          ),
+          (
+            config.desktopBreakpoint,
+            ScreenType.desktop,
+            ScreenType.largeDesktop,
+          ),
+        ]) {
+          // The height never changes the class.
+          for (final height in <double>[100, 375, 2880]) {
+            final types = <ScreenType>[];
+            for (final width in [breakpoint - 1, breakpoint, breakpoint + 1]) {
+              await harness.resize(Size(width, height));
+              types.add(_current(tester).screenType);
+            }
+            expect(types, [below, from, from], reason: '$breakpoint, $height');
+          }
+        }
+        harness.expectNoLayoutErrors();
+      });
+    }
+
+    test('two equal breakpoints leave out the class between them', () {
+      const config = ScalifyConfig(
+        tabletBreakpoint: 1200,
+        smallDesktopBreakpoint: 1200,
+      );
+      expect(
+        _dataOf(const Size(1199, 800), config).screenType,
+        ScreenType.tablet,
+      );
+      expect(
+        _dataOf(const Size(1200, 800), config).screenType,
+        ScreenType.desktop,
+      );
+    });
+  });
+
+  group('T30 watches', () {
+    testWidgets('without watch support, the smallest windows are phones',
+        (tester) async {
+      final harness = Harness(tester, size: const Size(200, 200));
+      await harness.pumpApp(const _Page());
+
+      for (final window in const [
+        Size(200, 200),
+        Size(180, 180),
+        Size(240, 240),
+        Size(240, 390),
+        Size(240, 427),
+      ]) {
+        await harness.resize(window);
+        expect(_current(tester).screenType, ScreenType.mobile);
+      }
+
+      // A 200×200 window is a very small phone.
+      await harness.resize(const Size(200, 200));
+      expect(_current(tester).scaleFactor, closeTo(0.533, 0.001));
+      expect(_current(tester).scaleFont, 0.8);
+      expect(16.fz, closeTo(12.8, 0.1));
+      expect(_current(tester).roundScreenInset, 0);
+      harness.expectNoLayoutErrors();
+    });
+
+    testWidgets('with it, watches have a design of their own', (tester) async {
+      final harness = Harness(tester, size: const Size(200, 200));
+      await harness.pumpApp(const _Page(), config: _withWatches);
+
+      for (final (side, scale, font) in const [
+        (180.0, 0.900, 14.4),
+        (192.0, 0.960, 15.4),
+        (200.0, 1.000, 16.0),
+        (213.0, 1.065, 17.0),
+        (225.0, 1.125, 18.0),
+        (240.0, 1.200, 19.2),
+      ]) {
+        await harness.resize(Size.square(side));
+        final data = _current(tester);
+        expect(data.screenType, ScreenType.watch, reason: '$side');
+        for (final value in [100.w, 100.h, 100.s, 100.fz]) {
+          expect(value / 100, closeTo(scale, 0.0001), reason: '$side');
+        }
+        expect(16.fz, closeTo(font, 0.1), reason: '$side');
+      }
+      harness.expectNoLayoutErrors();
+    });
+
+    testWidgets('with it, small phones stay the phones they were',
+        (tester) async {
+      final harness = Harness(tester, size: const Size(200, 200));
+      await harness.pumpApp(const _Page(), config: _withWatches);
+
+      for (final window in const [
+        Size(240, 390),
+        Size(240, 427),
+        Size(390, 240),
+        Size(320, 320),
+        Size(375, 812),
+        Size(1280, 720),
+      ]) {
+        await harness.resize(window);
+        expect(_current(tester), _dataOf(window), reason: '$window');
+      }
+      harness.expectNoLayoutErrors();
+    });
+
+    for (final (name, config, value, columns) in const [
+      ('ignored without it', ScalifyConfig(), 'mobile', 2),
+      ('used with it', _withWatches, 'watch', 1),
+    ]) {
+      testWidgets('watch: parameters are $name', (tester) async {
+        final harness = Harness(tester, size: const Size(200, 200));
+        await harness.pumpApp(
+          const ResponsiveGrid(
+            watch: 1,
+            mobile: 2,
+            spacing: 0,
+            children: [SizedBox(key: Key('tile')), SizedBox()],
+          ),
+          config: config,
+        );
+
+        final tile = find.byKey(const Key('tile'));
+        expect(tester.getSize(tile).width, 200 / columns);
+        expect(
+          tester.element(tile).valueByScreen(mobile: 'mobile', watch: 'watch'),
+          value,
+        );
+        harness.expectNoLayoutErrors();
+      });
+    }
+
+    testWidgets('a grid stops using watch: columns when only the height grows',
+        (tester) async {
+      final harness = Harness(tester, size: const Size(200, 200));
+      await harness.pumpApp(
+        const ResponsiveGrid(
+          watch: 1,
+          mobile: 2,
+          spacing: 0,
+          children: [SizedBox(key: Key('tile')), SizedBox()],
+        ),
+        config: _withWatches,
+      );
+      final tile = find.byKey(const Key('tile'));
+      expect(tester.getSize(tile).width, 200);
+
+      await harness.resize(const Size(200, 400));
+      expect(tester.getSize(tile).width, 100);
+      harness.expectNoLayoutErrors();
+    });
+
+    test('a watch is small and nearly square, in both orientations', () {
+      const custom = ScalifyConfig(
+        watch: ScalifyWatchConfig(breakpoint: 300, maxAspectRatio: 1.5),
+      );
+      for (final (config, watches, phones) in const [
+        (
+          _withWatches,
+          [Size(249, 249), Size(249.9, 300), Size(200, 270), Size(240, 324)],
+          [Size(250, 250), Size(250, 300), Size(200, 271), Size(240, 325)],
+        ),
+        (
+          custom,
+          [Size(250, 250), Size(299, 300), Size(200, 300)],
+          [Size(300, 300), Size(200, 301)],
+        ),
+      ]) {
+        for (final size in watches) {
+          for (final window in [size, size.flipped]) {
+            expect(
+              _dataOf(window, config).screenType,
+              ScreenType.watch,
+              reason: '$window',
+            );
+          }
+        }
+        for (final size in phones) {
+          for (final window in [size, size.flipped]) {
+            expect(
+              _dataOf(window, config).screenType,
+              ScreenType.mobile,
+              reason: '$window',
+            );
+          }
+        }
+      }
+    });
+
+    test('its design size and limits can be set', () {
+      const config = ScalifyConfig(
+        watch: ScalifyWatchConfig(designSize: 225, minScale: 0.85, maxScale: 1),
+      );
+      double scaleAt(double side) =>
+          _dataOf(Size.square(side), config).scaleFactor;
+
+      expect(scaleAt(225), 1);
+      expect(scaleAt(200), 200 / 225);
+      expect(scaleAt(150), 0.85);
+      expect(scaleAt(249), 1);
+    });
+
+    test('content inside roundScreenInset is never cut off by a round screen',
+        () {
+      const round = ScalifyConfig(watch: ScalifyWatchConfig(isRound: true));
+      expect(
+        _dataOf(const Size(200, 200), round).roundScreenInset,
+        closeTo(29.3, 0.05),
+      );
+
+      // Some round screens lack a piece at the bottom.
+      for (final window in const [
+        Size(192, 192),
+        Size(225, 225),
+        Size(213, 193)
+      ]) {
+        final inset = _dataOf(window, round).roundScreenInset;
+        final radius = window.width / 2;
+        final corner = Offset(radius - inset, radius - inset);
+        expect(corner.distance, closeTo(radius, 0.001), reason: '$window');
+      }
+
+      // Only for watches, and only for round ones.
+      expect(_dataOf(const Size(200, 200), _withWatches).roundScreenInset, 0);
+      expect(_dataOf(const Size(240, 427), round).roundScreenInset, 0);
+      expect(_dataOf(const Size(1280, 720), round).roundScreenInset, 0);
+    });
+  });
+}
+
+const _withWatches = ScalifyConfig(watch: ScalifyWatchConfig());
+
+ResponsiveData _dataOf(
+  Size window, [
+  ScalifyConfig config = const ScalifyConfig(),
+]) =>
+    ResponsiveData.fromMediaQuery(MediaQueryData(size: window), config);
+
+void _expectNoUsableSize(MediaQueryData? media) {
+  const config = ScalifyConfig();
+  expect(
+    ResponsiveData.maybeFromMediaQuery(media, config),
+    isNull,
+    reason: '${media?.size}',
+  );
+  expect(
+    () => ResponsiveData.fromMediaQuery(media, config),
+    throwsArgumentError,
+    reason: '${media?.size}',
+  );
+}
+
+/// The data that a page gets from its provider.
+ResponsiveData _current(WidgetTester tester) =>
+    tester.element(find.byType(_Page)).responsiveData;
+
+/// What the number extensions give, without a context.
+Map<String, double> _numbers() => {
+      'w': 100.w,
+      'h': 100.h,
+      's': 100.s,
+      'fz': 100.fz,
+      'pw': 100.pw,
+    };
+
+class _Page extends StatelessWidget {
+  const _Page();
+
+  @override
+  Widget build(BuildContext context) => const SizedBox();
 }

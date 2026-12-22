@@ -57,7 +57,9 @@ class ScalifyProvider extends StatefulWidget {
       final provWidget =
           context.findAncestorWidgetOfExactType<ScalifyProvider>();
       final cfg = provWidget?.config ?? const ScalifyConfig();
-      return ResponsiveData.fromMediaQuery(MediaQuery.maybeOf(context), cfg);
+      return ResponsiveData.maybeFromMediaQuery(
+              MediaQuery.maybeOf(context), cfg) ??
+          ResponsiveData.atDesignSize(cfg);
     }
 
     // If granular notifications disabled, just return data directly.
@@ -86,14 +88,15 @@ class _ScalifyProviderState extends State<ScalifyProvider>
   ResponsiveData _currentData = ResponsiveData.identity;
   Timer? _debounceTimer;
 
+  /// Whether there has been a usable size, or else the design stands in for it.
+  bool _hasData = false;
+
   @override
   void initState() {
     super.initState();
     if (widget.observeMetrics) {
       WidgetsBinding.instance.addObserver(this);
     }
-
-    _currentData = ResponsiveData.fromMediaQuery(null, widget.config);
 
     WidgetsBinding.instance.addPostFrameCallback((_) => _performUpdate());
   }
@@ -158,7 +161,13 @@ class _ScalifyProviderState extends State<ScalifyProvider>
     if (!mounted) return;
 
     final mq = _resolveMediaQuery();
-    final newData = ResponsiveData.fromMediaQuery(mq, widget.config);
+    final newData = ResponsiveData.maybeFromMediaQuery(mq, widget.config);
+    if (newData == null) {
+      // No usable size, as at startup or in a closed panel. The last values stay.
+      if (!_hasData) _showDesign();
+      return;
+    }
+    _hasData = true;
 
     if (newData != _currentData) {
       // Update GlobalResponsive BEFORE setState so that
@@ -167,6 +176,20 @@ class _ScalifyProviderState extends State<ScalifyProvider>
       GlobalResponsive.update(newData);
       setState(() => _currentData = newData);
     }
+  }
+
+  /// The design at its own size stands in until there is a usable size.
+  void _showDesign() {
+    final design = ResponsiveData.atDesignSize(widget.config);
+    // A section that has no size yet must not change the numbers of the page
+    // around it.
+    if (context.getInheritedWidgetOfExactType<_InheritedScalify>() == null) {
+      GlobalResponsive.update(design);
+    }
+    setState(() {
+      _currentData = design;
+      _hasData = true;
+    });
   }
 
   @override
@@ -241,11 +264,11 @@ class _InheritedScalify extends InheritedModel<ScalifyAspect> {
     }
 
     if (aspects.contains(ScalifyAspect.scale)) {
-      return data.scaleFactorId != oldWidget.data.scaleFactorId;
+      return data.scaleFactor != oldWidget.data.scaleFactor;
     }
 
     if (aspects.contains(ScalifyAspect.text)) {
-      return data.textScaleFactorId != oldWidget.data.textScaleFactorId;
+      return data.textScaleFactor != oldWidget.data.textScaleFactor;
     }
 
     return data != oldWidget.data;

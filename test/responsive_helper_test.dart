@@ -165,10 +165,10 @@ void main() {
       });
 
       test('watch falls back to mobile', () {
-        const config = ScalifyConfig();
+        const config = ScalifyConfig(watch: ScalifyWatchConfig());
         final watchHelper = ResponsiveHelper.fromData(
           ResponsiveData.fromMediaQuery(
-            const MediaQueryData(size: Size(200, 300)),
+            const MediaQueryData(size: Size(200, 200)),
             config,
           ),
         );
