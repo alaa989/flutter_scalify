@@ -2,15 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_scalify/flutter_scalify.dart';
 
 void main() {
-  // Initialize the design token spacing system
-  ScalifySpacing.init(const SpacingScale(
-    xs: 4,
-    sm: 8,
-    md: 16,
-    lg: 24,
-    xl: 32,
-    xxl: 48,
-  ));
   runApp(const MyApp());
 }
 
@@ -28,6 +19,8 @@ class MyApp extends StatelessWidget {
         debounceWindowMillis: 16,
         minWidth: 160,
         enableGranularNotifications: true,
+        // The design token spacing system
+        spacing: SpacingScale(xs: 4, sm: 8, md: 16, lg: 24, xl: 32, xxl: 48),
       ),
       builder: (context, child) {
         final base = ThemeData(

@@ -29,6 +29,7 @@ void main() {
       expect(config.legacyContainerTierMapping, false);
       expect(config.enableGranularNotifications, false);
       expect(config.showDeprecationBanner, true);
+      expect(config.spacing, const SpacingScale());
       expect(config.minWidth, 0.0);
     });
 
@@ -131,6 +132,7 @@ void main() {
           legacyContainerTierMapping: true,
           enableGranularNotifications: true,
           showDeprecationBanner: false,
+          spacing: const SpacingScale(md: 20),
           minWidth: 320,
         );
         expect(copy.designWidth, 414);
@@ -148,6 +150,7 @@ void main() {
         expect(copy.legacyContainerTierMapping, true);
         expect(copy.enableGranularNotifications, true);
         expect(copy.showDeprecationBanner, false);
+        expect(copy.spacing, const SpacingScale(md: 20));
         expect(copy.minWidth, 320);
       });
     });
@@ -224,6 +227,10 @@ void main() {
         'watch': (
           const ScalifyConfig(watch: ScalifyWatchConfig()),
           original.copyWith(watch: const ScalifyWatchConfig()),
+        ),
+        'spacing': (
+          const ScalifyConfig(spacing: SpacingScale(md: 20)),
+          original.copyWith(spacing: const SpacingScale(md: 20)),
         ),
         'respectTextScaleFactor': (
           const ScalifyConfig(respectTextScaleFactor: false),

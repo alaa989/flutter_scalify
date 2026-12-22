@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_scalify/flutter_scalify.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/harness.dart';
 import 'test_helpers.dart';
 
 void main() {
@@ -32,31 +33,60 @@ void main() {
       expect(scale.valueOf(Spacing.xl), 32.0);
       expect(scale.valueOf(Spacing.xxl), 48.0);
     });
+
+    test('has value equality in every size', () {
+      // Built at runtime, so that equal ones are not the same object.
+      SpacingScale build(List<double> sizes) => SpacingScale(
+            xs: sizes[0],
+            sm: sizes[1],
+            md: sizes[2],
+            lg: sizes[3],
+            xl: sizes[4],
+            xxl: sizes[5],
+          );
+      const sizes = <double>[4, 8, 16, 24, 32, 48];
+      final original = build(sizes);
+      expect(original, const SpacingScale());
+      expect(original, isNot(same(const SpacingScale())));
+      expect(original.hashCode, const SpacingScale().hashCode);
+
+      for (var i = 0; i < sizes.length; i++) {
+        final other = build([...sizes]..[i] += 0.5);
+        final reason = '${Spacing.values[i]}';
+        expect(original == other, false, reason: reason);
+        expect(other == original, false, reason: reason);
+        expect(other.hashCode, isNot(original.hashCode), reason: reason);
+      }
+    });
   });
 
-  group('ScalifySpacing', () {
-    tearDown(() {
-      ScalifySpacing.reset();
+  group('ScalifyConfig.spacing', () {
+    // Every scale is 1.04 in this window.
+    const phone = Size(390, 844);
+
+    testWidgets('sets a custom scale', (tester) async {
+      final harness = Harness(tester, size: phone);
+      await harness.pumpApp(
+        const SizedBox(),
+        config: const ScalifyConfig(spacing: SpacingScale(xs: 2, sm: 6)),
+      );
+      expect(Spacing.xs.value, 2 * 1.04);
+      expect(Spacing.sm.value, 6 * 1.04);
+      expect(Spacing.md.value, 16 * 1.04);
+      expect(Spacing.sm.gap.height, 6 * 1.04);
+      expect(Spacing.sm.insets.left, 6 * 1.04);
     });
 
-    test('init sets custom scale', () {
-      const custom = SpacingScale(xs: 2, sm: 6);
-      ScalifySpacing.init(custom);
-      expect(ScalifySpacing.scale.xs, 2.0);
-      expect(ScalifySpacing.scale.sm, 6.0);
-    });
-
-    test('reset restores defaults', () {
-      ScalifySpacing.init(const SpacingScale(xs: 99));
-      expect(ScalifySpacing.scale.xs, 99.0);
-
-      ScalifySpacing.reset();
-      expect(ScalifySpacing.scale.xs, 4.0);
-    });
-
-    test('scale getter returns current scale', () {
-      expect(ScalifySpacing.scale, isA<SpacingScale>());
-      expect(ScalifySpacing.scale.md, 16.0);
+    testWidgets('has default sizes', (tester) async {
+      final harness = Harness(tester, size: phone);
+      await harness.pumpApp(const SizedBox());
+      expect(GlobalResponsive.data.config.spacing, const SpacingScale());
+      expect(
+        [for (final spacing in Spacing.values) spacing.value],
+        [
+          for (final size in const [4, 8, 16, 24, 32, 48]) size * 1.04
+        ],
+      );
     });
   });
 

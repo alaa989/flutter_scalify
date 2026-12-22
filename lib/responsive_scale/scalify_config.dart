@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../src/spacing_scale.dart';
+
 /// The settings of a [ScalifyProvider]: the size the app was designed for, the
 /// window classes, and how sizes change with the window.
 ///
@@ -76,6 +78,9 @@ class ScalifyConfig {
   /// [ScreenType.mobile].
   final ScalifyWatchConfig? watch;
 
+  /// The sizes of the spacing tokens, such as `Spacing.md`, in the design.
+  final SpacingScale spacing;
+
   /// Whether to respect the system's text scale factor (Accessibility).
   final bool respectTextScaleFactor;
 
@@ -113,6 +118,7 @@ class ScalifyConfig {
     this.minFontSize = 11.0,
     this.maxFontSize = 256.0,
     this.watch,
+    this.spacing = const SpacingScale(),
     this.respectTextScaleFactor = true,
     this.debounceWindowMillis = 120,
     this.legacyContainerTierMapping = false,
@@ -174,6 +180,7 @@ class ScalifyConfig {
     double? minFontSize,
     double? maxFontSize,
     ScalifyWatchConfig? watch,
+    SpacingScale? spacing,
     bool? respectTextScaleFactor,
     int? debounceWindowMillis,
     bool? legacyContainerTierMapping,
@@ -200,6 +207,7 @@ class ScalifyConfig {
       minFontSize: minFontSize ?? this.minFontSize,
       maxFontSize: maxFontSize ?? this.maxFontSize,
       watch: watch ?? this.watch,
+      spacing: spacing ?? this.spacing,
       respectTextScaleFactor:
           respectTextScaleFactor ?? this.respectTextScaleFactor,
       debounceWindowMillis: debounceWindowMillis ?? this.debounceWindowMillis,
@@ -235,6 +243,7 @@ class ScalifyConfig {
         other.minFontSize == minFontSize &&
         other.maxFontSize == maxFontSize &&
         other.watch == watch &&
+        other.spacing == spacing &&
         other.respectTextScaleFactor == respectTextScaleFactor &&
         other.debounceWindowMillis == debounceWindowMillis &&
         other.legacyContainerTierMapping == legacyContainerTierMapping &&
@@ -262,6 +271,7 @@ class ScalifyConfig {
         minFontSize,
         maxFontSize,
         watch,
+        spacing,
         respectTextScaleFactor,
         debounceWindowMillis,
         legacyContainerTierMapping,
