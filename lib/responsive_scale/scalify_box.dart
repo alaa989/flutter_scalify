@@ -1,4 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
+
+import '../src/font_size.dart';
 
 /// Defines how [ScalifyBox] should scale its content relative to its constraints.
 enum ScalifyFit {
@@ -19,11 +23,14 @@ enum ScalifyFit {
 ///
 /// It allows you to build UI components (like Cards) using a reference design size
 /// (e.g., 320x200), and they will scale proportionally to fit within any parent container.
+///
+/// A side without a limit, such as the height inside a list, counts as the
+/// window's. It only matters if [fit] uses that side.
 class ScalifyBox extends StatelessWidget {
   /// The design width of this component.
   final double referenceWidth;
 
-  /// The design height of this component (Optional).
+  /// The design height of this component. Only [ScalifyFit.width] works without it.
   final double? referenceHeight;
 
   /// How to calculate the scale factor. Defaults to [ScalifyFit.width].
@@ -35,6 +42,13 @@ class ScalifyBox extends StatelessWidget {
   /// Optional: Alignment of the content if the box is larger than the scaled content.
   final AlignmentGeometry alignment;
 
+  /// [LocalScaler.fz] never shrinks text below this size. Text that was designed
+  /// smaller doesn't shrink at all. 0 switches the limit off.
+  final double minFontSize;
+
+  /// [LocalScaler.fz] never makes text larger than this.
+  final double maxFontSize;
+
   /// Creates a [ScalifyBox].
   const ScalifyBox({
     super.key,
@@ -42,56 +56,59 @@ class ScalifyBox extends StatelessWidget {
     this.referenceHeight,
     this.fit = ScalifyFit.width,
     this.alignment = Alignment.center,
+    this.minFontSize = 4.0,
+    this.maxFontSize = 400.0,
     required this.builder,
-  });
+  })  : assert(referenceWidth > 0 && referenceWidth < double.infinity,
+            'referenceWidth must be positive and finite'),
+        assert(
+            referenceHeight == null ||
+                (referenceHeight > 0 && referenceHeight < double.infinity),
+            'referenceHeight must be positive and finite'),
+        assert(fit == ScalifyFit.width || referenceHeight != null,
+            'ScalifyFit.height, contain and cover need a referenceHeight'),
+        assert(minFontSize >= 0, 'minFontSize must not be negative'),
+        assert(maxFontSize > 0, 'maxFontSize must be positive'),
+        assert(minFontSize <= maxFontSize,
+            'minFontSize must be less than or equal to maxFontSize');
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        double currentWidth = constraints.maxWidth;
-        double currentHeight = constraints.maxHeight;
-
-        // Safety check for infinite constraints
-        if (!currentWidth.isFinite) {
-          currentWidth = MediaQuery.of(context).size.width;
-        }
-        if (!currentHeight.isFinite) {
-          currentHeight = MediaQuery.of(context).size.height;
-        }
-
-        final double safeRefW = referenceWidth > 0 ? referenceWidth : 1.0;
-        final double safeRefH = (referenceHeight ?? safeRefW) > 0
-            ? (referenceHeight ?? safeRefW)
-            : 1.0;
-
-        double scaleX = currentWidth / safeRefW;
-        double scaleY = currentHeight / safeRefH;
-
-        double finalScale;
-
-        switch (fit) {
-          case ScalifyFit.width:
-            finalScale = scaleX;
-            break;
-          case ScalifyFit.height:
-            finalScale = scaleY;
-            break;
-          case ScalifyFit.contain:
-            finalScale = (scaleX < scaleY) ? scaleX : scaleY;
-            break;
-          case ScalifyFit.cover:
-            finalScale = (scaleX > scaleY) ? scaleX : scaleY;
-            break;
-        }
-
-        // Align the content if needed
-        return Align(
-          alignment: alignment,
-          child: builder(context, LocalScaler(finalScale)),
+        final scaler = LocalScaler(
+          _scaleIn(context, constraints),
+          minFontSize: minFontSize,
+          maxFontSize: maxFontSize,
         );
+        return Align(alignment: alignment, child: builder(context, scaler));
       },
     );
+  }
+
+  double _scaleIn(BuildContext context, BoxConstraints constraints) {
+    // The window's size is only looked up when it is needed, so that a box with
+    // limits of its own doesn't rebuild with the window.
+    double scaleX() {
+      final width = constraints.hasBoundedWidth
+          ? constraints.maxWidth
+          : MediaQuery.sizeOf(context).width;
+      return width / referenceWidth;
+    }
+
+    double scaleY() {
+      final height = constraints.hasBoundedHeight
+          ? constraints.maxHeight
+          : MediaQuery.sizeOf(context).height;
+      return height / referenceHeight!;
+    }
+
+    return switch (fit) {
+      ScalifyFit.width => scaleX(),
+      ScalifyFit.height => scaleY(),
+      ScalifyFit.contain => math.min(scaleX(), scaleY()),
+      ScalifyFit.cover => math.max(scaleX(), scaleY()),
+    };
   }
 }
 
@@ -99,8 +116,18 @@ class ScalifyBox extends StatelessWidget {
 class LocalScaler {
   final double _scale;
 
+  /// Lower limit of [fz], see [ScalifyBox.minFontSize].
+  final double minFontSize;
+
+  /// Upper limit of [fz], see [ScalifyBox.maxFontSize].
+  final double maxFontSize;
+
   /// Creates a [LocalScaler] with a specific scale factor.
-  const LocalScaler(this._scale);
+  const LocalScaler(
+    this._scale, {
+    this.minFontSize = 4.0,
+    this.maxFontSize = 400.0,
+  });
 
   /// Returns the raw scale factor being used.
   double get scaleFactor => _scale;
@@ -110,8 +137,9 @@ class LocalScaler {
   /// Scales a generic number (like spacing or unspecified dimensions).
   double s(num value) => value * _scale;
 
-  /// Scales font size (with limits to prevent it becoming microscopic or huge).
-  double fz(num value) => (value * _scale).clamp(4.0, 400.0);
+  /// Scales font size, within [minFontSize] and [maxFontSize].
+  double fz(num value) =>
+      scaledFontSize(value, _scale, min: minFontSize, max: maxFontSize);
 
   /// Scales integer values (useful for alpha or precise counts).
   int si(num value) => (value * _scale).round();
@@ -149,6 +177,9 @@ class LocalScaler {
   /// BorderRadius.circular
   BorderRadius br(num value) => BorderRadius.circular(value * _scale);
 
-  /// Radius.circular
+  /// Radius.circular, for a single corner: `BorderRadius.only(topLeft: ls.r(12))`.
+  ///
+  /// This is a [Radius], while `12.r` and `context.r(12)` are numbers. The number
+  /// is [s].
   Radius r(num value) => Radius.circular(value * _scale);
 }
