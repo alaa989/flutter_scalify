@@ -94,15 +94,6 @@ class ScalifyConfig {
   /// Minimum width before the UI stops shrinking and enables horizontal scrolling.
   final double minWidth;
 
-  /// Has no effect. [uiGrowth] and [fontGrowth] replace it.
-  final double memoryProtectionThreshold;
-
-  /// Has no effect. [uiGrowth] and [fontGrowth] replace it.
-  final double highResScaleFactor;
-
-  /// Has no effect. Rotation needs no setting any more.
-  final bool autoSwapDimensions;
-
   /// Creates a new [ScalifyConfig].
   const ScalifyConfig({
     this.designWidth = 375.0,
@@ -128,9 +119,6 @@ class ScalifyConfig {
     this.enableGranularNotifications = false,
     this.showDeprecationBanner = true,
     this.minWidth = 0.0,
-    this.memoryProtectionThreshold = 1920.0,
-    this.highResScaleFactor = 0.65,
-    this.autoSwapDimensions = false,
   })  : assert(designWidth > 0 && designWidth < double.infinity,
             'designWidth must be positive and finite'),
         assert(designHeight > 0 && designHeight < double.infinity,
@@ -192,9 +180,6 @@ class ScalifyConfig {
     bool? enableGranularNotifications,
     bool? showDeprecationBanner,
     double? minWidth,
-    double? memoryProtectionThreshold,
-    double? highResScaleFactor,
-    bool? autoSwapDimensions,
   }) {
     return ScalifyConfig(
       designWidth: designWidth ?? this.designWidth,
@@ -225,10 +210,6 @@ class ScalifyConfig {
       showDeprecationBanner:
           showDeprecationBanner ?? this.showDeprecationBanner,
       minWidth: minWidth ?? this.minWidth,
-      memoryProtectionThreshold:
-          memoryProtectionThreshold ?? this.memoryProtectionThreshold,
-      highResScaleFactor: highResScaleFactor ?? this.highResScaleFactor,
-      autoSwapDimensions: autoSwapDimensions ?? this.autoSwapDimensions,
     );
   }
 
@@ -259,10 +240,7 @@ class ScalifyConfig {
         other.legacyContainerTierMapping == legacyContainerTierMapping &&
         other.enableGranularNotifications == enableGranularNotifications &&
         other.showDeprecationBanner == showDeprecationBanner &&
-        other.minWidth == minWidth &&
-        other.memoryProtectionThreshold == memoryProtectionThreshold &&
-        other.highResScaleFactor == highResScaleFactor &&
-        other.autoSwapDimensions == autoSwapDimensions;
+        other.minWidth == minWidth;
   }
 
   @override
@@ -290,9 +268,6 @@ class ScalifyConfig {
         enableGranularNotifications,
         showDeprecationBanner,
         minWidth,
-        memoryProtectionThreshold,
-        highResScaleFactor,
-        autoSwapDimensions,
       ]);
 }
 

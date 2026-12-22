@@ -25,14 +25,11 @@ void main() {
       expect(config.maxFontScale, 1.5);
       expect(config.minFontSize, 11.0);
       expect(config.maxFontSize, 256.0);
-      expect(config.memoryProtectionThreshold, 1920.0);
-      expect(config.highResScaleFactor, 0.65);
       expect(config.debounceWindowMillis, 120);
       expect(config.legacyContainerTierMapping, false);
       expect(config.enableGranularNotifications, false);
       expect(config.showDeprecationBanner, true);
       expect(config.minWidth, 0.0);
-      expect(config.autoSwapDimensions, false);
     });
 
     test('custom values are accepted', () {
@@ -43,7 +40,6 @@ void main() {
         maxScale: 2.0,
         minFontSize: 10.0,
         maxFontSize: 100.0,
-        autoSwapDimensions: true,
       );
       expect(config.designWidth, 414);
       expect(config.designHeight, 896);
@@ -51,7 +47,6 @@ void main() {
       expect(config.maxScale, 2.0);
       expect(config.minFontSize, 10.0);
       expect(config.maxFontSize, 100.0);
-      expect(config.autoSwapDimensions, true);
     });
 
     test('assert fails when minScale > maxScale', () {
@@ -101,7 +96,6 @@ void main() {
         expect(copy.designHeight, original.designHeight);
         expect(copy.minScale, original.minScale);
         expect(copy.maxScale, original.maxScale);
-        expect(copy.autoSwapDimensions, original.autoSwapDimensions);
         expect(copy, original);
       });
 
@@ -110,11 +104,9 @@ void main() {
         final copy = original.copyWith(
           designWidth: 414,
           minScale: 0.8,
-          autoSwapDimensions: true,
         );
         expect(copy.designWidth, 414);
         expect(copy.minScale, 0.8);
-        expect(copy.autoSwapDimensions, true);
         // Unchanged fields
         expect(copy.designHeight, original.designHeight);
         expect(copy.maxScale, original.maxScale);
@@ -135,14 +127,11 @@ void main() {
           maxScale: 5.0,
           minFontSize: 8.0,
           maxFontSize: 300.0,
-          memoryProtectionThreshold: 2560,
-          highResScaleFactor: 0.5,
           debounceWindowMillis: 200,
           legacyContainerTierMapping: true,
           enableGranularNotifications: true,
           showDeprecationBanner: false,
           minWidth: 320,
-          autoSwapDimensions: true,
         );
         expect(copy.designWidth, 414);
         expect(copy.designHeight, 896);
@@ -155,14 +144,11 @@ void main() {
         expect(copy.maxScale, 5.0);
         expect(copy.minFontSize, 8.0);
         expect(copy.maxFontSize, 300.0);
-        expect(copy.memoryProtectionThreshold, 2560);
-        expect(copy.highResScaleFactor, 0.5);
         expect(copy.debounceWindowMillis, 200);
         expect(copy.legacyContainerTierMapping, true);
         expect(copy.enableGranularNotifications, true);
         expect(copy.showDeprecationBanner, false);
         expect(copy.minWidth, 320);
-        expect(copy.autoSwapDimensions, true);
       });
     });
 
@@ -262,18 +248,6 @@ void main() {
         'minWidth': (
           const ScalifyConfig(minWidth: 320),
           original.copyWith(minWidth: 320),
-        ),
-        'memoryProtectionThreshold': (
-          const ScalifyConfig(memoryProtectionThreshold: 2560),
-          original.copyWith(memoryProtectionThreshold: 2560),
-        ),
-        'highResScaleFactor': (
-          const ScalifyConfig(highResScaleFactor: 0.5),
-          original.copyWith(highResScaleFactor: 0.5),
-        ),
-        'autoSwapDimensions': (
-          const ScalifyConfig(autoSwapDimensions: true),
-          original.copyWith(autoSwapDimensions: true),
         ),
       };
       expect(settings.keys, _fieldsOf('ScalifyConfig'));
@@ -454,6 +428,9 @@ void main() {
         #watchBreakpoint,
         #rebuildScaleThreshold,
         #rebuildWidthPxThreshold,
+        #memoryProtectionThreshold,
+        #highResScaleFactor,
+        #autoSwapDimensions,
       ]) {
         expect(
           () => _config({name: 1.0}),

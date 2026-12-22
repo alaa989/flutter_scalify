@@ -28,9 +28,6 @@ class MyApp extends StatelessWidget {
         debounceWindowMillis: 16,
         minWidth: 160,
         enableGranularNotifications: true,
-        memoryProtectionThreshold: 1920.0,
-        highResScaleFactor: 0.60,
-        autoSwapDimensions: true,
       ),
       builder: (context, child) {
         final base = ThemeData(
