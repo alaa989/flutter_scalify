@@ -24,7 +24,6 @@ export 'responsive_scale/responsive_text.dart';
 export 'responsive_scale/responsive_visibility.dart';
 export 'responsive_scale/responsive_wrap.dart';
 export 'responsive_scale/scalify_box.dart';
-export 'responsive_scale/scalify_builder.dart';
 export 'responsive_scale/scalify_config.dart';
 export 'responsive_scale/scalify_debug_overlay.dart';
 export 'responsive_scale/scalify_provider.dart';

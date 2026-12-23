@@ -1,65 +1,54 @@
 import 'package:flutter/widgets.dart';
-import 'responsive_data.dart';
-import 'responsive_extensions.dart';
 
-/// A widget that applies different [BoxConstraints] based on the current
-/// screen type — allowing precise control over min/max width and height
-/// per device category.
-///
-/// ## Performance Design
-/// - Single [ScreenType] lookup per build — O(1)
-/// - No [LayoutBuilder] — constraints are applied via a simple [ConstrainedBox]
-/// - Fallback chain avoids null checks: largeDesktop → desktop → tablet → mobile
-///
-/// ## Example
-///
-/// ```dart
-/// ResponsiveConstraints(
-///   mobile: BoxConstraints(maxWidth: 350, minHeight: 100),
-///   tablet: BoxConstraints(maxWidth: 500, minHeight: 120),
-///   desktop: BoxConstraints(maxWidth: 800, minHeight: 150),
-///   child: ProductCard(),
-/// )
-/// ```
-///
-/// ## With Alignment
+import 'responsive_data.dart';
+import 'scalify_provider.dart';
+
+/// Limits the size of its [child], with other limits for each class of the window.
 ///
 /// ```dart
 /// ResponsiveConstraints(
 ///   alignment: Alignment.center,
-///   mobile: BoxConstraints(maxWidth: 350),
-///   desktop: BoxConstraints(maxWidth: 600),
-///   child: LoginForm(),
+///   mobile: const BoxConstraints(maxWidth: 350),
+///   desktop: const BoxConstraints(maxWidth: 600),
+///   child: const LoginForm(),
 /// )
 /// ```
+///
+/// A class without limits of its own has those of the next smaller one that has some.
+///
+/// The limits work like those of a [ConstrainedBox], so they can't override the parent. If
+/// that demands a certain size, like a [SizedBox] or an [Expanded] does, use an
+/// [alignment].
+///
+/// It needs a [ScalifyProvider] above it and follows the nearest one. So in a
+/// [ScalifySection], the class and the scale are those of the section.
 class ResponsiveConstraints extends StatelessWidget {
-  /// The child widget to constrain.
+  /// The widget to limit.
   final Widget child;
 
-  /// Constraints for mobile/watch screens. **Required** as the fallback.
+  /// The limits on a [ScreenType.mobile] or [ScreenType.watch], and for every class that
+  /// has no smaller one with limits.
   final BoxConstraints mobile;
 
-  /// Constraints for tablet screens. Falls back to [mobile].
+  /// The limits on a [ScreenType.tablet].
   final BoxConstraints? tablet;
 
-  /// Constraints for small desktop screens. Falls back to [tablet] → [mobile].
+  /// The limits on a [ScreenType.smallDesktop].
   final BoxConstraints? smallDesktop;
 
-  /// Constraints for desktop screens. Falls back down the chain.
+  /// The limits on a [ScreenType.desktop].
   final BoxConstraints? desktop;
 
-  /// Constraints for large desktop screens. Falls back down the chain.
+  /// The limits on a [ScreenType.largeDesktop].
   final BoxConstraints? largeDesktop;
 
-  /// Optional alignment of the constrained child within its parent.
-  /// If null, no [Align] wrapper is added.
+  /// Where the [child] is in the space around it. If given, this widget fills that space,
+  /// like an [Align], and the [child] can be smaller. If null, this widget is as large as
+  /// the [child].
   final AlignmentGeometry? alignment;
 
-  /// Whether to scale the constraint values using Scalify's scale factor.
-  /// Default: `false` (uses raw pixel values).
-  ///
-  /// When `true`, all constraint values are multiplied by the current
-  /// scale factor, making them proportional to the design dimensions.
+  /// Whether the limits are sizes of the design and scaled like `context.s()`. If not, they
+  /// are in logical pixels. The default is false.
   final bool scaleConstraints;
 
   /// Creates a [ResponsiveConstraints] widget.
@@ -77,53 +66,26 @@ class ResponsiveConstraints extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final data = context.responsiveData;
-    final rawConstraints = _resolveConstraints(data.screenType);
-
-    final effectiveConstraints = scaleConstraints
-        ? _scaleBoxConstraints(rawConstraints, data.scaleFactor)
-        : rawConstraints;
-
-    Widget result = ConstrainedBox(
-      constraints: effectiveConstraints,
-      child: child,
+    var constraints = _constraintsOn(
+      ScalifyProvider.of(context, aspect: ScalifyAspect.type).screenType,
     );
-
-    if (alignment != null) {
-      result = Align(alignment: alignment!, child: result);
+    if (scaleConstraints) {
+      // Infinite stays infinite.
+      constraints *=
+          ScalifyProvider.of(context, aspect: ScalifyAspect.scale).scaleFactor;
     }
 
-    return result;
+    final box = ConstrainedBox(constraints: constraints, child: child);
+    final alignment = this.alignment;
+    return alignment == null ? box : Align(alignment: alignment, child: box);
   }
 
-  /// Resolves constraints based on screen type with a waterfall fallback.
-  @pragma('vm:prefer-inline')
-  BoxConstraints _resolveConstraints(ScreenType screenType) {
-    switch (screenType) {
-      case ScreenType.largeDesktop:
-        return largeDesktop ?? desktop ?? smallDesktop ?? tablet ?? mobile;
-      case ScreenType.desktop:
-        return desktop ?? smallDesktop ?? tablet ?? mobile;
-      case ScreenType.smallDesktop:
-        return smallDesktop ?? tablet ?? mobile;
-      case ScreenType.tablet:
-        return tablet ?? mobile;
-      case ScreenType.mobile:
-      case ScreenType.watch:
-        return mobile;
-    }
-  }
-
-  /// Scales all non-infinite constraint values by the given scale factor.
-  static BoxConstraints _scaleBoxConstraints(
-    BoxConstraints c,
-    double scale,
-  ) {
-    return BoxConstraints(
-      minWidth: c.minWidth.isFinite ? c.minWidth * scale : c.minWidth,
-      maxWidth: c.maxWidth.isFinite ? c.maxWidth * scale : c.maxWidth,
-      minHeight: c.minHeight.isFinite ? c.minHeight * scale : c.minHeight,
-      maxHeight: c.maxHeight.isFinite ? c.maxHeight * scale : c.maxHeight,
-    );
-  }
+  BoxConstraints _constraintsOn(ScreenType type) => switch (type) {
+        ScreenType.watch || ScreenType.mobile => mobile,
+        ScreenType.tablet => tablet ?? mobile,
+        ScreenType.smallDesktop => smallDesktop ?? tablet ?? mobile,
+        ScreenType.desktop => desktop ?? smallDesktop ?? tablet ?? mobile,
+        ScreenType.largeDesktop =>
+          largeDesktop ?? desktop ?? smallDesktop ?? tablet ?? mobile,
+      };
 }

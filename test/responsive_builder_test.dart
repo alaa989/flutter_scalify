@@ -1,93 +1,135 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_scalify/flutter_scalify.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'test_helpers.dart';
+import 'support/harness.dart';
+
+const _windows = <(ScreenType, Size)>[
+  (ScreenType.mobile, Size(240, 390)),
+  (ScreenType.tablet, Size(768, 1024)),
+  (ScreenType.smallDesktop, Size(1024, 768)),
+  (ScreenType.desktop, Size(1280, 720)),
+  (ScreenType.largeDesktop, Size(3840, 2160)),
+];
 
 void main() {
   group('ResponsiveBuilder', () {
     testWidgets('provides ResponsiveData via builder', (tester) async {
-      late ResponsiveData capturedData;
-
-      await pumpApp(
-        tester,
-        MediaQuery(
-          data: const MediaQueryData(size: Size(375, 812)),
-          child: ScalifyProvider(
-            builder: (context, child) => MaterialApp(home: child),
-            child: ResponsiveBuilder(
-              builder: (context, data) {
-                capturedData = data;
-                return const Text('Hello');
-              },
-            ),
-          ),
+      final harness = Harness(tester, size: _windows.first.$2);
+      const config = ScalifyConfig(designWidth: 390, designHeight: 844);
+      late ResponsiveData data;
+      late BuildContext context;
+      await harness.pumpApp(
+        ResponsiveBuilder(
+          builder: (innerContext, innerData) {
+            context = innerContext;
+            data = innerData;
+            return const SizedBox();
+          },
         ),
+        config: config,
       );
-
-      expect(capturedData, isA<ResponsiveData>());
-      expect(capturedData.screenType, ScreenType.mobile);
-      expect(find.text('Hello'), findsOneWidget);
+      for (final (type, window) in _windows) {
+        await harness.resize(window);
+        expect(data, ResponsiveData.maybeFromSize(window, config));
+        expect(data.screenType, type);
+        expect(context.widget, isA<ResponsiveBuilder>());
+      }
+      harness.expectNoLayoutErrors();
     });
 
     testWidgets('renders content', (tester) async {
-      await pumpApp(
-        tester,
-        MediaQuery(
-          data: const MediaQueryData(size: Size(375, 812)),
-          child: ScalifyProvider(
-            builder: (context, child) => MaterialApp(home: child),
-            child: ResponsiveBuilder(
-              builder: (context, data) =>
-                  Text('Screen: ${data.screenType.name}'),
+      final harness = Harness(tester, size: _windows.first.$2);
+      await harness.pumpApp(
+        Align(
+          child: ResponsiveBuilder(
+            builder: (context, data) => SizedBox(
+              key: const Key('box'),
+              width: 100 * data.scaleFactor,
+              height: 20,
             ),
           ),
         ),
       );
-
-      expect(find.text('Screen: mobile'), findsOneWidget);
-    });
-  });
-
-  group('ScalifyBuilder (deprecated, backward compat)', () {
-    testWidgets('provides ResponsiveData via builder', (tester) async {
-      late ResponsiveData capturedData;
-
-      await pumpApp(
-        tester,
-        MediaQuery(
-          data: const MediaQueryData(size: Size(375, 812)),
-          child: ScalifyProvider(
-            builder: (context, child) => MaterialApp(home: child),
-            child: ScalifyBuilder(
-              builder: (context, data) {
-                capturedData = data;
-                return const Text('Scalify');
-              },
-            ),
-          ),
-        ),
-      );
-
-      expect(capturedData, isA<ResponsiveData>());
-      expect(find.text('Scalify'), findsOneWidget);
+      // It takes the place of the widget, and adds nothing around it.
+      for (final (_, window) in _windows) {
+        await harness.resize(window);
+        final scale =
+            ResponsiveData.maybeFromSize(window, const ScalifyConfig())!
+                .scaleFactor;
+        expect(
+          tester.getSize(find.byType(ResponsiveBuilder)),
+          within<Size>(distance: 0.001, from: Size(100 * scale, 20)),
+        );
+      }
     });
 
     testWidgets('renders screen type', (tester) async {
-      await pumpApp(
-        tester,
-        MediaQuery(
-          data: const MediaQueryData(size: Size(768, 1024)),
-          child: ScalifyProvider(
-            builder: (context, child) => MaterialApp(home: child),
-            child: ScalifyBuilder(
-              builder: (context, data) => Text('Type: ${data.screenType.name}'),
-            ),
+      final harness = Harness(tester, size: _windows.first.$2);
+      await harness.pumpApp(
+        ResponsiveBuilder(
+          builder: (context, data) => Text('Type: ${data.screenType.name}'),
+        ),
+      );
+      for (final (type, window) in [..._windows, ..._windows.reversed]) {
+        await harness.resize(window);
+        expect(find.text('Type: ${type.name}'), findsOneWidget);
+      }
+    });
+
+    testWidgets('builds once for every change, and only itself',
+        (tester) async {
+      final harness = Harness(tester, size: const Size(1280, 720));
+      const page = Key('page'), builder = Key('builder');
+      await harness.pumpApp(
+        Builder(
+          key: page,
+          builder: (context) => ResponsiveBuilder(
+            key: builder,
+            builder: (context, data) => Text('${data.size.width}'),
           ),
         ),
       );
-
-      expect(find.text('Type: tablet'), findsOneWidget);
+      for (final (change, builds) in [
+        // Also a change that alters neither the class nor a scale.
+        (() => harness.resize(const Size(1300, 720)), 1),
+        (() => harness.setConfig(const ScalifyConfig(maxFontSize: 90)), 1),
+        (() => harness.setTextScale(2), 0),
+        (() => harness.setKeyboard(200), 0),
+      ]) {
+        final counter = await RebuildCounter.during(change);
+        expect(counter.ofKey(builder), builds, reason: '$harness');
+        expect(counter.ofKey(page), 0, reason: '$harness');
+      }
+      expect(find.text('1300.0'), findsOneWidget);
     });
+
+    for (final direction in TextDirection.values) {
+      testWidgets('in a section it gets the data of the section, $direction',
+          (tester) async {
+        final harness = Harness(tester, size: const Size(1280, 720));
+        await harness.setDirection(direction);
+        late ResponsiveData data;
+        await harness.pumpApp(
+          Align(
+            child: SizedBox(
+              width: 300,
+              height: 500,
+              child: ScalifySection(
+                child: ResponsiveBuilder(
+                  builder: (context, innerData) {
+                    data = innerData;
+                    return const SizedBox();
+                  },
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(data.size, const Size(300, 500));
+        expect(data.screenType, ScreenType.mobile);
+        harness.expectNoLayoutErrors();
+      });
+    }
   });
 }
