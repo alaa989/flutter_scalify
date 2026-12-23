@@ -1,100 +1,129 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+
+import '../src/card_button.dart';
 import 'responsive_data.dart';
 import 'responsive_extensions.dart';
+import 'scalify_provider.dart';
 
-/// A responsive table that automatically switches between:
-/// - A full **data table** on desktop/tablet screens
-/// - A list of **cards** on mobile/watch screens
-///
-/// ## Performance Design
-/// - Uses [ListView.builder] for lazy card rendering on mobile (O(visible) not O(n))
-/// - Desktop table uses [DataTable] which Flutter handles efficiently
-/// - Single [ScreenType] check per build — O(1) mode selection
-/// - [RepaintBoundary] wraps card items for isolated repaints
-///
-/// ## Example
+/// Rows with columns: a table on large windows, and a card for each row on small ones.
 ///
 /// ```dart
 /// ResponsiveTable(
-///   columns: ['Name', 'Price', 'Status', 'Date'],
-///   rows: products.map((p) => [p.name, p.price, p.status, p.date]).toList(),
-///   mobileCardBuilder: (context, row, headers) => Card(
-///     child: ListTile(
-///       title: Text(row[0].toString()),
-///       subtitle: Text(row[1].toString()),
-///     ),
-///   ),
-///   hiddenColumnsOnMobile: [3],
+///   columns: const ['Name', 'Price', 'Status', 'Date'],
+///   rows: [for (final p in products) [p.name, p.price, p.status, p.date]],
+///   hiddenColumnsOnMobile: const [3],
+///   onRowTap: (index, row) => open(products[index]),
 /// )
 /// ```
+///
+/// ## Size
+///
+/// Cards and a table take the whole width of their space. A table that needs less starts where a
+/// line of text starts, so on the right in Arabic.
+///
+/// Where its height is limited, like in the body of a page, in an [Expanded] or a [SizedBox],
+/// it scrolls by itself. Where it isn't, like inside another scroll view, it is as high as its
+/// rows, and the other one scrolls.
+///
+/// ## Many rows
+///
+/// Cards are built when they get near the visible part, as long as the height is limited.
+/// Inside another scroll view all of them are built at once, and a table always builds all its
+/// rows, because the widest cell decides about the width of a column. So for thousands of rows,
+/// show them in pages.
+///
+/// ## Uneven rows
+///
+/// A row with too few values has empty cells at its end. One with too many is an error in debug
+/// builds. In release builds the values too many are left out.
+///
+/// It needs a [ScalifyProvider] above it and follows the nearest one, and a `MaterialApp`. When
+/// the window changes between cards and a table, it starts at the first row again.
 class ResponsiveTable extends StatelessWidget {
-  /// Column headers for the table.
+  /// The names of the columns.
   final List<String> columns;
 
-  /// Row data — each inner list corresponds to one row.
-  /// Values can be any type; they are converted to [String] for display.
+  /// The rows, each with one value for each of the [columns]. A value is shown as the text that
+  /// its `toString` returns, and null as an empty text.
   final List<List<dynamic>> rows;
 
-  /// Optional builder for mobile card representation.
-  /// Receives the row data and column headers.
-  /// If null, a default card layout is used.
+  /// Builds the card of a row. If null, a card shows the first value as its title and the others
+  /// below it, each beside the name of its column.
+  ///
+  /// It gets the values and the names of the columns that cards show, so without those of
+  /// [hiddenColumnsOnMobile]. Both lists have the same length. The value of a missing cell is
+  /// null.
   final Widget Function(
     BuildContext context,
     List<dynamic> row,
     List<String> headers,
   )? mobileCardBuilder;
 
-  /// Column indices to hide on mobile screens (0-indexed).
-  /// These columns are excluded from both the default card and
-  /// from the [mobileCardBuilder]'s provided data.
+  /// The columns that cards leave out. The first one is 0.
   final List<int>? hiddenColumnsOnMobile;
 
-  /// Optional callback when a row is tapped.
+  /// Called with the number of a row and its values when it is tapped, or chosen with the
+  /// keyboard or a screen reader. If null, rows are no buttons.
   final void Function(int index, List<dynamic> row)? onRowTap;
 
-  /// The [ScreenType] at which to switch from cards to table.
-  /// Default: [ScreenType.mobile] (table starts at tablet).
+  /// The largest class of windows that shows cards. The default is [ScreenType.mobile], so there
+  /// is a table from [ScreenType.tablet] on.
   final ScreenType tableBreakpoint;
 
-  /// Whether to show column sort indicators. Default: `false`.
+  /// Whether an arrow shows which column is sorted, and in which direction. A screen reader says
+  /// it too then.
   final bool showSortIndicator;
 
-  /// The currently sorted column index. Used with [showSortIndicator].
+  /// The column that the [rows] are sorted by. The first one is 0.
+  ///
+  /// This widget sorts nothing itself. It tells [onSort] what the user wants.
   final int? sortColumnIndex;
 
-  /// Whether the current sort is ascending.
+  /// Whether the [rows] are sorted from the smallest value to the largest one.
   final bool sortAscending;
 
-  /// Callback when a column header is tapped for sorting.
+  /// Called when the user wants the rows sorted by a column. Choosing the sorted column again
+  /// turns the direction around.
+  ///
+  /// A table is sorted with the names of its columns, and cards with a chip for each column
+  /// above the first card.
   final void Function(int columnIndex, bool ascending)? onSort;
 
-  /// Optional heading for the data table.
+  /// What a screen reader says after the name of the sorted column. The default is English,
+  /// `ascending` or `descending`, so an app in another language needs its own words here.
+  final String Function(bool ascending) sortSemanticLabel;
+
+  /// Stands above the table and scrolls away with it. Cards don't show it.
   final Widget? tableHeading;
 
-  /// Padding for the mobile card list. Default: `EdgeInsets.all(8)`.
+  /// The space around all cards, in logical pixels. The default is 8 on each side.
   final EdgeInsetsGeometry cardListPadding;
 
-  /// Spacing between mobile cards (scaled via `.s`). Default: `8.0`.
+  /// The space between two cards, in the size of the design. It is scaled like `context.s()`.
   final double cardSpacing;
 
-  /// Whether the table should have horizontal scroll on desktop
-  /// when columns overflow. Default: `true`.
+  /// Whether a table that is wider than its space can be scrolled sideways. If not, its columns
+  /// get narrower and the text in them wraps. The name of a column then can take one line more
+  /// than it has, and what is left out has dots. No word is broken, so if the longest words
+  /// don't fit beside each other, the last columns are cut off.
   final bool horizontalScroll;
 
-  /// Decoration for the data table (desktop/tablet).
+  /// The decoration of the table. Cards don't use it.
   final Decoration? tableDecoration;
 
-  /// Whether the mobile card list should shrink-wrap its content.
+  /// Whether the list of cards is only as high as its cards, up to the height that the parent
+  /// allows. If false, it always fills that height.
   ///
-  /// Set to `true` (default) when the table is nested inside another scrollable.
-  /// Set to `false` when this is the primary scrollable for better performance
-  /// with large datasets — enables lazy rendering via [ListView.builder].
+  /// This makes no difference where the parent demands a height, and where it has no limit.
   final bool cardShrinkWrap;
 
-  /// Scroll physics for the mobile card list.
+  /// How the list of cards reacts to scrolling, like [ScrollView.physics].
   ///
-  /// Default: [NeverScrollableScrollPhysics] when [cardShrinkWrap] is `true`,
-  /// `null` (platform default) when [cardShrinkWrap] is `false`.
+  /// If null, it scrolls like the platform does where its height is limited. Where it isn't, or
+  /// where all cards fit, it leaves scrolling to the scroll view around it. To pull only a few
+  /// cards down in a [RefreshIndicator], use [AlwaysScrollableScrollPhysics].
   final ScrollPhysics? cardPhysics;
 
   /// Creates a [ResponsiveTable].
@@ -110,6 +139,7 @@ class ResponsiveTable extends StatelessWidget {
     this.sortColumnIndex,
     this.sortAscending = true,
     this.onSort,
+    this.sortSemanticLabel = _inEnglish,
     this.tableHeading,
     this.cardListPadding = const EdgeInsets.all(8),
     this.cardSpacing = 8.0,
@@ -119,193 +149,397 @@ class ResponsiveTable extends StatelessWidget {
     this.cardPhysics,
   });
 
+  static String _inEnglish(bool ascending) =>
+      ascending ? 'ascending' : 'descending';
+
   @override
   Widget build(BuildContext context) {
-    final data = context.responsiveData;
-
-    // Card mode for small screens
-    if (data.screenType.index <= tableBreakpoint.index) {
-      return _buildCardList(context);
-    }
-
-    // Table mode for larger screens
-    return _buildDataTable(context);
+    assert(_debugCheckRows());
+    final type =
+        ScalifyProvider.of(context, aspect: ScalifyAspect.type).screenType;
+    return type.index <= tableBreakpoint.index ? _Cards(this) : _Table(this);
   }
 
-  // ─── Desktop/Tablet: Data Table ─────────────────────────────────
-
-  Widget _buildDataTable(BuildContext context) {
-    final theme = Theme.of(context);
-
-    final dataTable = DataTable(
-      headingRowColor: WidgetStateProperty.all(
-        theme.colorScheme.surfaceContainerHighest.withAlpha(80),
-      ),
-      decoration: tableDecoration,
-      sortColumnIndex: showSortIndicator ? sortColumnIndex : null,
-      sortAscending: sortAscending,
-      showCheckboxColumn: false,
-      columns: columns.asMap().entries.map((entry) {
-        return DataColumn(
-          label: Text(
-            entry.value,
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 13.fz,
-            ),
-          ),
-          onSort: onSort != null
-              ? (columnIndex, ascending) => onSort!(columnIndex, ascending)
-              : null,
+  bool _debugCheckRows() {
+    for (final (index, row) in rows.indexed) {
+      if (row.length > columns.length) {
+        throw FlutterError(
+          'Row $index of this ResponsiveTable has ${row.length} cells, but there are only '
+          '${columns.length} columns: $row',
         );
-      }).toList(),
-      rows: rows.asMap().entries.map((entry) {
-        final index = entry.key;
-        final row = entry.value;
-        return DataRow(
-          onSelectChanged:
-              onRowTap != null ? (_) => onRowTap!(index, row) : null,
-          cells: row.map((cell) {
-            return DataCell(
-              Text(
-                cell?.toString() ?? '',
-                style: TextStyle(fontSize: 13.fz),
-              ),
-            );
-          }).toList(),
-        );
-      }).toList(),
-    );
+      }
+    }
+    return true;
+  }
 
-    if (tableHeading != null) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          tableHeading!,
-          horizontalScroll
-              ? SingleChildScrollView(
-                  scrollDirection: Axis.horizontal, child: dataTable)
-              : dataTable,
-        ],
+  /// The value of a cell, or null if the row is too short.
+  Object? _valueAt(int row, int column) =>
+      column < rows[row].length ? rows[row][column] as Object? : null;
+
+  bool _isSorted(int column) => showSortIndicator && column == sortColumnIndex;
+
+  /// The name of a column, and how it is sorted.
+  Text _headerText(int column, {required TextStyle style, int maxLines = 1}) =>
+      Text(
+        maxLines > 1 ? columns[column] : columns[column].replaceAll('\n', ' '),
+        style: style,
+        maxLines: maxLines,
+        softWrap: maxLines > 1,
+        overflow: TextOverflow.ellipsis,
+        semanticsLabel: _isSorted(column)
+            ? '${columns[column]}, ${sortSemanticLabel(sortAscending)}'
+            : null,
+      );
+
+  void _sortBy(int column) =>
+      onSort!(column, column != sortColumnIndex || !sortAscending);
+}
+
+String _textOf(Object? value) => value?.toString() ?? '';
+
+/// All rows as one table of Flutter.
+class _Table extends StatefulWidget {
+  const _Table(this.table);
+
+  final ResponsiveTable table;
+
+  @override
+  State<_Table> createState() => _TableState();
+}
+
+class _TableState extends State<_Table> {
+  /// Moves the columns. It keeps nothing for later: with a [PageStorageKey] around the table,
+  /// Flutter would mix this up with how far the rows are scrolled.
+  final _sideways = ScrollController(keepScrollOffset: false);
+
+  @override
+  void dispose() {
+    _sideways.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final table = widget.table;
+    final heading = table.tableHeading;
+
+    // Its own layer, so that scrolling only moves the table and paints no row again.
+    Widget content = RepaintBoundary(child: _buildTable(context));
+    if (table.horizontalScroll) {
+      // A narrow table starts where a line of text does. The scroll view around it still has
+      // the whole width, so its bar is at the edge, and a mouse wheel works beside the table.
+      content = Align(
+        alignment: AlignmentDirectional.topStart,
+        heightFactor: 1,
+        child: SingleChildScrollView(
+          controller: _sideways,
+          scrollDirection: Axis.horizontal,
+          child: content,
+        ),
       );
     }
+    if (heading != null) {
+      content = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [heading, content],
+      );
+    }
+    // Without a limit for the height, this is as high as the table and has nothing to scroll.
+    content = SingleChildScrollView(child: content);
 
-    return horizontalScroll
-        ? SingleChildScrollView(
-            scrollDirection: Axis.horizontal, child: dataTable)
-        : dataTable;
+    return switch (Theme.of(context).platform) {
+      // A mouse can't drag the columns, so it needs a bar that is always there. At the end of
+      // all rows, where the scroll view for the columns ends, it would be hard to find.
+      TargetPlatform.linux ||
+      TargetPlatform.macOS ||
+      TargetPlatform.windows when table.horizontalScroll =>
+        Scrollbar(
+          controller: _sideways,
+          thumbVisibility: true,
+          // Only the columns, and nothing that scrolls in the heading.
+          notificationPredicate: (notification) =>
+              notification.context
+                  ?.findAncestorWidgetOfExactType<Scrollable>()
+                  ?.controller ==
+              _sideways,
+          child: content,
+        ),
+      _ => content,
+    };
   }
 
-  // ─── Mobile/Watch: Card List ──────────────────────────────────
+  Widget _buildTable(BuildContext context) {
+    final table = widget.table;
+    final ResponsiveTable(:columns, :rows, :onRowTap) = table;
+    final fontSize = context.fz(13);
+    final style = TextStyle(fontSize: fontSize);
+    final theme = DataTableTheme.of(context);
+    // Where nobody can scroll sideways, a long name gets one line more.
+    final headerLines = columns.fold(
+          1,
+          (lines, name) => math.max(lines, '\n'.allMatches(name).length + 1),
+        ) +
+        (table.horizontalScroll ? 0 : 1);
+    final headerTextHeight =
+        MediaQuery.textScalerOf(context).scale(fontSize) * 1.5 * headerLines;
 
-  Widget _buildCardList(BuildContext context) {
-    final hiddenSet = hiddenColumnsOnMobile?.toSet() ?? <int>{};
-
-    return ListView.separated(
-      padding: cardListPadding,
-      shrinkWrap: cardShrinkWrap,
-      physics: cardPhysics ??
-          (cardShrinkWrap ? const NeverScrollableScrollPhysics() : null),
-      itemCount: rows.length,
-      separatorBuilder: (_, __) => SizedBox(height: cardSpacing.s),
-      itemBuilder: (context, index) {
-        final row = rows[index];
-
-        // Filter hidden columns for mobile
-        final filteredRow = <dynamic>[];
-        final filteredHeaders = <String>[];
-        for (int i = 0; i < row.length; i++) {
-          if (!hiddenSet.contains(i)) {
-            filteredRow.add(row[i]);
-            if (i < columns.length) filteredHeaders.add(columns[i]);
-          }
-        }
-
-        if (mobileCardBuilder != null) {
-          return RepaintBoundary(
-            child: GestureDetector(
-              onTap: onRowTap != null ? () => onRowTap!(index, row) : null,
-              child: mobileCardBuilder!(context, filteredRow, filteredHeaders),
+    return DataTable(
+      headingRowColor: WidgetStatePropertyAll(
+        Theme.of(context).colorScheme.surfaceContainerHighest.withAlpha(80),
+      ),
+      decoration: table.tableDecoration,
+      // Flutter's own heights, but higher where the text needs that. Otherwise large text
+      // would be cut off.
+      headingRowHeight:
+          math.max(theme.headingRowHeight ?? 56, headerTextHeight),
+      dataRowMaxHeight: theme.dataRowMaxHeight ?? double.infinity,
+      sortColumnIndex: table.showSortIndicator ? table.sortColumnIndex : null,
+      sortAscending: table.sortAscending,
+      showCheckboxColumn: false,
+      columns: [
+        for (var column = 0; column < columns.length; column++)
+          DataColumn(
+            label: Flexible(
+              child: table._headerText(
+                column,
+                style: style.copyWith(fontWeight: FontWeight.bold),
+                maxLines: headerLines,
+              ),
             ),
-          );
-        }
-
-        // Default card layout
-        return RepaintBoundary(
-          child: _DefaultMobileCard(
-            headers: filteredHeaders,
-            values: filteredRow,
-            onTap: onRowTap != null ? () => onRowTap!(index, row) : null,
+            // Flutter only knows the direction of a column with an arrow.
+            onSort: table.onSort == null
+                ? null
+                : (column, ascending) => table._sortBy(column),
           ),
-        );
-      },
+      ],
+      rows: [
+        for (var row = 0; row < rows.length; row++)
+          DataRow(
+            onSelectChanged:
+                onRowTap == null ? null : (_) => onRowTap(row, rows[row]),
+            cells: [
+              for (var column = 0; column < columns.length; column++)
+                DataCell(_cell(row, column, style)),
+            ],
+          ),
+      ],
+    );
+  }
+
+  Widget _cell(int row, int column, TextStyle style) {
+    final ResponsiveTable(:columns, :onRowTap) = widget.table;
+    final text = _textOf(widget.table._valueAt(row, column));
+    return Text(
+      text,
+      style: style,
+      // Flutter makes every cell of a tappable row a button. One without a text needs a name.
+      semanticsLabel: onRowTap != null && text.isEmpty ? columns[column] : null,
     );
   }
 }
 
-/// Default card layout for mobile when no [mobileCardBuilder] is provided.
-class _DefaultMobileCard extends StatelessWidget {
-  final List<String> headers;
-  final List<dynamic> values;
-  final VoidCallback? onTap;
+/// Each row as a card of its own.
+class _Cards extends StatelessWidget {
+  const _Cards(this.table);
 
-  const _DefaultMobileCard({
-    required this.headers,
-    required this.values,
-    this.onTap,
-  });
+  final ResponsiveTable table;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final gap = SizedBox(height: context.s(table.cardSpacing));
+    // A keyboard that opens changes the height in every frame. With the same list as before,
+    // no card is built for that.
+    final lists = <(bool, bool), Widget>{};
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final hasLimit = constraints.hasBoundedHeight;
+        // A list with a free height has to find out how high its cards are. As long as there is
+        // a limit, it still only builds those in the visible part.
+        final shrinkWrap =
+            !hasLimit || table.cardShrinkWrap && !constraints.hasTightHeight;
+        return lists[(hasLimit, shrinkWrap)] ??=
+            _buildList(gap, hasLimit: hasLimit, shrinkWrap: shrinkWrap);
+      },
+    );
+  }
+
+  Widget _buildList(
+    Widget gap, {
+    required bool hasLimit,
+    required bool shrinkWrap,
+  }) {
+    final hidden = table.hiddenColumnsOnMobile;
+    final columns = [
+      for (var column = 0; column < table.columns.length; column++)
+        if (hidden == null || !hidden.contains(column)) column,
+    ];
+    // One more item at the top, if there is something to choose.
+    final chips = table.onSort == null || columns.isEmpty ? 0 : 1;
+
+    return ListView.separated(
+      padding: table.cardListPadding,
+      shrinkWrap: shrinkWrap,
+      physics: table.cardPhysics ??
+          // Unlike any other list, it doesn't hold on to a finger if there is nothing to scroll.
+          (hasLimit
+              ? const ScrollPhysics()
+              : const NeverScrollableScrollPhysics()),
+      itemCount: table.rows.length + chips,
+      separatorBuilder: (context, index) => gap,
+      itemBuilder: (context, index) => index < chips
+          ? _SortChips(table: table, columns: columns)
+          : _CardOfRow(table: table, row: index - chips, columns: columns),
+    );
+  }
+}
+
+/// The card of one row. It has a context of its own, so what a card looks up with it builds
+/// only this card again when it changes.
+class _CardOfRow extends StatelessWidget {
+  const _CardOfRow({
+    required this.table,
+    required this.row,
+    required this.columns,
+  });
+
+  final ResponsiveTable table;
+  final int row;
+
+  /// The columns that are shown.
+  final List<int> columns;
+
+  @override
+  Widget build(BuildContext context) {
+    final ResponsiveTable(:mobileCardBuilder, :onRowTap) = table;
+    final headers = [for (final column in columns) table.columns[column]];
+    final values = [for (final column in columns) table._valueAt(row, column)];
+    final onTap =
+        onRowTap == null ? null : () => onRowTap(row, table.rows[row]);
+
+    if (mobileCardBuilder == null) {
+      return _DefaultCard(headers: headers, values: values, onTap: onTap);
+    }
+    final card = mobileCardBuilder(context, values, headers);
+    if (onTap == null) return card;
+    return CardButton(
+      onTap: onTap,
+      label: values.map(_textOf).firstWhere(
+            (text) => text.isNotEmpty,
+            orElse: () => headers.isEmpty ? '' : headers.first,
+          ),
+      focusBorder: Border.all(
+        color: Theme.of(context).colorScheme.primary,
+        width: 2,
+      ),
+      child: card,
+    );
+  }
+}
+
+/// The names of the columns above the cards. They do what the names above a table do.
+class _SortChips extends StatelessWidget {
+  const _SortChips({required this.table, required this.columns});
+
+  final ResponsiveTable table;
+  final List<int> columns;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = TextStyle(fontSize: context.fz(13));
+    return Material(
+      type: MaterialType.transparency,
+      child: Wrap(
+        spacing: context.s(8),
+        runSpacing: context.s(4),
+        children: [
+          for (final column in columns)
+            ChoiceChip(
+              label: table._headerText(column, style: style),
+              avatar: table._isSorted(column)
+                  ? Icon(
+                      table.sortAscending
+                          ? Icons.arrow_upward
+                          : Icons.arrow_downward,
+                    )
+                  : null,
+              showCheckmark: false,
+              selected: table._isSorted(column),
+              onSelected: (_) => table._sortBy(column),
+              // 48 pixels for a finger, also where the theme wants smaller controls.
+              materialTapTargetSize: MaterialTapTargetSize.padded,
+              visualDensity: VisualDensity.standard,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The card of a row without a [ResponsiveTable.mobileCardBuilder].
+class _DefaultCard extends StatelessWidget {
+  const _DefaultCard({
+    required this.headers,
+    required this.values,
+    required this.onTap,
+  });
+
+  final List<String> headers;
+  final List<Object?> values;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final borderRadius = context.br(12);
+    final headerStyle = TextStyle(
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+      fontSize: context.fz(12),
+    );
+    final valueStyle = TextStyle(fontSize: context.fz(13));
 
     return Card(
       elevation: 1,
       margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: Padding(
-          padding: EdgeInsets.all(14.s),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // First value as title
-              if (values.isNotEmpty)
-                Text(
-                  values[0]?.toString() ?? '',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15.fz,
-                  ),
-                ),
-              if (values.length > 1) SizedBox(height: 8.s),
-              // Remaining values as key-value pairs
-              for (int i = 1; i < values.length; i++)
-                Padding(
-                  padding: EdgeInsets.only(bottom: 4.s),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        i < headers.length ? headers[i] : '',
-                        style: TextStyle(
-                          color: theme.colorScheme.onSurfaceVariant,
-                          fontSize: 12.fz,
-                        ),
+      shape: RoundedRectangleBorder(borderRadius: borderRadius),
+      child: Semantics(
+        button: onTap != null,
+        child: InkWell(
+          borderRadius: borderRadius,
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: onTap == null ? 0 : CardButton.minHeight,
+            ),
+            child: Padding(
+              padding: context.p(14),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (values.isNotEmpty)
+                    Text(
+                      _textOf(values.first),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: context.fz(15),
                       ),
-                      Flexible(
-                        child: Text(
-                          values[i]?.toString() ?? '',
-                          textAlign: TextAlign.end,
-                          style: TextStyle(fontSize: 13.fz),
-                        ),
+                    ),
+                  for (var i = 1; i < values.length; i++)
+                    Padding(
+                      padding: EdgeInsets.only(top: context.s(i == 1 ? 8 : 4)),
+                      // On both sides of one line. If that is too narrow, one below the other.
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: context.s(8),
+                        children: [
+                          Text(headers[i], style: headerStyle),
+                          Text(_textOf(values[i]), style: valueStyle),
+                        ],
                       ),
-                    ],
-                  ),
-                ),
-            ],
+                    ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
