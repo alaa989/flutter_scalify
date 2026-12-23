@@ -245,7 +245,7 @@ ResponsiveData _dataOf(
   Size window, [
   ScalifyConfig config = const ScalifyConfig(),
 ]) =>
-    ResponsiveData.fromMediaQuery(MediaQueryData(size: window), config);
+    ResponsiveData.maybeFromSize(window, config)!;
 
 /// Compares the page with sizes that are worked out from the window and from the
 /// real size of each section.

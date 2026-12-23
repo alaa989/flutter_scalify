@@ -11,19 +11,18 @@ import 'scalify_config.dart';
 /// to several parts, with one call for each. A single call without an aspect makes
 /// it listen to everything.
 ///
-/// No aspect covers [ResponsiveData.config]. A widget that uses the settings has to
-/// listen to everything. Number extensions such as `16.w` have a rule of their own,
-/// which can rebuild a listener too, see [ScalifyProvider].
+/// Most of [ResponsiveData.config] is in no aspect. A widget that uses the settings
+/// themselves has to listen to everything. Number extensions such as `16.w` have a
+/// rule of their own, which can rebuild a listener too, see [ScalifyProvider].
 enum ScalifyAspect {
   /// [ResponsiveData.screenType].
   type,
 
-  /// The four scales: [ResponsiveData.scaleFactor], [ResponsiveData.scaleFont],
-  /// [ResponsiveData.scaleWidth] and [ResponsiveData.scaleHeight].
+  /// Everything that turns a size in the design into one on the screen: the four
+  /// scales, which are [ResponsiveData.scaleFactor], [ResponsiveData.scaleFont],
+  /// [ResponsiveData.scaleWidth] and [ResponsiveData.scaleHeight], the limits of
+  /// font sizes in the config, and its spacing tokens.
   scale,
-
-  /// [ResponsiveData.textScaleFactor].
-  text,
 
   /// [ResponsiveData.size].
   size,
@@ -44,10 +43,26 @@ enum ScalifyAspect {
 /// )
 /// ```
 ///
-/// It takes the size and the text size from the [MediaQuery] above it and listens
-/// to nothing else, so a keyboard that opens doesn't rebuild it. While the window
+/// It takes the size from the [MediaQuery] above it and listens to nothing else, so
+/// neither a keyboard that opens nor another text size rebuilds it. While the window
 /// has no usable size, for example 0×0, the last one stays. Until there is a first
 /// one, the size of the design stands in.
+///
+/// ## Text
+///
+/// `16.fz` and `context.fz(16)` are sizes before the system's text size setting.
+/// Flutter applies that setting itself when it draws the text, and only once. To
+/// give the text of a Material theme the same sizes, put a [ScalifyTheme] below the
+/// provider:
+///
+/// ```dart
+/// MaterialApp(
+///   builder: (context, child) => ScalifyProvider(
+///     child: ScalifyTheme(child: child!),
+///   ),
+///   home: const HomePage(),
+/// )
+/// ```
 ///
 /// ## Context methods and number extensions
 ///
@@ -133,8 +148,8 @@ class ScalifyProvider extends StatefulWidget {
 
 class _ScalifyProviderState extends State<ScalifyProvider>
     implements RootProvider {
-  /// The window when it last had a usable size.
-  MediaQueryData? _window;
+  /// The size of the window when it last had a usable one.
+  Size? _window;
 
   @override
   ResponsiveData get data => _data!;
@@ -167,15 +182,12 @@ class _ScalifyProviderState extends State<ScalifyProvider>
   /// get it in the same frame.
   void _update() {
     final config = widget.config;
-    final window = MediaQueryData(
-      size: MediaQuery.sizeOf(context),
-      textScaler: MediaQuery.textScalerOf(context),
-    );
-    var data = ResponsiveData.maybeFromMediaQuery(window, config);
+    final window = MediaQuery.sizeOf(context);
+    var data = ResponsiveData.maybeFromSize(window, config);
     if (data != null) {
       _window = window;
     } else {
-      data = ResponsiveData.maybeFromMediaQuery(_window, config) ??
+      data = ResponsiveData.maybeFromSize(_window ?? Size.zero, config) ??
           ResponsiveData.atDesignSize(config);
     }
 
@@ -214,6 +226,15 @@ class _InheritedScalify extends InheritedModel<ScalifyAspect> {
   bool updateShouldNotify(_InheritedScalify oldWidget) =>
       data != oldWidget.data;
 
+  /// What [ScalifyAspect.scale] stands for. The font size and the tokens include the
+  /// other two scales.
+  static const _sizes = [
+    RootValue.scaleWidth,
+    RootValue.scaleHeight,
+    RootValue.fontSize,
+    RootValue.spacing,
+  ];
+
   @override
   bool updateShouldNotifyDependent(
     _InheritedScalify oldWidget,
@@ -223,11 +244,7 @@ class _InheritedScalify extends InheritedModel<ScalifyAspect> {
     return dependencies.any(
       (aspect) => switch (aspect) {
         ScalifyAspect.type => data.screenType != old.screenType,
-        ScalifyAspect.scale => data.scaleFactor != old.scaleFactor ||
-            data.scaleFont != old.scaleFont ||
-            data.scaleWidth != old.scaleWidth ||
-            data.scaleHeight != old.scaleHeight,
-        ScalifyAspect.text => data.textScaleFactor != old.textScaleFactor,
+        ScalifyAspect.scale => _sizes.any((size) => size.differs(old, data)),
         ScalifyAspect.size => data.size != old.size,
       },
     );

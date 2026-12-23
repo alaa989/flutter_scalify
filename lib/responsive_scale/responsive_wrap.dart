@@ -1,40 +1,34 @@
 import 'package:flutter/widgets.dart';
-import 'responsive_extensions.dart';
 
-/// A smart wrapping widget that displays children horizontally and
-/// automatically wraps to the next line when space runs out.
+import 'scalify_provider.dart';
+
+/// A [Wrap] whose spacing is scaled: the children stand side by side and continue on
+/// the next line when there is no space left.
 ///
-/// Unlike [ResponsiveFlex] which switches entirely between [Row] and [Column],
-/// [ResponsiveWrap] wraps items **line by line** — perfect for chips, tags,
-/// and button groups.
-///
-/// ## Performance Design
-/// - Uses [Wrap] internally (Flutter's optimized layout algorithm)
-/// - Spacing values are scaled via `.s` only once per build
-/// - No [LayoutBuilder] needed — Flutter's Wrap handles overflow natively
-///
-/// ## Example
+/// It suits chips, tags and groups of buttons. [ResponsiveFlex] switches between a
+/// whole [Row] and a whole [Column] instead.
 ///
 /// ```dart
 /// ResponsiveWrap(
 ///   spacing: 12,
 ///   runSpacing: 8,
 ///   children: [
-///     FilterChip(label: Text('All')),
-///     FilterChip(label: Text('Clothes')),
-///     FilterChip(label: Text('Electronics')),
-///     FilterChip(label: Text('Shoes')),
+///     for (final name in ['All', 'Clothes', 'Shoes'])
+///       FilterChip(label: Text(name), onSelected: (isSelected) {}),
 ///   ],
 /// )
 /// ```
+///
+/// The spacing follows the nearest [ScalifyProvider], like `context.s()`, so it also
+/// fits inside a [ScalifySection].
 class ResponsiveWrap extends StatelessWidget {
   /// The children to layout.
   final List<Widget> children;
 
-  /// Horizontal spacing between children (scaled via `.s`).
+  /// Space between two children of a line, in the size of the design.
   final double spacing;
 
-  /// Vertical spacing between lines (scaled via `.s`).
+  /// Space between two lines, in the size of the design.
   final double runSpacing;
 
   /// Alignment of children along the main axis.
@@ -49,8 +43,8 @@ class ResponsiveWrap extends StatelessWidget {
   /// The direction in which children are laid out.
   final Axis direction;
 
-  /// Whether to scale [spacing] and [runSpacing] using Scalify.
-  /// Set to `false` if you want fixed pixel values. Default: `true`.
+  /// Whether [spacing] and [runSpacing] are scaled like `context.s()`. If not, they are
+  /// logical pixels, and no provider is needed.
   final bool scaleSpacing;
 
   /// Optional padding around the entire wrap.
@@ -72,13 +66,13 @@ class ResponsiveWrap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Scale spacing once per build — O(1)
-    final double effectiveSpacing = scaleSpacing ? spacing.s : spacing;
-    final double effectiveRunSpacing = scaleSpacing ? runSpacing.s : runSpacing;
+    final scale = scaleSpacing
+        ? ScalifyProvider.of(context, aspect: ScalifyAspect.scale).scaleFactor
+        : 1.0;
 
     final wrap = Wrap(
-      spacing: effectiveSpacing,
-      runSpacing: effectiveRunSpacing,
+      spacing: spacing * scale,
+      runSpacing: runSpacing * scale,
       alignment: alignment,
       crossAxisAlignment: crossAxisAlignment,
       runAlignment: runAlignment,

@@ -19,9 +19,6 @@ class ResponsiveHelper {
   /// Returns the current screen type (mobile, tablet, desktop, etc.).
   ScreenType get screenType => data.screenType;
 
-  /// Returns the system text scale factor.
-  double get textScaleFactor => data.textScaleFactor;
-
   /// Returns true if the device is a watch or mobile.
   bool get isSmallScreen => data.isSmallScreen;
 

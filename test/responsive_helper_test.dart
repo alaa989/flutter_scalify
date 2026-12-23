@@ -13,22 +13,13 @@ void main() {
     setUp(() {
       const config = ScalifyConfig();
       mobileHelper = ResponsiveHelper.fromData(
-        ResponsiveData.fromMediaQuery(
-          const MediaQueryData(size: Size(375, 812)),
-          config,
-        ),
+        ResponsiveData.maybeFromSize(const Size(375, 812), config)!,
       );
       tabletHelper = ResponsiveHelper.fromData(
-        ResponsiveData.fromMediaQuery(
-          const MediaQueryData(size: Size(768, 1024)),
-          config,
-        ),
+        ResponsiveData.maybeFromSize(const Size(768, 1024), config)!,
       );
       desktopHelper = ResponsiveHelper.fromData(
-        ResponsiveData.fromMediaQuery(
-          const MediaQueryData(size: Size(1440, 900)),
-          config,
-        ),
+        ResponsiveData.maybeFromSize(const Size(1440, 900), config)!,
       );
     });
 
@@ -181,10 +172,7 @@ void main() {
       test('largeDesktop falls back correctly', () {
         const config = ScalifyConfig();
         final largeDesktopHelper = ResponsiveHelper.fromData(
-          ResponsiveData.fromMediaQuery(
-            const MediaQueryData(size: Size(2560, 1440)),
-            config,
-          ),
+          ResponsiveData.maybeFromSize(const Size(2560, 1440), config)!,
         );
 
         // Falls back desktop → smallDesktop → tablet → mobile
@@ -218,10 +206,7 @@ void main() {
       test('watch falls back to mobile', () {
         const config = ScalifyConfig(watch: ScalifyWatchConfig());
         final watchHelper = ResponsiveHelper.fromData(
-          ResponsiveData.fromMediaQuery(
-            const MediaQueryData(size: Size(200, 200)),
-            config,
-          ),
+          ResponsiveData.maybeFromSize(const Size(200, 200), config)!,
         );
 
         expect(
@@ -249,16 +234,11 @@ void main() {
       });
     });
 
-    test('textScaleFactor is accessible', () {
-      expect(mobileHelper.textScaleFactor, 1);
-      final large = ResponsiveData.fromMediaQuery(
-        const MediaQueryData(
-          size: Size(375, 812),
-          textScaler: TextScaler.linear(1.5),
-        ),
-        const ScalifyConfig(),
-      );
-      expect(ResponsiveHelper.fromData(large).textScaleFactor, 1.5);
+    test('textScaleFactor is gone, because Flutter scales the text', () {
+      final dynamic helper = mobileHelper;
+      expect(() => helper.textScaleFactor, throwsNoSuchMethodError);
+      // The control: this way of reading finds what is there.
+      expect(helper.screenType, ScreenType.mobile);
     });
   });
 }

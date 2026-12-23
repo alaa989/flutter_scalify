@@ -35,9 +35,6 @@ class ResponsiveData {
   /// Size of the window in logical pixels.
   final Size size;
 
-  /// The system's text size setting, as a single factor.
-  final double textScaleFactor;
-
   /// The class of the window.
   final ScreenType screenType;
 
@@ -55,13 +52,15 @@ class ResponsiveData {
   /// The UI scale, used by `.s`, `.r` and `.p`.
   final double scaleFactor;
 
-  /// The font scale, used by `.fz`. With the default settings it grows more slowly
-  /// than [scaleFactor] on large screens, and shrinks less on small ones.
+  /// The font scale, used by `.fz` and `.iz`. With the default settings it grows more
+  /// slowly than [scaleFactor] on large screens, and shrinks less on small ones.
+  ///
+  /// The system's text size setting is no part of it. Flutter applies that when it
+  /// draws the text.
   final double scaleFont;
 
   const ResponsiveData._({
     required this.size,
-    required this.textScaleFactor,
     required this.screenType,
     required this.config,
     required this.scaleWidth,
@@ -76,59 +75,32 @@ class ResponsiveData {
   factory ResponsiveData.atDesignSize(ScalifyConfig config) =>
       ResponsiveData._compute(
         Size(config.designWidth, config.designHeight),
-        1.0,
         config,
       );
 
-  /// Like [maybeFromMediaQuery], but throws an [ArgumentError] if there is no
-  /// usable size.
-  factory ResponsiveData.fromMediaQuery(
-    MediaQueryData? media,
-    ScalifyConfig cfg,
-  ) {
-    return maybeFromMediaQuery(media, cfg) ??
-        (throw ArgumentError.value(
-          media?.size,
-          'media',
-          'The window has no usable size',
-        ));
-  }
-
-  /// The data of the window that [media] describes, or null if it has no usable
-  /// size.
+  /// The data of a window of this [size], or null if that is no usable size.
   ///
   /// Both sides have to be positive and finite. At startup, Flutter may report 0×0
   /// before it knows the size, and a closed panel has a side of 0. That says
   /// nothing about the screen, so the caller decides what to show instead: the last
   /// data, or [ResponsiveData.atDesignSize] if there is none.
-  static ResponsiveData? maybeFromMediaQuery(
-    MediaQueryData? media,
-    ScalifyConfig config,
-  ) {
-    if (media == null || media.size.isEmpty || !media.size.isFinite) {
-      return null;
-    }
-    return ResponsiveData._compute(
-      media.size,
-      media.textScaler.scale(1.0),
-      config,
-    );
-  }
+  ///
+  /// Widgets get their data from the provider above them, with
+  /// `context.responsiveData`.
+  static ResponsiveData? maybeFromSize(Size size, ScalifyConfig config) =>
+      size.isEmpty || !size.isFinite
+          ? null
+          : ResponsiveData._compute(size, config);
 
   /// Computes every scale once, here, and not each time one is read. [size] has to
   /// be usable.
-  factory ResponsiveData._compute(
-    Size size,
-    double textScaleFactor,
-    ScalifyConfig config,
-  ) {
+  factory ResponsiveData._compute(Size size, ScalifyConfig config) {
     final watch = config.watch;
     if (watch != null && _isWatch(size, watch)) {
       final scale = (size.shortestSide / watch.designSize)
           .clamp(watch.minScale, watch.maxScale);
       return ResponsiveData._(
         size: size,
-        textScaleFactor: textScaleFactor,
         screenType: ScreenType.watch,
         config: config,
         scaleWidth: scale,
@@ -152,7 +124,6 @@ class ResponsiveData {
 
     return ResponsiveData._(
       size: size,
-      textScaleFactor: textScaleFactor,
       screenType: _typeOf(size.width, config),
       config: config,
       scaleWidth: nearUi(size.width / config.designWidth),
@@ -223,7 +194,6 @@ class ResponsiveData {
     return other is ResponsiveData &&
         other.runtimeType == runtimeType &&
         other.size == size &&
-        other.textScaleFactor == textScaleFactor &&
         other.screenType == screenType &&
         other.scaleWidth == scaleWidth &&
         other.scaleHeight == scaleHeight &&
@@ -235,7 +205,6 @@ class ResponsiveData {
   @override
   int get hashCode => Object.hash(
         size,
-        textScaleFactor,
         screenType,
         scaleWidth,
         scaleHeight,

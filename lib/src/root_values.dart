@@ -24,8 +24,11 @@ enum RootValue {
   /// For `.s` and what is built on it, like `.p` and `.br`.
   scaleFactor,
 
-  /// For `.fz`.
+  /// For `.fz`, which also depends on the limits in the config.
   fontSize,
+
+  /// For `.iz`.
+  scaleFont,
 
   /// For `.pw`.
   windowWidth,
@@ -45,11 +48,9 @@ enum RootValue {
         scaleHeight => a.scaleHeight != b.scaleHeight,
         scaleFactor => a.scaleFactor != b.scaleFactor,
         fontSize => a.scaleFont != b.scaleFont ||
-            a.textScaleFactor != b.textScaleFactor ||
-            a.config.respectTextScaleFactor !=
-                b.config.respectTextScaleFactor ||
             a.config.minFontSize != b.config.minFontSize ||
             a.config.maxFontSize != b.config.maxFontSize,
+        scaleFont => a.scaleFont != b.scaleFont,
         windowWidth => a.width != b.width,
         windowHeight => a.height != b.height,
         spacing => a.scaleFactor != b.scaleFactor ||

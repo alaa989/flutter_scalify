@@ -225,7 +225,9 @@ class _DebugPanelState extends State<_DebugPanel> {
                             ),
                             _InfoRow(
                               '🔤 TextSF',
-                              data.textScaleFactor.toStringAsFixed(2),
+                              MediaQuery.textScalerOf(context)
+                                  .scale(1)
+                                  .toStringAsFixed(2),
                             ),
                             _InfoRow(
                               '🔄 Rebuilds',

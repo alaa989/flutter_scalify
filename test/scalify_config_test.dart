@@ -18,7 +18,6 @@ void main() {
       expect(config.fontGrowth, 0.08);
       expect(config.axisStretch, 1.25);
       expect(config.watch, isNull);
-      expect(config.respectTextScaleFactor, true);
       expect(config.minScale, 0.5);
       expect(config.maxScale, 2.0);
       expect(config.minFontScale, 0.8);
@@ -119,7 +118,6 @@ void main() {
           tabletBreakpoint: 800,
           smallDesktopBreakpoint: 1100,
           desktopBreakpoint: 1700,
-          respectTextScaleFactor: false,
           minScale: 0.3,
           maxScale: 5.0,
           minFontSize: 8.0,
@@ -133,7 +131,6 @@ void main() {
         expect(copy.tabletBreakpoint, 800);
         expect(copy.smallDesktopBreakpoint, 1100);
         expect(copy.desktopBreakpoint, 1700);
-        expect(copy.respectTextScaleFactor, false);
         expect(copy.minScale, 0.3);
         expect(copy.maxScale, 5.0);
         expect(copy.minFontSize, 8.0);
@@ -219,10 +216,6 @@ void main() {
         'spacing': (
           const ScalifyConfig(spacing: SpacingScale(md: 20)),
           original.copyWith(spacing: const SpacingScale(md: 20)),
-        ),
-        'respectTextScaleFactor': (
-          const ScalifyConfig(respectTextScaleFactor: false),
-          original.copyWith(respectTextScaleFactor: false),
         ),
         'minWidth': (
           const ScalifyConfig(minWidth: 320),
@@ -414,6 +407,7 @@ void main() {
         #legacyContainerTierMapping,
         #enableGranularNotifications,
         #showDeprecationBanner,
+        #respectTextScaleFactor,
       ]) {
         expect(
           () => _config({name: 1.0}),

@@ -10,7 +10,6 @@ void main() {
       test('has default values', () {
         final data = _defaultDesign;
         expect(data.size, const Size(375, 812));
-        expect(data.textScaleFactor, 1.0);
         expect(data.screenType, ScreenType.mobile);
         expect(data.scaleWidth, 1.0);
         expect(data.scaleHeight, 1.0);
@@ -29,23 +28,22 @@ void main() {
       });
     });
 
-    group('fromMediaQuery', () {
-      test('reports that there is no usable size when MediaQuery is null', () {
-        _expectNoUsableSize(null);
+    group('maybeFromSize', () {
+      test('reports that there is no usable size at 0×0', () {
+        _expectNoUsableSize(Size.zero);
       });
 
       test('reports that there is no usable size when width is 0', () {
-        _expectNoUsableSize(const MediaQueryData(size: Size(0, 812)));
+        _expectNoUsableSize(const Size(0, 812));
       });
 
       test('reports that there is no usable size when height is 0', () {
-        _expectNoUsableSize(const MediaQueryData(size: Size(375, 0)));
+        _expectNoUsableSize(const Size(375, 0));
       });
 
       test('calculates correct scale for design size match', () {
         const config = ScalifyConfig(designWidth: 375, designHeight: 812);
-        const mq = MediaQueryData(size: Size(375, 812));
-        final data = ResponsiveData.fromMediaQuery(mq, config);
+        final data = _dataOf(const Size(375, 812), config);
 
         expect(data.scaleWidth, 1.0);
         expect(data.scaleHeight, 1.0);
@@ -54,8 +52,7 @@ void main() {
 
       test('calculates correct scale for double-width screen', () {
         const config = ScalifyConfig(designWidth: 375, designHeight: 812);
-        const mq = MediaQueryData(size: Size(750, 812));
-        final data = ResponsiveData.fromMediaQuery(mq, config);
+        final data = _dataOf(const Size(750, 812), config);
 
         // Twice the design's shorter side: 1.2 × (2 ÷ 1.2)^0.15.
         expect(data.scaleFactor, closeTo(1.2956, 0.0001));
@@ -66,8 +63,7 @@ void main() {
 
       test('calculates correct scale for half-width screen', () {
         const config = ScalifyConfig(designWidth: 375, designHeight: 812);
-        const mq = MediaQueryData(size: Size(187.5, 812));
-        final data = ResponsiveData.fromMediaQuery(mq, config);
+        final data = _dataOf(const Size(187.5, 812), config);
 
         expect(data.scaleWidth, 0.5);
         expect(data.scaleHeight, 0.625); // 1.0, limited to 1.25 × 0.5
@@ -77,8 +73,7 @@ void main() {
       test('clamps scale to minScale', () {
         const config =
             ScalifyConfig(designWidth: 375, designHeight: 812, minScale: 0.8);
-        const mq = MediaQueryData(size: Size(100, 812));
-        final data = ResponsiveData.fromMediaQuery(mq, config);
+        final data = _dataOf(const Size(100, 812), config);
 
         expect(data.scaleFactor, 0.8); // 100/375 = 0.267 clamped to 0.8
         expect(data.scaleWidth, 0.64); // 0.267 again, limited to 0.8 ÷ 1.25
@@ -88,8 +83,7 @@ void main() {
         const config =
             ScalifyConfig(designWidth: 375, designHeight: 812, maxScale: 2.0);
         // Growth is slow, so only a giant window gets there.
-        const mq = MediaQueryData(size: Size(20000, 20000));
-        final data = ResponsiveData.fromMediaQuery(mq, config);
+        final data = _dataOf(const Size(20000, 20000), config);
 
         expect(data.scaleWidth, 2.0); // clamped
         expect(data.scaleHeight, 2.0);
@@ -101,64 +95,54 @@ void main() {
       const config = ScalifyConfig();
 
       test('mobile < 300, not watch', () {
-        const mq = MediaQueryData(size: Size(200, 400));
-        final data = ResponsiveData.fromMediaQuery(mq, config);
+        final data = _dataOf(const Size(200, 400), config);
         expect(data.screenType, ScreenType.mobile);
       });
 
       test('mobile 300-600', () {
-        const mq = MediaQueryData(size: Size(375, 812));
-        final data = ResponsiveData.fromMediaQuery(mq, config);
+        final data = _dataOf(const Size(375, 812), config);
         expect(data.screenType, ScreenType.mobile);
       });
 
       test('tablet 600-900', () {
-        const mq = MediaQueryData(size: Size(768, 1024));
-        final data = ResponsiveData.fromMediaQuery(mq, config);
+        final data = _dataOf(const Size(768, 1024), config);
         expect(data.screenType, ScreenType.tablet);
       });
 
       test('smallDesktop 900-1200', () {
-        const mq = MediaQueryData(size: Size(1024, 768));
-        final data = ResponsiveData.fromMediaQuery(mq, config);
+        final data = _dataOf(const Size(1024, 768), config);
         expect(data.screenType, ScreenType.smallDesktop);
       });
 
       test('desktop 1200-1800', () {
-        const mq = MediaQueryData(size: Size(1440, 900));
-        final data = ResponsiveData.fromMediaQuery(mq, config);
+        final data = _dataOf(const Size(1440, 900), config);
         expect(data.screenType, ScreenType.desktop);
       });
 
       test('largeDesktop > 1800', () {
-        const mq = MediaQueryData(size: Size(2560, 1440));
-        final data = ResponsiveData.fromMediaQuery(mq, config);
+        final data = _dataOf(const Size(2560, 1440), config);
         expect(data.screenType, ScreenType.largeDesktop);
       });
 
       test('boundary: exactly 300 is mobile not watch', () {
-        const mq = MediaQueryData(size: Size(300, 812));
-        final data = ResponsiveData.fromMediaQuery(mq, config);
+        final data = _dataOf(const Size(300, 812), config);
         expect(data.screenType, ScreenType.mobile);
       });
 
       test('boundary: exactly 600 is tablet not mobile', () {
-        const mq = MediaQueryData(size: Size(600, 812));
-        final data = ResponsiveData.fromMediaQuery(mq, config);
+        final data = _dataOf(const Size(600, 812), config);
         expect(data.screenType, ScreenType.tablet);
       });
 
       test('boundary: exactly 1800 is largeDesktop', () {
-        const mq = MediaQueryData(size: Size(1800, 900));
-        final data = ResponsiveData.fromMediaQuery(mq, config);
+        final data = _dataOf(const Size(1800, 900), config);
         expect(data.screenType, ScreenType.largeDesktop);
       });
     });
 
     group('high-res dampening', () {
       test('large screens grow slowly', () {
-        const mq = MediaQueryData(size: Size(2560, 1440));
-        final data = ResponsiveData.fromMediaQuery(mq, const ScalifyConfig());
+        final data = _dataOf(const Size(2560, 1440));
 
         expect(data.scaleFactor, closeTo(1.429, 0.001));
         expect(data.scaleFont, closeTo(1.317, 0.001));
@@ -167,16 +151,12 @@ void main() {
       });
 
       test('no dampening up to exactScaleLimit', () {
-        const atLimit = MediaQueryData(size: Size(450, 974.4));
-        final data =
-            ResponsiveData.fromMediaQuery(atLimit, const ScalifyConfig());
+        final data = _dataOf(const Size(450, 974.4));
         expect(data.scaleWidth, 1.2);
         expect(data.scaleFactor, 1.2);
         expect(data.scaleFont, 1.2);
 
-        const beyond = MediaQueryData(size: Size(451, 974.4));
-        final dampened =
-            ResponsiveData.fromMediaQuery(beyond, const ScalifyConfig());
+        final dampened = _dataOf(const Size(451, 974.4));
         expect(dampened.scaleWidth, 451 / 375);
         expect(dampened.scaleFactor, inExclusiveRange(1.2, 451 / 375));
         expect(
@@ -189,8 +169,7 @@ void main() {
     group('rotation', () {
       test('keeps the UI and font scale in landscape', () {
         // Landscape: width > height
-        const mq = MediaQueryData(size: Size(812, 375));
-        final data = ResponsiveData.fromMediaQuery(mq, const ScalifyConfig());
+        final data = _dataOf(const Size(812, 375));
 
         expect(data.scaleFactor, 1.0);
         expect(data.scaleFont, 1.0);
@@ -199,29 +178,29 @@ void main() {
       });
 
       test('changes nothing in portrait', () {
-        const mq = MediaQueryData(size: Size(375, 812));
-        final data = ResponsiveData.fromMediaQuery(mq, const ScalifyConfig());
+        final data = _dataOf(const Size(375, 812));
 
         expect(data.scaleWidth, 1.0);
         expect(data.scaleHeight, 1.0);
       });
     });
 
-    group('textScaleFactor', () {
-      test('captures system text scale factor', () {
-        const mq = MediaQueryData(
-          size: Size(375, 812),
-          textScaler: TextScaler.linear(1.5),
-        );
-        final data = ResponsiveData.fromMediaQuery(mq, const ScalifyConfig());
-        expect(data.textScaleFactor, 1.5);
+    group('the system text size', () {
+      testWidgets('is no part of the data', (tester) async {
+        final harness = Harness(tester, size: const Size(375, 812));
+        await harness.pumpApp(const _Page());
+        final data = _current(tester);
+
+        await harness.setTextScale(1.5);
+        expect(_current(tester), same(data));
+        await harness.setTextScaler(AndroidTextScaler.at200);
+        expect(_current(tester), same(data));
       });
     });
 
     group('helper getters', () {
       test('isSmallScreen for watch', () {
-        const mq = MediaQueryData(size: Size(200, 200));
-        final data = ResponsiveData.fromMediaQuery(mq, _withWatches);
+        final data = _dataOf(const Size(200, 200), _withWatches);
         expect(data.screenType, ScreenType.watch);
         expect(data.isSmallScreen, true);
         expect(data.isMediumScreen, false);
@@ -229,38 +208,31 @@ void main() {
       });
 
       test('isSmallScreen for mobile', () {
-        const mq = MediaQueryData(size: Size(375, 812));
-        final data = ResponsiveData.fromMediaQuery(mq, const ScalifyConfig());
+        final data = _dataOf(const Size(375, 812));
         expect(data.isSmallScreen, true);
       });
 
       test('isMediumScreen for tablet', () {
-        const mq = MediaQueryData(size: Size(768, 1024));
-        final data = ResponsiveData.fromMediaQuery(mq, const ScalifyConfig());
+        final data = _dataOf(const Size(768, 1024));
         expect(data.isMediumScreen, true);
       });
 
       test('isLargeScreen for desktop', () {
-        const mq = MediaQueryData(size: Size(1440, 900));
-        final data = ResponsiveData.fromMediaQuery(mq, const ScalifyConfig());
+        final data = _dataOf(const Size(1440, 900));
         expect(data.isLargeScreen, true);
       });
 
       test('width and height getters', () {
-        const mq = MediaQueryData(size: Size(375, 812));
-        final data = ResponsiveData.fromMediaQuery(mq, const ScalifyConfig());
+        final data = _dataOf(const Size(375, 812));
         expect(data.width, 375);
         expect(data.height, 812);
       });
 
       test('screenType tells whether the desktop breakpoint is passed', () {
-        const mq = MediaQueryData(size: Size(2000, 900));
-        final data = ResponsiveData.fromMediaQuery(mq, const ScalifyConfig());
+        final data = _dataOf(const Size(2000, 900));
         expect(data.screenType, ScreenType.largeDesktop);
 
-        const mqSmall = MediaQueryData(size: Size(375, 812));
-        final dataSmall =
-            ResponsiveData.fromMediaQuery(mqSmall, const ScalifyConfig());
+        final dataSmall = _dataOf(const Size(375, 812));
         expect(dataSmall.screenType, ScreenType.mobile);
       });
 
@@ -272,6 +244,7 @@ void main() {
           () => data.scaleHeightId,
           () => data.scaleFactorId,
           () => data.textScaleFactorId,
+          () => data.textScaleFactor,
         ]) {
           expect(read, throwsNoSuchMethodError);
         }
@@ -295,8 +268,7 @@ void main() {
       test('compares the shorter side of the window and of the design', () {
         // 414 ÷ 390 either way, although the design is a landscape one.
         const config = ScalifyConfig(designWidth: 844, designHeight: 390);
-        const mq = MediaQueryData(size: Size(414, 896));
-        final data = ResponsiveData.fromMediaQuery(mq, config);
+        final data = _dataOf(const Size(414, 896), config);
 
         expect(data.scaleFactor, 414 / 390);
         expect(data.scaleFont, 414 / 390);
@@ -311,28 +283,23 @@ void main() {
 
       test('same values are equal', () {
         const config = ScalifyConfig();
-        const mq = MediaQueryData(size: Size(375, 812));
-        final a = ResponsiveData.fromMediaQuery(mq, config);
-        final b = ResponsiveData.fromMediaQuery(mq, config);
+        final a = _dataOf(const Size(375, 812), config);
+        final b = _dataOf(const Size(375, 812), config);
         expect(a == b, true);
         expect(a.hashCode, b.hashCode);
       });
 
       test('different screen types are not equal', () {
         const config = ScalifyConfig();
-        const mqMobile = MediaQueryData(size: Size(375, 812));
-        const mqTablet = MediaQueryData(size: Size(768, 1024));
-        final a = ResponsiveData.fromMediaQuery(mqMobile, config);
-        final b = ResponsiveData.fromMediaQuery(mqTablet, config);
+        final a = _dataOf(const Size(375, 812), config);
+        final b = _dataOf(const Size(768, 1024), config);
         expect(a == b, false);
       });
 
       test('small width difference is a difference', () {
         const config = ScalifyConfig();
-        const mqA = MediaQueryData(size: Size(375, 812));
-        const mqB = MediaQueryData(size: Size(377, 812));
-        final a = ResponsiveData.fromMediaQuery(mqA, config);
-        final b = ResponsiveData.fromMediaQuery(mqB, config);
+        final a = _dataOf(const Size(375, 812), config);
+        final b = _dataOf(const Size(377, 812), config);
         expect(a == b, false);
         expect(b == a, false);
       });
@@ -389,13 +356,6 @@ void main() {
         final different = <String, ResponsiveData>{
           'width': _dataOf(const Size(1281, 720)),
           'height': _dataOf(const Size(1280, 720.5)),
-          'text size': ResponsiveData.fromMediaQuery(
-            const MediaQueryData(
-              size: Size(1280, 720),
-              textScaler: TextScaler.linear(1.001),
-            ),
-            const ScalifyConfig(),
-          ),
           'class': _dataOf(
             const Size(1280, 720),
             const ScalifyConfig(smallDesktopBreakpoint: 1300),
@@ -430,8 +390,8 @@ void main() {
             ScalifyConfig(maxFontSize: 20),
             ScalifyConfig(mobileBreakpoint: 500),
             ScalifyConfig(spacing: SpacingScale(md: 20)),
-            ScalifyConfig(respectTextScaleFactor: false),
-            ScalifyConfig(minWidth: 320),
+            ScalifyConfig(desktopBreakpoint: 2000),
+            ScalifyConfig(maxScale: 3),
             _withWatches,
           ]) {
             final other = _dataOf(window, config);
@@ -479,9 +439,9 @@ void main() {
           double.negativeInfinity,
         ];
         for (final side in wrong) {
-          _expectNoUsableSize(MediaQueryData(size: Size(side, 812)));
-          _expectNoUsableSize(MediaQueryData(size: Size(375, side)));
-          _expectNoUsableSize(MediaQueryData(size: Size(side, side)));
+          _expectNoUsableSize(Size(side, 812));
+          _expectNoUsableSize(Size(375, side));
+          _expectNoUsableSize(Size(side, side));
         }
       });
 
@@ -986,27 +946,19 @@ ResponsiveData _dataOf(
   Size window, [
   ScalifyConfig config = const ScalifyConfig(),
 ]) =>
-    ResponsiveData.fromMediaQuery(MediaQueryData(size: window), config);
+    ResponsiveData.maybeFromSize(window, config)!;
 
 /// Everything that a widget can show, apart from the settings.
 List<Object> _allButConfig(ResponsiveData data) => [
-      data.size, data.textScaleFactor, data.screenType, //
+      data.size, data.screenType, //
       data.scaleWidth, data.scaleHeight, data.scaleFactor, data.scaleFont,
     ];
 
-void _expectNoUsableSize(MediaQueryData? media) {
-  const config = ScalifyConfig();
-  expect(
-    ResponsiveData.maybeFromMediaQuery(media, config),
-    isNull,
-    reason: '${media?.size}',
-  );
-  expect(
-    () => ResponsiveData.fromMediaQuery(media, config),
-    throwsArgumentError,
-    reason: '${media?.size}',
-  );
-}
+void _expectNoUsableSize(Size size) => expect(
+      ResponsiveData.maybeFromSize(size, const ScalifyConfig()),
+      isNull,
+      reason: '$size',
+    );
 
 /// The data that a page gets from its provider.
 ResponsiveData _current(WidgetTester tester) =>

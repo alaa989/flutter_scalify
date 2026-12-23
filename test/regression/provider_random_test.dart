@@ -256,10 +256,10 @@ class _Screen {
     final first = _providers.firstOrNull;
     if (first == null) return;
     final (design, window) = first;
-    final data = ResponsiveData.fromMediaQuery(
-      MediaQueryData(size: window),
+    final data = ResponsiveData.maybeFromSize(
+      window,
       ScalifyConfig(designWidth: design),
-    );
+    )!;
     for (final page in find.byType(_Page).evaluate()) {
       final provider = page.findAncestorWidgetOfExactType<ScalifyProvider>();
       if (provider == null) continue;

@@ -380,6 +380,7 @@ void main() {
       '.h': (_h, (context) => context.h(16)),
       '.s': (_s, (context) => context.s(16)),
       '.fz': (_fz, (context) => context.fz(16)),
+      '.iz': (_iz, (context) => context.iz(16)),
       '.pw': (_pw, (context) => context.pw(5)),
       '.hp': (_hp, (context) => context.hp(5)),
       'Spacing': (
@@ -418,11 +419,11 @@ void main() {
           (() => harness.resize(const Size(1700, 720)), {'.pw'}),
           (
             () => harness.resize(const Size(1700, 900)),
-            {'.w', '.h', '.s', '.fz', '.hp', 'Spacing'},
+            {'.w', '.h', '.s', '.fz', '.iz', '.hp', 'Spacing'},
           ),
           (
             () => harness.resize(const Size(375, 812)),
-            {'.w', '.h', '.s', '.fz', '.pw', '.hp', 'Spacing'},
+            {'.w', '.h', '.s', '.fz', '.iz', '.pw', '.hp', 'Spacing'},
           ),
           // A tall window that gets taller: every scale is at its limit.
           (
@@ -433,7 +434,6 @@ void main() {
           (() => harness.resize(const Size(375, 812)), {'.h', '.hp'}),
           // Rotating a phone leaves the interface and its text as they are.
           (() => harness.rotate(), {'.w', '.h', '.pw', '.hp'}),
-          (() => harness.setTextScale(1.3), {'.fz'}),
           (
             () => harness.setConfig(const ScalifyConfig(maxFontSize: 18)),
             {'.fz'},
@@ -441,12 +441,6 @@ void main() {
           (
             () => harness.setConfig(
                   const ScalifyConfig(minFontSize: 17, maxFontSize: 18),
-                ),
-            {'.fz'},
-          ),
-          (
-            () => harness.setConfig(
-                  const ScalifyConfig(respectTextScaleFactor: false),
                 ),
             {'.fz'},
           ),
@@ -474,6 +468,8 @@ void main() {
           await harness.setSafeArea(const EdgeInsets.all(10));
           await harness.setBrightness(Brightness.dark);
           await harness.setPixelRatio(2);
+          await harness.setTextScale(1.3);
+          await harness.setTextScaler(AndroidTextScaler.at200);
         });
         expect(others.ofType(_NumberUser), 0);
         expect(others.ofType(_Bystander), 0);
@@ -667,12 +663,13 @@ ResponsiveData _dataOf(
   Size window, [
   ScalifyConfig config = const ScalifyConfig(),
 ]) =>
-    ResponsiveData.fromMediaQuery(MediaQueryData(size: window), config);
+    ResponsiveData.maybeFromSize(window, config)!;
 
 double _w() => 16.w;
 double _h() => 16.h;
 double _s() => 16.s;
 double _fz() => 16.fz;
+double _iz() => 16.iz;
 double _pw() => 5.pw;
 double _hp() => 5.hp;
 double _spacing() => Spacing.md.value;

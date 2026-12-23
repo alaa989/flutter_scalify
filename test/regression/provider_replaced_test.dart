@@ -476,7 +476,7 @@ ResponsiveData _dataOf(
   Size window, [
   ScalifyConfig config = const ScalifyConfig(),
 ]) =>
-    ResponsiveData.fromMediaQuery(MediaQueryData(size: window), config);
+    ResponsiveData.maybeFromSize(window, config)!;
 
 /// Const, without a state, and listens to nothing: Flutter has no reason of its own
 /// to build this again. It may be wider than the window, because a page that lags

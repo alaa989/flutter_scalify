@@ -188,16 +188,14 @@ void main() {
   });
 
   group('Font sizes', () {
-    // At the normal text size of the system, this setting makes no difference.
-    for (final respects in [true, false]) {
+    // Flutter applies the system's text size later, so it changes nothing here.
+    for (final systemSize in const [1.0, 2.0]) {
       testWidgets(
           'every design size has its target in every window, '
-          'respectTextScaleFactor: $respects', (tester) async {
+          'with system text at $systemSize×', (tester) async {
         final harness = Harness(tester, size: _windows.first);
-        await harness.pumpApp(
-          const _Page(),
-          config: ScalifyConfig(respectTextScaleFactor: respects),
-        );
+        await harness.setTextScale(systemSize);
+        await harness.pumpApp(const _Page());
 
         const designed = <int>[10, 11, 12, 14, 16, 20, 24, 32];
         for (final (window, targets) in const [
@@ -214,7 +212,7 @@ void main() {
           final expected = [for (final target in targets) closeTo(target, 0.1)];
           expect([for (final n in designed) n.fz], expected, reason: '$window');
           expect(
-            [for (final n in designed) context.fz(n.toDouble())],
+            [for (final n in designed) context.fz(n)],
             expected,
             reason: '$window',
           );
@@ -381,7 +379,7 @@ void _realWindowTests(ScalifyConfig config, List<Size> windows) {
 typedef _Scales = ({double w, double h, double s, double fz});
 
 ResponsiveData _compute(Size window, ScalifyConfig config) =>
-    ResponsiveData.fromMediaQuery(MediaQueryData(size: window), config);
+    ResponsiveData.maybeFromSize(window, config)!;
 
 _Scales _read(ResponsiveData data) => (
       w: data.scaleWidth,

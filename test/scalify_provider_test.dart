@@ -160,13 +160,12 @@ void main() {
     const listeners = <String, List<ScalifyAspect?>>{
       'type': [ScalifyAspect.type],
       'scale': [ScalifyAspect.scale],
-      'text': [ScalifyAspect.text],
       'size': [ScalifyAspect.size],
       'type and scale': [ScalifyAspect.type, ScalifyAspect.scale],
       'scale and type': [ScalifyAspect.scale, ScalifyAspect.type],
-      'type and text': [ScalifyAspect.type, ScalifyAspect.text],
-      'text and size': [ScalifyAspect.text, ScalifyAspect.size],
-      'all four': ScalifyAspect.values,
+      'type and size': [ScalifyAspect.type, ScalifyAspect.size],
+      'size and scale': [ScalifyAspect.size, ScalifyAspect.scale],
+      'all three': ScalifyAspect.values,
       'everything': everything,
       'type, then everything': [ScalifyAspect.type, null],
       'everything, then type': [null, ScalifyAspect.type],
@@ -188,29 +187,38 @@ void main() {
 
       const type = ScalifyAspect.type;
       const scale = ScalifyAspect.scale;
-      const text = ScalifyAspect.text;
       const size = ScalifyAspect.size;
       const wide = ScalifyConfig(desktopBreakpoint: 2000);
+      final slow = wide.copyWith(uiGrowth: 0);
+      // One setting after another.
+      final low = slow.copyWith(maxFontSize: 20);
+      final lower = low.copyWith(minFontSize: 9);
+      final tokens = lower.copyWith(spacing: const SpacingScale(md: 20));
 
       // Every change, the aspects that it touches, and whether anything changed.
       for (final (change, touched, isChange) in [
         (() => harness.resize(const Size(1700, 720)), {size}, true),
         (() => harness.resize(const Size(1900, 720)), {size, type}, true),
         (() => harness.resize(const Size(1900, 900)), {size, scale}, true),
-        (() => harness.setTextScale(1.3), {text}, true),
+        // Flutter scales the text. Nothing here depends on it.
+        (() => harness.setTextScale(1.3), noAspect, false),
         // The same settings again, in a new object.
         (
           () => harness.setConfig(_copy(const ScalifyConfig())),
           noAspect,
-          false
+          false,
         ),
         (() => harness.setConfig(wide), {type}, true),
-        (() => harness.setConfig(wide.copyWith(uiGrowth: 0)), {scale}, true),
+        (() => harness.setConfig(slow), {scale}, true),
+        // The same scales, but other limits for fonts, and other tokens.
+        (() => harness.setConfig(low), {scale}, true),
+        (() => harness.setConfig(lower), {scale}, true),
+        (() => harness.setConfig(tokens), {scale}, true),
         // Only in the config itself.
         (
-          () => harness.setConfig(wide.copyWith(uiGrowth: 0, maxFontSize: 20)),
+          () => harness.setConfig(tokens.copyWith(mobileBreakpoint: 500)),
           noAspect,
-          true
+          true,
         ),
         (() => harness.setKeyboard(300), noAspect, false),
         (() => harness.setSafeArea(const EdgeInsets.all(20)), noAspect, false),
@@ -287,8 +295,7 @@ void main() {
   });
 
   group('changes', () {
-    testWidgets('only the size and the text size of the window matter',
-        (tester) async {
+    testWidgets('only the size of the window matters', (tester) async {
       final harness = Harness(tester, size: const Size(390, 844));
       await harness.pumpApp(const _Page());
 
@@ -298,13 +305,13 @@ void main() {
         await harness.setKeyboard(0);
         await harness.setBrightness(Brightness.dark);
         await harness.setPixelRatio(2);
+        await harness.setTextScale(1.5);
+        await harness.setTextScaler(AndroidTextScaler.at200);
       });
       expect(others.ofType(ScalifyProvider), 0);
 
       final size = await RebuildCounter.during(harness.rotate);
       expect(size.ofType(ScalifyProvider), 1);
-      final text = await RebuildCounter.during(() => harness.setTextScale(1.5));
-      expect(text.ofType(ScalifyProvider), 1);
       harness.expectNoLayoutErrors();
     });
 
@@ -401,7 +408,12 @@ void main() {
         const Row(
           children: [
             Expanded(child: ScalifySection(child: Align(child: inSection))),
-            Expanded(child: AppWidthLimiter(maxWidth: 300, child: inLimiter)),
+            Expanded(
+              child: AppWidthLimiter(
+                maxWidth: 300,
+                child: Align(child: inLimiter),
+              ),
+            ),
           ],
         ),
       );
@@ -414,6 +426,16 @@ void main() {
       // A new limit changes no scale, no size and no class.
       await harness.setConfig(const ScalifyConfig(maxFontSize: 18));
       expect(widths(), [18, 18]);
+
+      // Another breakpoint changes nothing for the window, but a section can be in
+      // another class.
+      const config = ScalifyConfig(mobileBreakpoint: 200);
+      await harness.setConfig(const ScalifyConfig());
+      await harness.setConfig(config);
+      for (final widget in [inSection, inLimiter]) {
+        final data = tester.element(find.byKey(widget.key!)).responsiveData;
+        expect(data, _dataOf(data.size, config));
+      }
       harness.expectNoLayoutErrors();
     });
 
@@ -448,19 +470,24 @@ ResponsiveData _dataOf(
   Size window, [
   ScalifyConfig config = const ScalifyConfig(),
 ]) =>
-    ResponsiveData.fromMediaQuery(MediaQueryData(size: window), config);
+    ResponsiveData.maybeFromSize(window, config)!;
 
 /// An equal config that is not the same object.
 ScalifyConfig _copy(ScalifyConfig config) => config.copyWith();
 
 /// The aspects in which [a] and [b] differ, worked out apart from the package.
 Set<ScalifyAspect> _aspectsBetween(ResponsiveData a, ResponsiveData b) {
-  List<double> scales(ResponsiveData data) =>
-      [data.scaleWidth, data.scaleHeight, data.scaleFactor, data.scaleFont];
+  final sizes = [
+    for (final data in [a, b])
+      [
+        data.scaleWidth, data.scaleHeight, data.scaleFactor, data.scaleFont, //
+        data.config.minFontSize, data.config.maxFontSize,
+        for (final token in Spacing.values) data.config.spacing.valueOf(token),
+      ].join(' '),
+  ];
   return {
     if (a.screenType != b.screenType) ScalifyAspect.type,
-    if ('${scales(a)}' != '${scales(b)}') ScalifyAspect.scale,
-    if (a.textScaleFactor != b.textScaleFactor) ScalifyAspect.text,
+    if (sizes.first != sizes.last) ScalifyAspect.scale,
     if (a.size != b.size) ScalifyAspect.size,
   };
 }

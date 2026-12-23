@@ -1,9 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_scalify/flutter_scalify.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/harness.dart';
-import 'test_helpers.dart';
 
 void main() {
   group('SpacingScale', () {
@@ -119,101 +118,228 @@ void main() {
   });
 
   group('SpacingExtension', () {
+    // On this desktop the UI scale is 1.288, and the axes have other ones.
+    const window = Size(1280, 720);
+    final md = 16 * _dataOf(window).scaleFactor;
+    final sm = 8 * _dataOf(window).scaleFactor;
+
     testWidgets('gap returns vertical SizedBox', (tester) async {
-      await pumpApp(
-        tester,
-        buildTestApp(
-          child: Column(
+      final harness = Harness(tester, size: window);
+      await harness.pumpApp(
+        Builder(
+          builder: (context) => Column(
             children: [
               const Text('A'),
               Spacing.md.gap,
               const Text('B'),
+              context.gap(Spacing.sm),
+              const Text('C'),
             ],
           ),
         ),
       );
-
-      expect(find.byType(SizedBox), findsWidgets);
-      expect(find.text('A'), findsOneWidget);
-      expect(find.text('B'), findsOneWidget);
+      Rect rect(String text) => tester.getRect(find.text(text));
+      expect(rect('B').top - rect('A').bottom, closeTo(md, 0.001));
+      expect(rect('C').top - rect('B').bottom, closeTo(sm, 0.001));
+      expect(Spacing.md.gap.width, isNull);
+      harness.expectNoLayoutErrors();
     });
 
     testWidgets('gapW returns horizontal SizedBox', (tester) async {
-      await pumpApp(
-        tester,
-        buildTestApp(
-          child: Row(
+      final harness = Harness(tester, size: window);
+      await harness.pumpApp(
+        Builder(
+          builder: (context) => Row(
             children: [
               const Text('A'),
               Spacing.sm.gapW,
               const Text('B'),
+              context.gapW(Spacing.md),
+              const Text('C'),
             ],
           ),
         ),
       );
-
-      expect(find.byType(SizedBox), findsWidgets);
+      Rect rect(String text) => tester.getRect(find.text(text));
+      expect(rect('B').left - rect('A').right, closeTo(sm, 0.001));
+      expect(rect('C').left - rect('B').right, closeTo(md, 0.001));
+      expect(Spacing.md.gapW.height, isNull);
+      harness.expectNoLayoutErrors();
     });
 
-    testWidgets('insets returns EdgeInsets.all', (tester) async {
-      await pumpApp(
-        tester,
-        buildTestApp(
-          child: Container(
-            padding: Spacing.lg.insets,
-            child: const Text('Padded'),
-          ),
-        ),
+    testWidgets('gapAll is as wide as high', (tester) async {
+      final harness = Harness(tester, size: window);
+      await harness.pumpApp(Center(child: _TokenUser(() => Spacing.md.gapAll)));
+      expect(
+        tester.getSize(find.byType(_TokenUser)),
+        within<Size>(distance: 0.001, from: Size.square(md)),
       );
-
-      expect(find.text('Padded'), findsOneWidget);
     });
 
-    testWidgets('insetsH returns symmetric horizontal padding', (tester) async {
-      await pumpApp(
-        tester,
-        buildTestApp(
-          child: Container(
-            padding: Spacing.sm.insetsH,
-            child: const Text('H-Padded'),
+    // How far the content is from each side: left, top, right, bottom.
+    for (final (name, number, method, sides) in <(
+      String,
+      EdgeInsetsGeometry Function(Spacing token),
+      EdgeInsetsGeometry Function(BuildContext context, Spacing token),
+      List<int>
+    )>[
+      ('insets', (t) => t.insets, (c, t) => c.insets(t), [1, 1, 1, 1]),
+      ('insetsH', (t) => t.insetsH, (c, t) => c.insetsH(t), [1, 0, 1, 0]),
+      ('insetsV', (t) => t.insetsV, (c, t) => c.insetsV(t), [0, 1, 0, 1]),
+      ('insetsT', (t) => t.insetsT, (c, t) => c.insetsT(t), [0, 1, 0, 0]),
+      ('insetsB', (t) => t.insetsB, (c, t) => c.insetsB(t), [0, 0, 0, 1]),
+      ('insetsL', (t) => t.insetsL, (c, t) => c.insetsL(t), [1, 0, 0, 0]),
+      ('insetsR', (t) => t.insetsR, (c, t) => c.insetsR(t), [0, 0, 1, 0]),
+      ('insetsS', (t) => t.insetsS, (c, t) => c.insetsS(t), [1, 0, 0, 0]),
+      ('insetsE', (t) => t.insetsE, (c, t) => c.insetsE(t), [0, 0, 1, 0]),
+    ]) {
+      final title = switch (name) {
+        // The names of these tests before they measured anything.
+        'insets' => 'insets returns EdgeInsets.all',
+        'insetsH' => 'insetsH returns symmetric horizontal padding',
+        'insetsV' => 'insetsV returns symmetric vertical padding',
+        _ => '$name returns padding on one side',
+      };
+      testWidgets(title, (tester) async {
+        final harness = Harness(tester, size: window);
+        await harness.pumpApp(
+          Center(
+            child: SizedBox(
+              width: 200,
+              height: 200,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: _Padded(
+                      key: const Key('number'),
+                      (context) => number(Spacing.md),
+                    ),
+                  ),
+                  Expanded(
+                    child: _Padded(
+                      key: const Key('context'),
+                      (context) => method(context, Spacing.md),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-        ),
-      );
-
-      expect(find.text('H-Padded'), findsOneWidget);
-    });
-
-    testWidgets('insetsV returns symmetric vertical padding', (tester) async {
-      await pumpApp(
-        tester,
-        buildTestApp(
-          child: Container(
-            padding: Spacing.md.insetsV,
-            child: const Text('V-Padded'),
-          ),
-        ),
-      );
-
-      expect(find.text('V-Padded'), findsOneWidget);
-    });
+        );
+        for (final direction in TextDirection.values) {
+          await harness.setDirection(direction);
+          final [left, top, right, bottom] = sides;
+          final isMirrored = direction == TextDirection.rtl &&
+              (name == 'insetsS' || name == 'insetsE');
+          for (final key in const [Key('number'), Key('context')]) {
+            final outer = tester.getRect(find.byKey(key));
+            final inner = tester.getRect(
+              find.descendant(
+                of: find.byKey(key),
+                matching: find.byType(SizedBox),
+              ),
+            );
+            expect(
+              [
+                inner.left - outer.left,
+                inner.top - outer.top,
+                outer.right - inner.right,
+                outer.bottom - inner.bottom,
+              ],
+              [
+                for (final side in isMirrored
+                    ? [right, top, left, bottom]
+                    : [left, top, right, bottom])
+                  closeTo(side * md, 0.001),
+              ],
+              reason: '$key, $direction',
+            );
+          }
+        }
+        harness.expectNoLayoutErrors();
+      });
+    }
 
     testWidgets('value returns scaled double', (tester) async {
-      await pumpApp(
-        tester,
-        buildTestApp(
-          child: Builder(
-            builder: (context) {
-              // The value should be base * scaleFactor
-              final val = Spacing.md.value;
-              return Text('val:${val > 0}');
-            },
+      final harness = Harness(tester, size: window);
+      await harness.pumpApp(const _Gap());
+      final context = tester.element(find.byType(_Gap));
+      for (final (window, scale) in const [
+        (Size(1280, 720), 1.288),
+        (Size(375, 812), 1.0),
+        (Size(240, 427), 0.64),
+        (Size(3840, 2160), 1.518),
+      ]) {
+        await harness.resize(window);
+        for (final (token, design) in const [
+          (Spacing.xs, 4),
+          (Spacing.sm, 8),
+          (Spacing.md, 16),
+          (Spacing.lg, 24),
+          (Spacing.xl, 32),
+          (Spacing.xxl, 48),
+        ]) {
+          final reason = '$token in $window';
+          expect(token.value, closeTo(design * scale, 0.05), reason: reason);
+          expect(token.value, design.s, reason: reason);
+          expect(context.spacing(token), token.value, reason: reason);
+        }
+      }
+    });
+
+    testWidgets('in a section, the context has the tokens of the section',
+        (tester) async {
+      final harness = Harness(tester, size: window);
+      const sectionConfig = ScalifyConfig(spacing: SpacingScale(md: 10));
+      await harness.pumpApp(
+        const Align(
+          child: SizedBox(
+            width: 300,
+            height: 700,
+            child: ScalifySection(
+              config: sectionConfig,
+              child: Center(child: _Gap()),
+            ),
           ),
         ),
       );
+      final context = tester.element(find.byType(_Gap));
+      expect(context.spacing(Spacing.md), 8);
+      expect(context.gapAll(Spacing.md).width, 8);
+      expect(context.insets(Spacing.md), const EdgeInsets.all(8));
+      expect(Spacing.md.value, md);
 
-      expect(find.text('val:true'), findsOneWidget);
+      // New tokens apply to both at once.
+      await harness.setConfig(
+        const ScalifyConfig(spacing: SpacingScale(md: 20)),
+      );
+      expect(context.spacing(Spacing.md), 8);
+      expect(Spacing.md.value, closeTo(md * 20 / 16, 0.001));
     });
   });
+}
+
+ResponsiveData _dataOf(Size window) =>
+    ResponsiveData.maybeFromSize(window, const ScalifyConfig())!;
+
+class _TokenUser extends StatelessWidget {
+  const _TokenUser(this.read);
+
+  final Widget Function() read;
+
+  @override
+  Widget build(BuildContext context) => read();
+}
+
+class _Padded extends StatelessWidget {
+  const _Padded(this.read, {super.key});
+
+  final EdgeInsetsGeometry Function(BuildContext context) read;
+
+  @override
+  Widget build(BuildContext context) =>
+      Padding(padding: read(context), child: const SizedBox.expand());
 }
 
 /// Draws a token, and listens to nothing.

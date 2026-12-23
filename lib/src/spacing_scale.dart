@@ -79,27 +79,32 @@ class SpacingScale {
   int get hashCode => Object.hash(xs, sm, md, lg, xl, xxl);
 }
 
-/// Semantic spacing tiers for the design token system.
+/// Names for the distances of a design, from extra small to double extra large.
 ///
-/// Use the extension methods to get scaled [SizedBox], [EdgeInsets],
-/// or raw [double] values.
-///
-/// ## Usage
+/// Their sizes are in [ScalifyConfig.spacing]. [SpacingExtension] turns them into gaps
+/// and padding:
 ///
 /// ```dart
 /// Column(
 ///   children: [
-///     Text('Title'),
-///     Spacing.sm.gap,      // scaled vertical SizedBox
-///     Text('Subtitle'),
-///     Spacing.md.gap,      // scaled vertical SizedBox
-///     Text('Body'),
+///     const Text('Title'),
+///     Spacing.sm.gap,
+///     const Text('Subtitle'),
+///     Spacing.md.gap,
+///     Padding(padding: Spacing.lg.insets, child: const Text('Body')),
 ///   ],
 /// )
+/// ```
 ///
-/// Container(
-///   padding: Spacing.lg.insets,  // scaled EdgeInsets.all
-///   margin: Spacing.sm.insetsH,  // scaled EdgeInsets.symmetric(horizontal:)
-/// )
+/// ## Together with other packages
+///
+/// If a file already has a `Spacing` from elsewhere, hide this one there. A prefix
+/// still reaches it:
+///
+/// ```dart
+/// import 'package:flutter_scalify/flutter_scalify.dart' hide Spacing;
+/// import 'package:flutter_scalify/flutter_scalify.dart' as scalify show Spacing;
+///
+/// scalify.Spacing.md.gap
 /// ```
 enum Spacing { xs, sm, md, lg, xl, xxl }
