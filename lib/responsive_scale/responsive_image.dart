@@ -1,71 +1,106 @@
 import 'package:flutter/widgets.dart';
+
+import '../src/slot_image.dart';
 import 'responsive_data.dart';
 import 'responsive_extensions.dart';
+import 'scalify_provider.dart';
 
-/// A responsive image widget that displays different images based on
-/// the current screen type, optimizing memory usage and visual quality.
-///
-/// ## Performance Design
-/// - Only one [ImageProvider] is resolved per build (no unused images loaded)
-/// - Uses [Image] widget with `gaplessPlayback: true` for smooth transitions
-/// - Optional `cacheWidth`/`cacheHeight` via [autoOptimize] for memory savings
-/// - Fallback chain: desktop → tablet → mobile ensures no null images
-///
-/// ## Example
+/// Shows a different picture for each class of windows, for example one with fewer pixels on
+/// a phone than on a desktop.
 ///
 /// ```dart
 /// ResponsiveImage(
-///   mobile: AssetImage('assets/banner_sm.webp'),
-///   tablet: AssetImage('assets/banner_md.webp'),
-///   desktop: AssetImage('assets/banner_lg.webp'),
-///   fit: BoxFit.cover,
-///   height: 200.s,
+///   mobile: const AssetImage('assets/banner_small.webp'),
+///   tablet: const AssetImage('assets/banner_medium.webp'),
+///   desktop: const AssetImage('assets/banner_large.webp'),
+///   height: context.s(200),
+///   width: double.infinity,
 /// )
 /// ```
-class ResponsiveImage extends StatelessWidget {
-  /// The image to display on mobile/watch screens. **Required** as the fallback.
+///
+/// Only [mobile] is needed. A class without a picture of its own shows that of the next
+/// smaller one that has one, like `context.valueByScreen()`. Only the picture that is shown is
+/// loaded. When the window changes its class, the old picture stays until the new one is
+/// there.
+///
+/// It needs a [ScalifyProvider] above it and follows the nearest one. So in a [ScalifySection]
+/// the width of the section decides about the class.
+class ResponsiveImage extends StatefulWidget {
+  /// The picture on phones and watches, and on every larger class without one of its own.
   final ImageProvider mobile;
 
-  /// Optional image for tablet screens. Falls back to [mobile].
+  /// The picture on a [ScreenType.tablet].
   final ImageProvider? tablet;
 
-  /// Optional image for desktop/large desktop. Falls back to [tablet] → [mobile].
+  /// The picture on a [ScreenType.smallDesktop].
+  final ImageProvider? smallDesktop;
+
+  /// The picture on a [ScreenType.desktop].
   final ImageProvider? desktop;
 
-  /// How to inscribe the image into the space. Default: [BoxFit.cover].
+  /// The picture on a [ScreenType.largeDesktop].
+  final ImageProvider? largeDesktop;
+
+  /// How the picture is fitted into its space. The default is [BoxFit.cover]: it fills all of
+  /// it, and what sticks out is cut off.
   final BoxFit fit;
 
-  /// Optional fixed width for the image container.
+  /// The width in logical pixels, like [Image.width]. It isn't scaled, so use for example
+  /// `context.w(200)`. With [double.infinity], it is as wide as the parent allows.
   final double? width;
 
-  /// Optional fixed height for the image container.
+  /// The height in logical pixels, like [Image.height]. It isn't scaled, so use for example
+  /// `context.s(200)`. With [double.infinity], it is as high as the parent allows.
   final double? height;
 
-  /// Alignment within the container. Default: [Alignment.center].
-  final Alignment alignment;
+  /// Which part of the picture is shown, or where it lies in its space.
+  ///
+  /// An [AlignmentDirectional] follows the direction of the text, and an [Alignment] doesn't.
+  final AlignmentGeometry alignment;
 
-  /// Widget to show while the image is loading.
+  /// What is shown until the first picture has arrived. It gets the same [width] and [height],
+  /// so nothing on the page moves afterwards. If only one of them is known, it decides about
+  /// the other one itself.
   final Widget? placeholder;
 
-  /// Widget to show if the image fails to load.
+  /// What is shown if the picture can't be loaded. It has the size that it wants to have, and
+  /// not [width] and [height].
   final Widget? errorWidget;
 
-  /// Whether to automatically resize the decoded image to match the
-  /// display size, reducing memory usage. Default: `false`.
+  /// Whether the picture is decoded with only as many pixels as the screen can show in its
+  /// space. This saves memory if the file is larger than that.
   ///
-  /// When `true`, uses [ResizeImage] to decode at the exact display size.
+  /// The pixel ratio of the screen counts: on a phone with 3×, a picture of 100×50 gets
+  /// 300×150 pixels. The shape, the size and the visible part of the picture stay as they are
+  /// without this option, apart from rounding to whole pixels. If the file has fewer pixels,
+  /// all of them are used.
+  ///
+  /// When the space changes, the picture is only scaled at first. Once the space stands still,
+  /// it is decoded again if it has too few pixels or many more than it needs. Then the file is
+  /// read once more, and downloaded once more if it comes from a [NetworkImage]. After such a
+  /// change it can have up to twice as many pixels in each direction as it needs.
+  ///
+  /// The pixels are those of a [ResizeImage] with the right size. Flutter makes a JPEG smaller
+  /// cleanly. But thin lines and small text in a PNG suffer if it has more than about twice as
+  /// many pixels in each direction as it needs.
+  ///
+  /// It has no effect on pictures that move, on a [ResizeImage], which already has a size, and
+  /// on an [ImageProvider] that has no `loadImage`, only the older `loadBuffer`.
+  /// A widget that scales everything in it, like [FittedBox], isn't taken into account.
   final bool autoOptimize;
 
-  /// Border radius for the image. If null, no clipping.
-  final BorderRadius? borderRadius;
+  /// The radius of the round corners. If null, nothing is cut off.
+  ///
+  /// A [BorderRadiusDirectional] follows the direction of the text.
+  final BorderRadiusGeometry? borderRadius;
 
-  /// Color filter to apply on the image (e.g., for overlays).
+  /// A color that is mixed with each pixel of the picture, see [Image.color].
   final Color? color;
 
-  /// Blend mode for [color]. Default: [BlendMode.srcIn].
+  /// How [color] is mixed with the picture. If null, it is [BlendMode.srcIn].
   final BlendMode? colorBlendMode;
 
-  /// Semantic label for accessibility.
+  /// What a screen reader says for this picture.
   final String? semanticLabel;
 
   /// Creates a [ResponsiveImage].
@@ -73,7 +108,9 @@ class ResponsiveImage extends StatelessWidget {
     super.key,
     required this.mobile,
     this.tablet,
+    this.smallDesktop,
     this.desktop,
+    this.largeDesktop,
     this.fit = BoxFit.cover,
     this.width,
     this.height,
@@ -88,75 +125,77 @@ class ResponsiveImage extends StatelessWidget {
   });
 
   @override
+  State<ResponsiveImage> createState() => _ResponsiveImageState();
+
+  bool _hasSameSources(ResponsiveImage other) =>
+      mobile == other.mobile &&
+      tablet == other.tablet &&
+      smallDesktop == other.smallDesktop &&
+      desktop == other.desktop &&
+      largeDesktop == other.largeDesktop;
+}
+
+class _ResponsiveImageState extends State<ResponsiveImage> {
+  /// Whether one of the pictures has arrived. While the next one loads, Flutter says that there
+  /// is none, but still has the old one.
+  bool _hasPicture = false;
+
+  @override
+  void didUpdateWidget(ResponsiveImage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // With other sources, the old picture probably shows something else.
+    if (!widget._hasSameSources(oldWidget)) _hasPicture = false;
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final data = context.responsiveData;
-    final provider = _resolveProvider(data.screenType);
-
-    // Optionally wrap with ResizeImage for memory optimization
-    final effectiveProvider = autoOptimize && (width != null || height != null)
-        ? ResizeImage(
-            provider,
-            width: width?.toInt(),
-            height: height?.toInt(),
-          )
-        : provider;
-
-    Widget image = Image(
-      image: effectiveProvider,
-      fit: fit,
-      width: width,
-      height: height,
-      alignment: alignment,
-      color: color,
-      colorBlendMode: colorBlendMode,
-      semanticLabel: semanticLabel,
-      gaplessPlayback: true, // Smooth transition when provider changes
-      frameBuilder: placeholder != null ? _frameBuilder : null,
-      errorBuilder: errorWidget != null ? _errorBuilder : null,
+    final ResponsiveImage(:width, :height, :borderRadius) = widget;
+    final source = context.valueByScreen(
+      mobile: widget.mobile,
+      tablet: widget.tablet,
+      smallDesktop: widget.smallDesktop,
+      desktop: widget.desktop,
+      largeDesktop: widget.largeDesktop,
     );
 
-    // Apply border radius if specified
-    if (borderRadius != null) {
-      image = ClipRRect(borderRadius: borderRadius!, child: image);
-    }
-
-    return image;
+    final image = widget.autoOptimize
+        ? SlotImageBuilder(
+            source: source,
+            fit: widget.fit,
+            width: width,
+            height: height,
+            builder: _buildImage,
+          )
+        : _buildImage(source, width: width, height: height);
+    return borderRadius == null
+        ? image
+        : ClipRRect(borderRadius: borderRadius, child: image);
   }
 
-  /// Resolves the correct [ImageProvider] based on screen type.
-  /// Falls back through: desktop → tablet → mobile (always available).
-  @pragma('vm:prefer-inline')
-  ImageProvider _resolveProvider(ScreenType screenType) {
-    switch (screenType) {
-      case ScreenType.largeDesktop:
-      case ScreenType.desktop:
-        return desktop ?? tablet ?? mobile;
-      case ScreenType.smallDesktop:
-      case ScreenType.tablet:
-        return tablet ?? mobile;
-      case ScreenType.mobile:
-      case ScreenType.watch:
-        return mobile;
-    }
-  }
-
-  /// Frame builder for placeholder support.
-  Widget _frameBuilder(
-    BuildContext context,
-    Widget child,
-    int? frame,
-    bool wasSynchronouslyLoaded,
-  ) {
-    if (wasSynchronouslyLoaded || frame != null) return child;
-    return placeholder!;
-  }
-
-  /// Error builder for error widget support.
-  Widget _errorBuilder(
-    BuildContext context,
-    Object error,
-    StackTrace? stackTrace,
-  ) {
-    return errorWidget!;
+  Widget _buildImage(ImageProvider image, {double? width, double? height}) {
+    final ResponsiveImage(:placeholder, :errorWidget) = widget;
+    return Image(
+      image: image,
+      width: width,
+      height: height,
+      fit: widget.fit,
+      alignment: widget.alignment,
+      color: widget.color,
+      colorBlendMode: widget.colorBlendMode,
+      semanticLabel: widget.semanticLabel,
+      gaplessPlayback: true,
+      frameBuilder: placeholder == null
+          ? null
+          : (context, child, frame, wasSynchronouslyLoaded) {
+              if (frame != null) _hasPicture = true;
+              if (_hasPicture) return child;
+              return SizedBox(width: width, height: height, child: placeholder);
+            },
+      errorBuilder: errorWidget == null
+          ? null
+          : (context, error, stackTrace) => widget.autoOptimize
+              ? InsteadOfPicture(child: errorWidget)
+              : errorWidget,
+    );
   }
 }
