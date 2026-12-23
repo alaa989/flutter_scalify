@@ -25,7 +25,6 @@ void main() {
       expect(config.minFontSize, 11.0);
       expect(config.maxFontSize, 256.0);
       expect(config.spacing, const SpacingScale());
-      expect(config.minWidth, 0.0);
     });
 
     test('custom values are accepted', () {
@@ -123,7 +122,6 @@ void main() {
           minFontSize: 8.0,
           maxFontSize: 300.0,
           spacing: const SpacingScale(md: 20),
-          minWidth: 320,
         );
         expect(copy.designWidth, 414);
         expect(copy.designHeight, 896);
@@ -136,7 +134,6 @@ void main() {
         expect(copy.minFontSize, 8.0);
         expect(copy.maxFontSize, 300.0);
         expect(copy.spacing, const SpacingScale(md: 20));
-        expect(copy.minWidth, 320);
       });
     });
 
@@ -216,10 +213,6 @@ void main() {
         'spacing': (
           const ScalifyConfig(spacing: SpacingScale(md: 20)),
           original.copyWith(spacing: const SpacingScale(md: 20)),
-        ),
-        'minWidth': (
-          const ScalifyConfig(minWidth: 320),
-          original.copyWith(minWidth: 320),
         ),
       };
       expect(settings.keys, _fieldsOf('ScalifyConfig'));
@@ -408,6 +401,7 @@ void main() {
         #enableGranularNotifications,
         #showDeprecationBanner,
         #respectTextScaleFactor,
+        #minWidth,
       ]) {
         expect(
           () => _config({name: 1.0}),

@@ -81,9 +81,6 @@ class ScalifyConfig {
   /// The sizes of the spacing tokens, such as `Spacing.md`, in the design.
   final SpacingScale spacing;
 
-  /// Minimum width before the UI stops shrinking and enables horizontal scrolling.
-  final double minWidth;
-
   /// Creates a new [ScalifyConfig].
   const ScalifyConfig({
     this.designWidth = 375.0,
@@ -104,7 +101,6 @@ class ScalifyConfig {
     this.maxFontSize = 256.0,
     this.watch,
     this.spacing = const SpacingScale(),
-    this.minWidth = 0.0,
   })  : assert(designWidth > 0 && designWidth < double.infinity,
             'designWidth must be positive and finite'),
         assert(designHeight > 0 && designHeight < double.infinity,
@@ -161,7 +157,6 @@ class ScalifyConfig {
     double? maxFontSize,
     ScalifyWatchConfig? watch,
     SpacingScale? spacing,
-    double? minWidth,
   }) {
     return ScalifyConfig(
       designWidth: designWidth ?? this.designWidth,
@@ -183,7 +178,6 @@ class ScalifyConfig {
       maxFontSize: maxFontSize ?? this.maxFontSize,
       watch: watch ?? this.watch,
       spacing: spacing ?? this.spacing,
-      minWidth: minWidth ?? this.minWidth,
     );
   }
 
@@ -209,8 +203,7 @@ class ScalifyConfig {
         other.minFontSize == minFontSize &&
         other.maxFontSize == maxFontSize &&
         other.watch == watch &&
-        other.spacing == spacing &&
-        other.minWidth == minWidth;
+        other.spacing == spacing;
   }
 
   @override
@@ -233,7 +226,6 @@ class ScalifyConfig {
         maxFontSize,
         watch,
         spacing,
-        minWidth,
       ]);
 }
 

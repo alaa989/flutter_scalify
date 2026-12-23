@@ -1,58 +1,79 @@
 import 'package:flutter/widgets.dart';
+
+import '../src/window_part.dart';
 import 'scalify_config.dart';
 import 'scalify_provider.dart';
 
-/// Creates an **independent scaling context** based on the section's actual
-/// layout size rather than the full screen size.
+/// Lets the widgets below scale by the size of this section instead of the window.
 ///
-/// Wrap any part of your UI in [ScalifySection] to make all context-based
-/// scaling methods (`context.w()`, `context.fz()`, `context.s()`, etc.)
-/// calculate values relative to this section's width and height.
-///
-/// This is essential for **split-screen** / **master-detail** layouts where
-/// a sidebar and main content have different widths and each should scale
-/// independently.
-///
-/// ## How It Works
-///
-/// 1. Uses [LayoutBuilder] to capture the section's actual constraints.
-/// 2. Overrides [MediaQuery] so `size.width` equals the section width.
-/// 3. Creates a new [ScalifyProvider] that calculates scaling based on
-///    the overridden size.
-/// 4. Uses [RepaintBoundary] to isolate repaints for performance.
-///
-/// ## Important: Use Context-Based Extensions
-///
-/// Inside a [ScalifySection], always use **context-based** scaling
-/// (e.g. `context.fz(16)`, `context.w(100)`) rather than **number**
-/// extensions (e.g. `16.fz`, `100.w`). Those have no context, so they always
-/// use the values of the whole window.
-///
-/// It needs a [ScalifyProvider] above it, also with a [config] of its own.
-///
-/// ## Example — Split Layout
+/// It is for parts of a page that have a width of their own, like a list beside its
+/// details:
 ///
 /// ```dart
 /// Row(
-///   children: [
-///     // Sidebar: scales based on 300px width
-///     SizedBox(
-///       width: 300,
-///       child: ScalifySection(child: Sidebar()),
-///     ),
-///     // Main content: scales based on remaining width
-///     Expanded(
-///       child: ScalifySection(child: MainContent()),
-///     ),
+///   crossAxisAlignment: CrossAxisAlignment.stretch,
+///   children: const [
+///     SizedBox(width: 300, child: ScalifySection(child: Sidebar())),
+///     Expanded(child: ScalifySection(child: Details())),
 ///   ],
 /// )
 /// ```
+///
+/// It needs a [ScalifyProvider] above it, also with a [config] of its own.
+///
+/// ## Use the methods of the context
+///
+/// Inside a section, `context.w(100)`, `context.fz(16)` and everything else that takes a
+/// context follow the section. Number extensions such as `100.w` have no context, so
+/// they keep the sizes of the window. [ResponsiveContext] lists the methods that take
+/// their place. Text of the Material theme follows the window too, unless there is a
+/// [ScalifyTheme] in the section.
+///
+/// ## Its size
+///
+/// The section counts as a window that is as large as its parent allows. Where the
+/// parent sets no limit, for example for the height in a list, the size of the window
+/// takes its place.
+///
+/// ## Notches, system bars, folds and the keyboard
+///
+/// The [MediaQuery] in the section has only those that reach into it. So a [SafeArea]
+/// in a list on the left keeps clear of a notch on the left, but not of one on the
+/// right.
+///
+/// For the left and the right, this needs a fixed width, for example from a [SizedBox]
+/// or an [Expanded]. For the top and the bottom, it needs a fixed height. Where the
+/// content decides, the section counts as all the space that it may take, however small
+/// it is. So a header that is as high as its content still hears of the system bar at
+/// the bottom, as without a section. The same goes for the direction in which a list or
+/// a grid scrolls, because there a section can be anywhere.
+///
+/// In three places, a fixed size in one direction is not enough:
+///
+/// - In a [Row], a wider section leaves less space for the text beside it. That gets
+///   higher and moves everything. So the top and the bottom need a fixed width too,
+///   unless the row has a fixed height or stretches its children.
+/// - In a [Column], it is the other way round. A [Row] with sections in it is fine there
+///   if it takes the full width of the column, as it does by default.
+/// - In a [Wrap], the length of the section along the line decides on which line it is.
+///   So that has to be fixed as well.
+///
+/// Where the section is, is only known after its first layout. So the insets of a
+/// section that appears, or whose distance from an edge changes, can be right one frame
+/// later. A section that stays at its edge has no such delay, also when the device is
+/// rotated or the keyboard opens.
+///
+/// Don't move a section because of the insets in it. It would move away from the
+/// keyboard, not hear of it any more, move back, and never end. The same can happen in
+/// a widget that places its children by their size, like an [OverflowBar], if the size
+/// of the section changes with its insets. So after some time without a rest, the
+/// section keeps the larger insets. Once it has rested for a second, it follows again
+/// when it moves or when the window gets another size.
 class ScalifySection extends StatelessWidget {
-  /// The child widget that will receive the local scaling context.
+  /// The widget that is scaled by the size of this section.
   final Widget child;
 
-  /// Optional config override. If null, the one of the nearest [ScalifyProvider]
-  /// is used.
+  /// Settings of its own. If null, those of the nearest [ScalifyProvider] apply.
   final ScalifyConfig? config;
 
   /// Creates a [ScalifySection].
@@ -64,34 +85,25 @@ class ScalifySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final parentData = ScalifyProvider.of(context);
-    final effectiveConfig = config ?? parentData.config;
+    final inherited = ScalifyProvider.of(context).config;
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        double width = constraints.maxWidth;
-        double height = constraints.maxHeight;
-
-        // Safety: handle unconstrained layouts (e.g. inside ListView)
-        if (!width.isFinite) {
-          width = MediaQuery.sizeOf(context).width;
-        }
-        if (!height.isFinite) {
-          height = MediaQuery.sizeOf(context).height;
-        }
-
-        return RepaintBoundary(
-          child: MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              size: Size(width, height),
-            ),
-            child: ScalifyProvider(
-              config: effectiveConfig,
-              child: child,
-            ),
+    // Its own layer, so that it can be painted without the page around it. It has to be
+    // outside: Flutter paints a LayoutBuilder again whenever something in it is built.
+    return RepaintBoundary(
+      child: LayoutBuilder(
+        builder: (context, constraints) => WindowPart(
+          area: context,
+          size: Size(
+            constraints.hasBoundedWidth
+                ? constraints.maxWidth
+                : MediaQuery.sizeOf(context).width,
+            constraints.hasBoundedHeight
+                ? constraints.maxHeight
+                : MediaQuery.sizeOf(context).height,
           ),
-        );
-      },
+          child: ScalifyProvider(config: config ?? inherited, child: child),
+        ),
+      ),
     );
   }
 }
