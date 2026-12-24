@@ -42,24 +42,28 @@ void main() {
   // Material is a package of its own. An app only gets on with these widgets if both use
   // the same one, so there is no other Material or Cupertino library in here.
   test('only the files that show Material widgets import material_ui', () {
-    Iterable<String> importing(String library) => [
-      for (final file in _sources)
-        if (_read(file).contains("import 'package:$library.dart'"))
-          _nameOf(file),
-    ];
-
+    final designLibraries = RegExp(
+      "^(?:import|export) 'package:"
+      "(?:material_ui|cupertino_ui|flutter/material|flutter/cupertino).*",
+      multiLine: true,
+    );
     expect(
-      importing('material_ui/material_ui'),
+      [
+        for (final file in _sources)
+          for (final match in designLibraries.allMatches(_read(file)))
+            '${_nameOf(file)}: ${match[0]}',
+      ],
       unorderedEquals([
-        'responsive_navigation.dart',
-        'responsive_table.dart',
-        'scalify_debug_overlay.dart',
-        'scalify_sliver.dart',
-        'theme_extension.dart',
+        for (final file in const [
+          'responsive_navigation.dart',
+          'responsive_table.dart',
+          'scalify_debug_overlay.dart',
+          'scalify_sliver.dart',
+          'theme_extension.dart',
+        ])
+          "$file: import 'package:material_ui/material_ui.dart';",
       ]),
     );
-    expect(importing('flutter/material'), isEmpty);
-    expect(importing('flutter/cupertino'), isEmpty);
   });
 
   test('no file in lib/src/ imports the public file', () {

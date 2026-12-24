@@ -5,8 +5,9 @@
 ///
 /// The Material parts use `package:material_ui/material_ui.dart`, where Flutter has moved its
 /// Material library. The app has to import that one too, and not Flutter's old `material.dart`.
-/// The old library has a `ThemeData` of its own, without `scale()`, and [ResponsiveNavigation]
-/// finds no localizations in an app that is built with it.
+/// That one has a `ThemeData` of its own, without `scale()`. In an app that is built with it,
+/// [ResponsiveNavigation], [ResponsiveTable] and [ScalifySliverAppBar] miss their theme, and
+/// can fail because they find no localizations or no `Material` around them.
 library;
 
 export 'src/adaptive_container.dart' show AdaptiveContainer;
