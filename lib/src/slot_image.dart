@@ -480,16 +480,17 @@ class _NaturalSizeCompleter extends ImageStreamCompleter {
   void _passOn(ImageInfo info, bool wasSynchronous) {
     _handle ??= _decoded.completer!.keepAlive();
     final naturalWidth = this.naturalWidth();
+    if (naturalWidth == null) return setImage(info);
     setImage(
-      naturalWidth == null
-          ? info
-          : ImageInfo(
-              image: info.image,
-              // Flutter decodes a picture that moves with all its pixels, so look at the result.
-              scale: info.scale * info.image.width / naturalWidth,
-              debugLabel: info.debugLabel,
-            ),
+      ImageInfo(
+        image: info.image.clone(),
+        // Flutter decodes a picture that moves with all its pixels, so look at the result.
+        scale: info.scale * info.image.width / naturalWidth,
+        debugLabel: info.debugLabel,
+      ),
     );
+    // Whoever gets a frame has to let go of it.
+    info.dispose();
   }
 
   // A picture that moves stands still while nobody listens. So this only listens while it has

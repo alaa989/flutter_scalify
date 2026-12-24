@@ -33,9 +33,15 @@ class CardButton extends StatefulWidget {
   State<CardButton> createState() => _CardButtonState();
 }
 
-class _CardButtonState extends State<CardButton> {
+class _CardButtonState extends State<CardButton>
+    with AutomaticKeepAliveClientMixin {
   final _focusNode = FocusNode();
   bool _showsFocus = false;
+
+  /// Like an `InkWell` of Material, a list keeps it as long as it has the focus. Otherwise the
+  /// keyboard would lose its place when somebody scrolls away with a mouse.
+  @override
+  bool get wantKeepAlive => _focusNode.hasFocus;
 
   // For Flutter's keys for buttons, like enter and space. The web has an intent of its own.
   late final Map<Type, Action<Intent>> _actions = {
@@ -52,39 +58,44 @@ class _CardButtonState extends State<CardButton> {
   }
 
   @override
-  Widget build(BuildContext context) => _ButtonSemantics(
-    onTap: _tap,
-    label: widget.label,
-    textDirection: Directionality.of(context),
-    child: FocusableActionDetector(
-      focusNode: _focusNode,
-      actions: _actions,
-      mouseCursor: SystemMouseCursors.click,
-      onShowFocusHighlight: (isShown) => setState(() => _showsFocus = isShown),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        excludeFromSemantics: true,
-        onTap: _tap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: CardButton.minHeight),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              DecoratedBox(
-                position: DecorationPosition.foreground,
-                decoration: BoxDecoration(
-                  border: _showsFocus ? widget.focusBorder : null,
+  Widget build(BuildContext context) {
+    super.build(context);
+    return _ButtonSemantics(
+      onTap: _tap,
+      label: widget.label,
+      textDirection: Directionality.of(context),
+      child: FocusableActionDetector(
+        focusNode: _focusNode,
+        actions: _actions,
+        mouseCursor: SystemMouseCursors.click,
+        onFocusChange: (_) => updateKeepAlive(),
+        onShowFocusHighlight: (isShown) =>
+            setState(() => _showsFocus = isShown),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          onTap: _tap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: CardButton.minHeight),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                DecoratedBox(
+                  position: DecorationPosition.foreground,
+                  decoration: BoxDecoration(
+                    border: _showsFocus ? widget.focusBorder : null,
+                  ),
+                  child: widget.child,
                 ),
-                child: widget.child,
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// Leaves a key alone that was meant for something inside the button, like a text field.

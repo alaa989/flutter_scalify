@@ -17,7 +17,8 @@ import 'show_one.dart';
 /// Without [visibleOn] and [hiddenOn], it always shows the [child].
 ///
 /// Without [maintainState], the [child] loses its state when it is hidden: what was typed,
-/// where a list was scrolled to.
+/// where a list was scrolled to. An exception is a [replacement] of the same type. Flutter
+/// hands the state over to that, as it always does, unless their keys are different.
 ///
 /// It needs a [ScalifyProvider] above it and follows the nearest one. So in a
 /// [ScalifySection], the class of the section counts.

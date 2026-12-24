@@ -32,6 +32,9 @@ import 'window_part.dart';
 /// no context, so they keep the sizes of the window. So does theme text, unless there
 /// is a [ScalifyTheme] inside.
 ///
+/// It uses a [LayoutBuilder], so it can't be inside a widget that asks for the natural size
+/// of its content, like [IntrinsicHeight].
+///
 /// It needs a [ScalifyProvider] above it.
 class AppWidthLimiter extends StatelessWidget {
   /// The page.

@@ -6,6 +6,7 @@ import 'card_button.dart';
 import 'responsive_data.dart';
 import 'responsive_extensions.dart';
 import 'scalify_provider.dart';
+import 'show_focused.dart';
 
 /// Rows with columns: a table on large windows, and a card for each row on small ones.
 ///
@@ -26,6 +27,9 @@ import 'scalify_provider.dart';
 /// Where its height is limited, like in the body of a page, in an [Expanded] or a [SizedBox],
 /// it scrolls by itself. Where it isn't, like inside another scroll view, it is as high as its
 /// rows, and the other one scrolls.
+///
+/// A dialog asks its content how wide it is, and a list of cards can't answer that. So there,
+/// put it into a [SizedBox] with a width.
 ///
 /// ## Many rows
 ///
@@ -124,7 +128,8 @@ class ResponsiveTable extends StatelessWidget {
   ///
   /// If null, it scrolls like the platform does where its height is limited. Where it isn't, or
   /// where all cards fit, it leaves scrolling to the scroll view around it. To pull only a few
-  /// cards down in a [RefreshIndicator], use [AlwaysScrollableScrollPhysics].
+  /// cards down in a [RefreshIndicator], use [AlwaysScrollableScrollPhysics]. A table doesn't
+  /// use this. If all its rows fit, it can't be pulled down.
   final ScrollPhysics? cardPhysics;
 
   /// Creates a [ResponsiveTable].
@@ -160,7 +165,9 @@ class ResponsiveTable extends StatelessWidget {
       context,
       aspect: ScalifyAspect.type,
     ).screenType;
-    return type.index <= tableBreakpoint.index ? _Cards(this) : _Table(this);
+    return ShowFocused(
+      child: type.index <= tableBreakpoint.index ? _Cards(this) : _Table(this),
+    );
   }
 
   bool _debugCheckRows() {
@@ -273,6 +280,9 @@ class _TableState extends State<_Table> {
   Widget _buildTable(BuildContext context) {
     final table = widget.table;
     final ResponsiveTable(:columns, :rows, :onRowTap) = table;
+    // Flutter's table needs at least one.
+    if (columns.isEmpty) return const SizedBox.shrink();
+
     final fontSize = context.fz(13);
     final style = TextStyle(fontSize: fontSize);
     final theme = DataTableTheme.of(context);

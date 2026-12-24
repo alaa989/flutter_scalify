@@ -20,6 +20,9 @@ import 'container_query.dart';
 ///
 /// When another widget is shown, the state of the last one is lost. If both are the same
 /// kind of widget, Flutter keeps the state, as it always does.
+///
+/// It uses a [LayoutBuilder], so it can't be inside a widget that asks for the natural size
+/// of its content, like [IntrinsicHeight].
 class AdaptiveContainer extends StatelessWidget {
   /// The widget for [QueryTier.xs], and for every class that has no smaller one.
   final Widget xs;

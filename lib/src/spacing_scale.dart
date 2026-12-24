@@ -33,7 +33,8 @@ class SpacingScale {
   /// Double extra large spacing value. Default: `48.0`
   final double xxl;
 
-  /// Creates a [SpacingScale] with configurable values.
+  /// Creates a [SpacingScale] with configurable values. They have to be finite and not
+  /// negative.
   const SpacingScale({
     this.xs = 4.0,
     this.sm = 8.0,
@@ -41,7 +42,30 @@ class SpacingScale {
     this.lg = 24.0,
     this.xl = 32.0,
     this.xxl = 48.0,
-  });
+  }) : assert(
+         xs >= 0 && xs < double.infinity,
+         'xs must be finite and not negative',
+       ),
+       assert(
+         sm >= 0 && sm < double.infinity,
+         'sm must be finite and not negative',
+       ),
+       assert(
+         md >= 0 && md < double.infinity,
+         'md must be finite and not negative',
+       ),
+       assert(
+         lg >= 0 && lg < double.infinity,
+         'lg must be finite and not negative',
+       ),
+       assert(
+         xl >= 0 && xl < double.infinity,
+         'xl must be finite and not negative',
+       ),
+       assert(
+         xxl >= 0 && xxl < double.infinity,
+         'xxl must be finite and not negative',
+       );
 
   /// Returns the value for a given [Spacing] tier.
   @pragma('vm:prefer-inline')

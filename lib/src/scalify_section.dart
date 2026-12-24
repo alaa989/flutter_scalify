@@ -35,6 +35,10 @@ import 'window_part.dart';
 /// parent sets no limit, for example for the height in a list, the size of the window
 /// takes its place.
 ///
+/// It uses a [LayoutBuilder], so it can't be inside a widget that asks for the natural
+/// size of its content, like [IntrinsicHeight]. A dialog asks for the width, so there it
+/// needs a [SizedBox] with a width around it.
+///
 /// ## Notches, system bars, folds and the keyboard
 ///
 /// The [MediaQuery] in the section has only those that reach into it. So a [SafeArea]

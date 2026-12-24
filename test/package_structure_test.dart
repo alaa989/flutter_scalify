@@ -85,8 +85,10 @@ const _internalFiles = {
   'font_size.dart',
   'page_with_navigation.dart',
   'root_values.dart',
+  'show_focused.dart',
   'show_one.dart',
   'slot_image.dart',
+  'tab_label.dart',
   'window_part.dart',
 };
 

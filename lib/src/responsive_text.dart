@@ -65,7 +65,8 @@ class ResponsiveText extends StatefulWidget {
   /// How far apart the sizes are that [autoResize] tries, starting with that of the
   /// [style]. The last one is always [minFontSize]. The default is 0.5.
   ///
-  /// With 2, for example, a text of 20 can only get 18, 16, 14 and so on.
+  /// With 2, for example, a text of 20 can only get 18, 16, 14 and so on. With
+  /// [double.infinity], it has the size of the [style] or [minFontSize], and nothing between.
   final double stepGranularity;
 
   /// The largest number of lines. If null, it is that of the [DefaultTextStyle], which
@@ -301,8 +302,9 @@ _Fit _measure(_TextInSpace text) {
   final largest = style.fontSize ?? kDefaultFontSize;
   final smallest = math.min(text.minFontSize, largest);
   final steps = ((largest - smallest) / text.step).ceil();
-  double sizeAfter(int steps) =>
-      math.max(largest - steps * text.step, smallest);
+  // The last step ends at the smallest size, also if the steps are endless.
+  double sizeAfter(int step) =>
+      step == steps ? smallest : math.max(largest - step * text.step, smallest);
 
   try {
     if (fitsWith(largest)) return (fontSize: largest, maxLines: maxLines);

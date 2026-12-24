@@ -1,10 +1,10 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'page_with_navigation.dart';
 import 'responsive_data.dart';
 import 'scalify_provider.dart';
+import 'tab_label.dart';
 
 /// A place that a [ResponsiveNavigation] leads to.
 class NavDestination {
@@ -93,11 +93,14 @@ typedef BottomNavBuilder = Widget Function(
 /// ## Destinations
 ///
 /// There have to be at least two. The bar shows all of them side by side. With up to five,
-/// each has the 48 pixels that a finger needs, also on a phone with a width of 240. A label
-/// that is too long for its place in the bar ends with dots. A rail is as wide as its longest
-/// label, but leaves at least half of the width to the body, not counting a notch at its own side,
-/// and then breaks its labels. Flutter's [NavigationBar] shows labels at most 1.3 times larger,
-/// whatever the system's text size is.
+/// each has the 48 pixels that a finger needs, also on a phone with a width of 240. On a small
+/// watch, that is up to three. A label that is too long for its place in the bar ends with dots.
+/// A rail is as wide as its longest label, but leaves at least half of the width to the body, not
+/// counting a notch at its own side, and then breaks its labels. Flutter's [NavigationBar] shows
+/// labels at most 1.3 times larger, whatever the system's text size is.
+///
+/// If a destination is out of sight because the rail or the sidebar has been scrolled, the key
+/// that moves the focus there scrolls to it: the Tab key, or an arrow key where these do that.
 class ResponsiveNavigation extends StatelessWidget {
   /// The navigation destinations, at least two.
   final List<NavDestination> destinations;
@@ -143,7 +146,8 @@ class ResponsiveNavigation extends StatelessWidget {
   /// important things on a surface.
   final Color? unselectedColor;
 
-  /// The elevation of the navigation above the body. Default: `0.0`.
+  /// The elevation of the navigation above the body, which shows as a shadow on it.
+  /// Default: `0.0`.
   final double elevation;
 
   /// The first class of window with a rail instead of the bar. If null, there is never a rail.
@@ -249,11 +253,16 @@ class _Bar extends StatelessWidget {
       return bottomNavBuilder(context, destinations, selectedIndex, onChanged);
     }
 
-    final label = Theme.of(context).textTheme.labelMedium!;
+    final theme = Theme.of(context);
+    final label = theme.textTheme.labelMedium!;
     return NavigationBar(
       selectedIndex: selectedIndex,
       onDestinationSelected: onChanged,
       elevation: settings.elevation,
+      // Flutter makes it transparent with Material 3. The rail and the sidebar have this color.
+      shadowColor:
+          NavigationBarTheme.of(context).shadowColor ??
+          (theme.useMaterial3 ? theme.colorScheme.shadow : null),
       backgroundColor: look.background,
       indicatorColor: look.selected.withAlpha(30),
       labelTextStyle: WidgetStateProperty.resolveWith(
@@ -369,27 +378,30 @@ class _Sidebar extends StatelessWidget {
                 children: [
                   ?sidebarHeader,
                   Expanded(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(8),
-                      child: Semantics(
-                        // Like Flutter's bar and rail.
-                        role: SemanticsRole.tabBar,
-                        container: true,
-                        explicitChildNodes: true,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            for (final (position, (index, destination))
-                                in shown.indexed)
-                              _SidebarItem(
-                                destination: destination,
-                                tabIndex: position + 1,
-                                tabCount: shown.length,
-                                look: look,
-                                isSelected: index == settings.selectedIndex,
-                                onTap: () => onChanged(index),
-                              ),
-                          ],
+                    // Between the header and the footer, also if it has been scrolled.
+                    child: FocusTraversalGroup(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.all(8),
+                        child: Semantics(
+                          // Like Flutter's bar and rail.
+                          role: SemanticsRole.tabBar,
+                          container: true,
+                          explicitChildNodes: true,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (final (position, (index, destination))
+                                  in shown.indexed)
+                                _SidebarItem(
+                                  destination: destination,
+                                  tabIndex: position + 1,
+                                  tabCount: shown.length,
+                                  look: look,
+                                  isSelected: index == settings.selectedIndex,
+                                  onTap: () => onChanged(index),
+                                ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -423,8 +435,7 @@ class _SidebarItem extends StatelessWidget {
 
   final NavDestination destination;
 
-  /// For screen readers, like "Tab 1 of 3". Flutter's bar and rail say it too, but leave it
-  /// to the browser on the web.
+  /// For screen readers, like "Tab 1 of 3" in Flutter's bar and rail.
   final int tabIndex, tabCount;
 
   final _Look look;
@@ -435,9 +446,6 @@ class _SidebarItem extends StatelessWidget {
   Widget build(BuildContext context) {
     const shape = BorderRadius.all(Radius.circular(12));
     final label = destination.label;
-    final position = kIsWeb
-        ? ''
-        : '\n${MaterialLocalizations.of(context).tabLabel(tabIndex: tabIndex, tabCount: tabCount)}';
     final number = destination._number;
     final color = look.of(isSelected: isSelected);
     return Padding(
@@ -468,7 +476,11 @@ class _SidebarItem extends StatelessWidget {
                     Expanded(
                       child: Text(
                         label,
-                        semanticsLabel: '$label$position',
+                        semanticsLabel: tabLabel(
+                          label,
+                          position: MaterialLocalizations.of(context)
+                              .tabLabel(tabIndex: tabIndex, tabCount: tabCount),
+                        ),
                         style: Theme.of(context).textTheme.labelLarge!.copyWith(
                           color: color,
                           fontWeight: isSelected

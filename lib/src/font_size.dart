@@ -7,7 +7,15 @@ import 'responsive_data.dart';
 ///
 /// Throws an [ArgumentError] if [design] is negative, infinite or NaN. Flutter has
 /// no such text either.
-double fontSizeIn(ResponsiveData data, num design) {
+double fontSizeIn(ResponsiveData data, num design) => scaledFontSize(
+  checkedFontSize(design),
+  data.scaleFont,
+  min: data.config.minFontSize,
+  max: data.config.maxFontSize,
+);
+
+/// Returns [design], or throws an [ArgumentError] if no text can be that large.
+num checkedFontSize(num design) {
   // Written this way round, because every comparison with NaN is false.
   if (!(design >= 0 && design < double.infinity)) {
     throw ArgumentError.value(
@@ -16,12 +24,7 @@ double fontSizeIn(ResponsiveData data, num design) {
       'flutter_scalify: A font size has to be finite and not negative',
     );
   }
-  return scaledFontSize(
-    design,
-    data.scaleFont,
-    min: data.config.minFontSize,
-    max: data.config.maxFontSize,
-  );
+  return design;
 }
 
 /// The size of text that was designed [design] pixels large, at this [scale].

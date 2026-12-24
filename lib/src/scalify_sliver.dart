@@ -101,7 +101,8 @@ class ScalifySliverAppBar extends StatelessWidget {
   /// decides.
   final Color? foregroundColor;
 
-  /// The shadow of the bar when something is scrolled under it.
+  /// The shadow of the bar when something is scrolled under it. The default is 0, and then the
+  /// theme decides. Flutter's own theme has none.
   final double elevation;
 
   /// How [flexibleBackground] moves while the bar closes.
@@ -148,8 +149,9 @@ class ScalifySliverAppBar extends StatelessWidget {
       desktop: desktopExpandedHeight,
       largeDesktop: largeDesktopExpandedHeight,
     );
+    final theme = Theme.of(context);
     // Flutter only keeps a title away from the button if it stands at the start of the bar.
-    final needsOwnPadding = switch (Theme.of(context).platform) {
+    final needsOwnPadding = switch (theme.platform) {
       TargetPlatform.iOS || TargetPlatform.macOS => _hasButton(context),
       _ => false,
     };
@@ -178,6 +180,11 @@ class ScalifySliverAppBar extends StatelessWidget {
       backgroundColor: backgroundColor,
       foregroundColor: foregroundColor,
       elevation: elevation,
+      // With Material 3, Flutter has another number for this, and makes the shadow transparent.
+      scrolledUnderElevation: elevation > 0 ? elevation : null,
+      shadowColor: elevation > 0 && theme.useMaterial3
+          ? AppBarTheme.of(context).shadowColor ?? theme.colorScheme.shadow
+          : null,
       flexibleSpace: FlexibleSpaceBar(
         title: _Title(
           title,

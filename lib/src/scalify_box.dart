@@ -26,6 +26,10 @@ enum ScalifyFit {
 ///
 /// A side without a limit, such as the height inside a list, counts as the
 /// window's. It only matters if [fit] uses that side.
+///
+/// It uses a [LayoutBuilder], so it can't be inside a widget that asks for the natural
+/// size of its content, like [IntrinsicHeight] or a dialog. There, put it into a
+/// [SizedBox] with a width and a height.
 class ScalifyBox extends StatelessWidget {
   /// The design width of this component.
   final double referenceWidth;
@@ -145,11 +149,19 @@ class LocalScaler {
   double s(num value) => value * _scale;
 
   /// Scales font size, within [minFontSize] and [maxFontSize].
-  double fz(num value) =>
-      scaledFontSize(value, _scale, min: minFontSize, max: maxFontSize);
+  ///
+  /// Throws an [ArgumentError] if [value] is negative, infinite or NaN.
+  double fz(num value) => scaledFontSize(
+    checkedFontSize(value),
+    _scale,
+    min: minFontSize,
+    max: maxFontSize,
+  );
 
   /// Scales integer values (useful for alpha or precise counts).
-  int si(num value) => (value * _scale).round();
+  ///
+  /// Throws an [ArgumentError] if the scaled [value] is infinite or NaN.
+  int si(num value) => wholeSize(value * _scale);
 
   // --- Dimensions & Icons (New Shortcuts) ---
 

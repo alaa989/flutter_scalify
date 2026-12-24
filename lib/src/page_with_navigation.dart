@@ -4,6 +4,9 @@ import 'package:flutter/foundation.dart' show precisionErrorTolerance;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import 'show_focused.dart';
+import 'window_part.dart';
+
 /// Places a [navigation] below a [page], or beside it where a line of text starts.
 ///
 /// ## The page keeps its state
@@ -47,11 +50,17 @@ class PageWithNavigation extends StatelessWidget {
           : isLtr
           ? insets.copyWith(left: rest(insets.left))
           : insets.copyWith(right: rest(insets.right));
-      return all.copyWith(
-        padding: besideNavigation(all.padding),
-        viewPadding: besideNavigation(all.viewPadding),
-        viewInsets: besideNavigation(all.viewInsets),
-        systemGestureInsets: besideNavigation(all.systemGestureInsets),
+      final hasNothingBeside = taken <= 0;
+      return withCorners(
+        all.copyWith(
+          padding: besideNavigation(all.padding),
+          viewPadding: besideNavigation(all.viewPadding),
+          viewInsets: besideNavigation(all.viewInsets),
+          systemGestureInsets: besideNavigation(all.systemGestureInsets),
+        ),
+        left: hasNothingBeside || isBelow || !isLtr,
+        right: hasNothingBeside || isBelow || isLtr,
+        bottom: hasNothingBeside || !isBelow,
       );
     }
 
@@ -91,7 +100,7 @@ class PageWithNavigation extends StatelessWidget {
               ),
               child: _BehindKeyboard(
                 isBelow: isBelow,
-                child: FocusTraversalGroup(
+                child: ShowFocused(
                   // On phones, a list without a controller would share the one of the page.
                   child: PrimaryScrollController.none(child: navigation),
                 ),

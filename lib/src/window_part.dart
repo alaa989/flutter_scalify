@@ -6,10 +6,31 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
+/// The [data] for a part of the window that only touches some of its edges. A corner of the
+/// screen that is round stays round only between two of these.
+MediaQueryData withCorners(
+  MediaQueryData data, {
+  bool left = true,
+  bool top = true,
+  bool right = true,
+  bool bottom = true,
+}) {
+  final corners = data.displayCornerRadii;
+  if (corners == null || left && top && right && bottom) return data;
+  return data.applyDisplayCornerRadii(
+    BorderRadius.only(
+      topLeft: left && top ? corners.topLeft : Radius.zero,
+      topRight: right && top ? corners.topRight : Radius.zero,
+      bottomLeft: left && bottom ? corners.bottomLeft : Radius.zero,
+      bottomRight: right && bottom ? corners.bottomRight : Radius.zero,
+    ),
+  );
+}
+
 /// Lets the widgets below see a part of the window as a window of its own.
 ///
 /// They get a [MediaQuery] with the [size] of this part. Of the notches, system bars,
-/// folds and keyboards, they only hear about what reaches into it.
+/// folds, keyboards and round corners, they only hear about what reaches into it.
 ///
 /// ## Where the part is
 ///
@@ -37,8 +58,8 @@ import 'package:flutter/widgets.dart';
 /// Not every widget that places its children like that is known here. And an app can go
 /// in circles by itself, for example if it moves a section as soon as that hears of the
 /// keyboard. [_Edge] sees to it that this ends. It can't do that if the app moves the
-/// section because of a fold, replaces it by a new one each time, or waits for more
-/// than a second before it moves it back.
+/// section because of a fold or a round corner, replaces it by a new one each time, or
+/// waits for more than a second before it moves it back.
 class WindowPart extends StatefulWidget {
   const WindowPart({
     super.key,
@@ -382,7 +403,7 @@ class _WindowPartState extends State<WindowPart> {
       ];
     }
 
-    return window.copyWith(
+    final data = window.copyWith(
       size: size,
       padding: inside(window.padding),
       viewPadding: inside(window.viewPadding),
@@ -393,6 +414,13 @@ class _WindowPartState extends State<WindowPart> {
       displayFeatures: window.displayFeatures.isEmpty
           ? window.displayFeatures
           : featuresInside(),
+    );
+    return withCorners(
+      data,
+      left: space.left <= 0,
+      top: space.top <= 0,
+      right: space.right <= 0,
+      bottom: space.bottom <= 0,
     );
   }
 
