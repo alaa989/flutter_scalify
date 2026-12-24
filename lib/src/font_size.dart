@@ -1,4 +1,4 @@
-import '../responsive_scale/responsive_data.dart';
+import 'responsive_data.dart';
 
 /// The size behind `.fz`, `context.fz()` and a scaled theme, for text that was
 /// designed [design] pixels large.

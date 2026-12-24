@@ -1,5 +1,5 @@
-import '../src/root_values.dart';
 import 'responsive_data.dart';
+import 'root_values.dart';
 
 /// The data behind `16.w` and the other number extensions, for code without a
 /// [BuildContext].

@@ -1,12 +1,12 @@
 import 'package:flutter/widgets.dart';
 
-import '../src/font_size.dart';
-import '../src/root_values.dart';
-import '../src/spacing_scale.dart';
+import 'font_size.dart';
 import 'responsive_data.dart';
 import 'responsive_helper.dart';
+import 'root_values.dart';
 import 'scalify_config.dart';
 import 'scalify_provider.dart';
+import 'spacing_scale.dart';
 
 /// The sizes of the design as methods of the context: `context.w(100)`,
 /// `context.fz(16)`, `context.p(12)`.

@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 
-import '../src/show_one.dart';
 import 'responsive_data.dart';
 import 'scalify_provider.dart';
+import 'show_one.dart';
 
 /// Shows its [child] only in windows of some classes.
 ///

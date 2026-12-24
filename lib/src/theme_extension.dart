@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../src/font_size.dart';
+import 'font_size.dart';
 import 'responsive_data.dart';
 import 'scalify_provider.dart';
 

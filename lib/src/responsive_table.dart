@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../src/card_button.dart';
+import 'card_button.dart';
 import 'responsive_data.dart';
 import 'responsive_extensions.dart';
 import 'scalify_provider.dart';

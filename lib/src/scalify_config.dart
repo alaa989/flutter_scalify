@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import '../src/spacing_scale.dart';
+import 'spacing_scale.dart';
 
 /// The settings of a [ScalifyProvider]: the size the app was designed for, the
 /// window classes, and how sizes change with the window.

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../src/page_with_navigation.dart';
+import 'page_with_navigation.dart';
 import 'responsive_data.dart';
 import 'scalify_provider.dart';
 

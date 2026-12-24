@@ -1,8 +1,8 @@
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
-import '../responsive_scale/responsive_data.dart';
-import '../responsive_scale/scalify_config.dart';
+import 'responsive_data.dart';
+import 'scalify_config.dart';
 
 /// A provider that has no other one above it.
 abstract interface class RootProvider {

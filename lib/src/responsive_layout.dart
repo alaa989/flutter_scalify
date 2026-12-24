@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 
-import '../src/show_one.dart';
 import 'scalify_provider.dart';
+import 'show_one.dart';
 
 /// Shows one of two layouts, depending on whether the window is higher or wider.
 ///

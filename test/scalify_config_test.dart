@@ -430,8 +430,7 @@ Matcher _throwsAssertion(String reason) => throwsA(
 /// The fields of [className] in the order of the source, so that a new setting
 /// can't be forgotten in these tests.
 List<String> _fieldsOf(String className) {
-  final source =
-      File('lib/responsive_scale/scalify_config.dart').readAsStringSync();
+  final source = File('lib/src/scalify_config.dart').readAsStringSync();
   final start = source.indexOf('class $className {');
   final body = source.substring(start, source.indexOf('\n}', start));
   return [

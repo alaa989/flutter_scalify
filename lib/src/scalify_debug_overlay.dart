@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
-import '../src/root_values.dart';
 import 'responsive_data.dart';
+import 'root_values.dart';
 import 'scalify_provider.dart';
 
 /// Shows the size of the window, its class and all scales in a small panel on top of the app.

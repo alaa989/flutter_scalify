@@ -1,9 +1,9 @@
 import 'package:flutter/widgets.dart';
 
-import '../src/slot_image.dart';
 import 'responsive_data.dart';
 import 'responsive_extensions.dart';
 import 'scalify_provider.dart';
+import 'slot_image.dart';
 
 /// Shows a different picture for each class of windows, for example one with fewer pixels on
 /// a phone than on a desktop.

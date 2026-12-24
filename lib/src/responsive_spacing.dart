@@ -1,9 +1,7 @@
 import 'package:flutter/widgets.dart';
 
-import '../src/root_values.dart';
-import '../src/spacing_scale.dart';
-
-export '../src/spacing_scale.dart';
+import 'root_values.dart';
+import 'spacing_scale.dart';
 
 /// Gaps and padding from the spacing tokens: `Spacing.md.gap`, `Spacing.lg.insets`.
 ///

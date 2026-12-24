@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 
-import '../src/root_values.dart';
 import 'responsive_data.dart';
+import 'root_values.dart';
 import 'scalify_config.dart';
 
 /// A part of [ResponsiveData] that a widget can listen to with

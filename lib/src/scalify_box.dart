@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
-import '../src/font_size.dart';
+import 'font_size.dart';
 
 /// Defines how [ScalifyBox] should scale its content relative to its constraints.
 enum ScalifyFit {

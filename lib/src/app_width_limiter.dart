@@ -2,8 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
-import '../src/window_part.dart';
 import 'scalify_provider.dart';
+import 'window_part.dart';
 
 /// Keeps a page from getting too wide on large screens, and too narrow on small ones.
 ///

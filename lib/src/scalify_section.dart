@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 
-import '../src/window_part.dart';
 import 'scalify_config.dart';
 import 'scalify_provider.dart';
+import 'window_part.dart';
 
 /// Lets the widgets below scale by the size of this section instead of the window.
 ///

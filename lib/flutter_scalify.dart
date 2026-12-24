@@ -1,32 +1,43 @@
-/// The Intelligent Scaling Engine for Flutter.
-/// Scalify provides a high-performance engine to scale UI elements
-/// across Mobile, Web, and Desktop with zero overhead.
+/// Sizes, layouts and widgets that adapt to the window, from small phones to large desktops.
+///
+/// Put a [ScalifyProvider] inside `MaterialApp.builder`. Below it, `16.w`, `context.fz(16)`
+/// and the widgets of this package follow the window and the [ScalifyConfig].
 library;
 
-export 'responsive_scale/adaptive_container.dart';
-export 'responsive_scale/animated_responsive_transition.dart';
-export 'responsive_scale/app_width_limiter.dart';
-export 'responsive_scale/container_query.dart';
-export 'responsive_scale/global_responsive.dart';
-export 'responsive_scale/responsive_builder.dart';
-export 'responsive_scale/responsive_constraints.dart';
-export 'responsive_scale/responsive_data.dart';
-export 'responsive_scale/responsive_extensions.dart';
-export 'responsive_scale/responsive_flex.dart';
-export 'responsive_scale/responsive_grid.dart';
-export 'responsive_scale/responsive_helper.dart';
-export 'responsive_scale/responsive_image.dart';
-export 'responsive_scale/responsive_layout.dart';
-export 'responsive_scale/responsive_navigation.dart';
-export 'responsive_scale/responsive_spacing.dart';
-export 'responsive_scale/responsive_table.dart';
-export 'responsive_scale/responsive_text.dart';
-export 'responsive_scale/responsive_visibility.dart';
-export 'responsive_scale/responsive_wrap.dart';
-export 'responsive_scale/scalify_box.dart';
-export 'responsive_scale/scalify_config.dart';
-export 'responsive_scale/scalify_debug_overlay.dart';
-export 'responsive_scale/scalify_provider.dart';
-export 'responsive_scale/scalify_section.dart';
-export 'responsive_scale/scalify_sliver.dart';
-export 'responsive_scale/theme_extension.dart';
+export 'src/adaptive_container.dart' show AdaptiveContainer;
+export 'src/animated_responsive_transition.dart'
+    show AnimatedResponsiveTransition, ResponsiveTransitionType;
+export 'src/app_width_limiter.dart' show AppWidthLimiter;
+export 'src/container_query.dart'
+    show ContainerQuery, ContainerQueryData, QueryTier;
+export 'src/global_responsive.dart' show GlobalResponsive;
+export 'src/responsive_builder.dart'
+    show ResponsiveBuilder, ResponsiveWidgetBuilder;
+export 'src/responsive_constraints.dart' show ResponsiveConstraints;
+export 'src/responsive_data.dart' show ResponsiveData, ScreenType;
+export 'src/responsive_extensions.dart'
+    show EdgeInsetsListExtension, ResponsiveContext, ResponsiveExtension;
+export 'src/responsive_flex.dart' show ResponsiveFlex;
+export 'src/responsive_grid.dart' show ResponsiveGrid;
+export 'src/responsive_helper.dart' show ResponsiveHelper;
+export 'src/responsive_image.dart' show ResponsiveImage;
+export 'src/responsive_layout.dart' show ResponsiveLayout;
+export 'src/responsive_navigation.dart'
+    show BottomNavBuilder, NavDestination, ResponsiveNavigation;
+export 'src/responsive_spacing.dart' show SpacingExtension;
+export 'src/responsive_table.dart' show ResponsiveTable;
+export 'src/responsive_text.dart' show ResponsiveText;
+export 'src/responsive_visibility.dart' show ResponsiveVisibility;
+export 'src/responsive_wrap.dart' show ResponsiveWrap;
+export 'src/scalify_box.dart' show LocalScaler, ScalifyBox, ScalifyFit;
+export 'src/scalify_config.dart' show ScalifyConfig, ScalifyWatchConfig;
+export 'src/scalify_debug_overlay.dart' show ScalifyDebugOverlay;
+export 'src/scalify_provider.dart' show ScalifyAspect, ScalifyProvider;
+export 'src/scalify_section.dart' show ScalifySection;
+export 'src/scalify_sliver.dart'
+    show
+        ScalifySliverAppBar,
+        ScalifySliverHeader,
+        ScalifySliverPersistentHeader;
+export 'src/spacing_scale.dart' show Spacing, SpacingScale;
+export 'src/theme_extension.dart' show ScalifyTheme, ScalifyThemeExtension;
