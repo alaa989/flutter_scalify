@@ -75,9 +75,10 @@ class InsetsPage extends StatelessWidget {
                           feature: insetsFeature,
                           text: LocalText(
                             en:
-                                'Switch the keyboard on and drag the panel down, if the window is '
-                                'high enough. It only hears of the part of the keyboard that '
-                                'covers it, and keeps its buttons above that. The `MediaQuery` of the page says the same all the '
+                                'Switch the keyboard on and drag the panel down, if the '
+                                'window is high enough. It only hears of the part of the '
+                                'keyboard that covers it, and keeps its buttons above '
+                                'that. The `MediaQuery` of the page says the same all the '
                                 'time.',
                             ar:
                                 'شغّل لوحة المفاتيح واسحب اللوحة إلى الأسفل إن كانت النافذة عالية '
@@ -185,6 +186,8 @@ class _Panel extends StatelessWidget {
         // take the finger that drags the panel.
         physics: const NeverScrollableScrollPhysics(),
         child: Row(
+          // The buttons stay at the top, however high the text is.
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
               child: Padding(

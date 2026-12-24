@@ -515,8 +515,18 @@ void main() {
     testWidgets('a panel only hears of the keyboard that covers it', (
       tester,
     ) async {
-      for (final size in const [Size(375, 812), Size(812, 700), _laptop]) {
-        final window = await _open(tester, const InsetsPage(), size: size);
+      for (final (size, scale) in const [
+        (Size(375, 812), 1.0),
+        (Size(393, 851), 2.0),
+        (Size(812, 700), 1.0),
+        (_laptop, 1.0),
+      ]) {
+        final window = await _open(
+          tester,
+          const InsetsPage(),
+          size: size,
+          settings: _english.copyWith(textScale: () => scale),
+        );
         double heard() => double.parse(_valueOf(tester, 'viewInsets.bottom'));
         final panel = find.byType(ScalifySection);
         double covered() =>
