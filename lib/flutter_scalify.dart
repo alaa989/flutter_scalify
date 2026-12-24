@@ -2,6 +2,11 @@
 ///
 /// Put a [ScalifyProvider] inside `MaterialApp.builder`. Below it, `16.w`, `context.fz(16)`
 /// and the widgets of this package follow the window and the [ScalifyConfig].
+///
+/// The Material parts use `package:material_ui/material_ui.dart`, where Flutter has moved its
+/// Material library. The app has to import that one too, and not Flutter's old `material.dart`.
+/// The old library has a `ThemeData` of its own, without `scale()`, and [ResponsiveNavigation]
+/// finds no localizations in an app that is built with it.
 library;
 
 export 'src/adaptive_container.dart' show AdaptiveContainer;

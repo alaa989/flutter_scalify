@@ -177,8 +177,10 @@ class ResponsiveData {
   /// [ScreenType.tablet] or a [ScreenType.smallDesktop].
   bool get isShort => size.height < 480;
 
-  /// Convenience getters for width/height to simplify external usage.
+  /// The width of [size].
   double get width => size.width;
+
+  /// The height of [size].
   double get height => size.height;
 
   /// How far content has to stay away from every edge so that a round watch
