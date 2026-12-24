@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'font_size.dart';
 import 'responsive_data.dart';
@@ -12,8 +12,8 @@ extension ScalifyThemeExtension on ThemeData {
   /// It changes these sizes and nothing else:
   ///
   /// - The font size of every style in [ThemeData.textTheme] and
-  ///   [ThemeData.primaryTextTheme]. Text of 16 becomes as large as `16.fz`, with the
-  ///   same limits.
+  ///   [ThemeData.primaryTextTheme], also of the emphasized ones. Text of 16 becomes as
+  ///   large as `16.fz`, with the same limits.
   /// - The size in [ThemeData.iconTheme] and [ThemeData.primaryIconTheme]. An icon of
   ///   24, which is also the default, becomes as large as `24.iz`.
   ///
@@ -87,6 +87,21 @@ extension ScalifyThemeExtension on ThemeData {
       labelLarge: scaled(theme.labelLarge),
       labelMedium: scaled(theme.labelMedium),
       labelSmall: scaled(theme.labelSmall),
+      displayLargeEmphasized: scaled(theme.displayLargeEmphasized),
+      displayMediumEmphasized: scaled(theme.displayMediumEmphasized),
+      displaySmallEmphasized: scaled(theme.displaySmallEmphasized),
+      headlineLargeEmphasized: scaled(theme.headlineLargeEmphasized),
+      headlineMediumEmphasized: scaled(theme.headlineMediumEmphasized),
+      headlineSmallEmphasized: scaled(theme.headlineSmallEmphasized),
+      titleLargeEmphasized: scaled(theme.titleLargeEmphasized),
+      titleMediumEmphasized: scaled(theme.titleMediumEmphasized),
+      titleSmallEmphasized: scaled(theme.titleSmallEmphasized),
+      bodyLargeEmphasized: scaled(theme.bodyLargeEmphasized),
+      bodyMediumEmphasized: scaled(theme.bodyMediumEmphasized),
+      bodySmallEmphasized: scaled(theme.bodySmallEmphasized),
+      labelLargeEmphasized: scaled(theme.labelLargeEmphasized),
+      labelMediumEmphasized: scaled(theme.labelMediumEmphasized),
+      labelSmallEmphasized: scaled(theme.labelSmallEmphasized),
     );
     return hasChanged ? result : theme;
   }

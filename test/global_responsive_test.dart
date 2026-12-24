@@ -786,7 +786,7 @@ class _PlacesState extends State<_Places> {
     await tester.pump();
     Navigator.of(context).push(
       PageRouteBuilder<void>(
-        pageBuilder: (context, _, __) =>
+        pageBuilder: (context, _, _) =>
             const Center(child: _Follower(place: 'on a route above')),
         transitionDuration: Duration.zero,
       ),

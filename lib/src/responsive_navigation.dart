@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'page_with_navigation.dart';
 import 'responsive_data.dart';
@@ -359,7 +359,7 @@ class _Sidebar extends StatelessWidget {
             child: SafeArea(
               child: Column(
                 children: [
-                  if (sidebarHeader != null) sidebarHeader,
+                  ?sidebarHeader,
                   Expanded(
                     child: ListView.builder(
                       padding: const EdgeInsets.all(8),

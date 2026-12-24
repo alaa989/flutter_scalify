@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_scalify/flutter_scalify.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   runApp(const MyApp());
@@ -43,7 +43,7 @@ class MyApp extends StatelessWidget {
         );
 
         return MaterialApp(
-          title: 'Scalify Ultimate Showcase',
+          title: 'Scalify Showcase',
           debugShowCheckedModeBanner: false,
           themeAnimationDuration: Duration.zero,
           theme: theme,
@@ -370,7 +370,7 @@ class ScalifyShowcaseScreen extends StatelessWidget {
                 children: [
                   30.sbh,
                   const _SectionHeader(
-                      title: "3. SCALIFYBOX GRID (PERFECT SCALE)"),
+                      title: "3. SCALIFYBOX GRID"),
                   Text(
                     "Items scale geometrically. Ideal for complex UI that shouldn't break.",
                     style: TextStyle(color: Colors.grey[600], fontSize: 19.fz),
@@ -1387,7 +1387,7 @@ class _SplitSectionDemoState extends State<_SplitSectionDemo> {
           child: ListView.separated(
             padding: EdgeInsets.zero,
             itemCount: 3,
-            separatorBuilder: (_, __) => SizedBox(height: context.s(6)),
+            separatorBuilder: (_, _) => SizedBox(height: context.s(6)),
             itemBuilder: (ctx, index) {
               return Material(
                 color: Colors.white,

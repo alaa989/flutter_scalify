@@ -33,9 +33,7 @@ typedef AppShell = Widget Function(TransitionBuilder builder, Widget home);
 /// ```
 class Harness {
   /// Opens a window of [size] logical pixels.
-  Harness(this.tester, {required Size size, double pixelRatio = 3.0})
-      : _size = size,
-        _pixelRatio = pixelRatio {
+  Harness(this.tester, {required this._size, this._pixelRatio = 3.0}) {
     addTearDown(_reset);
     _updateView();
   }

@@ -110,7 +110,7 @@ void main() {
       _App(
         body: Navigator(
           onGenerateRoute: (_) => PageRouteBuilder<void>(
-            pageBuilder: (_, __, ___) => const _Form(),
+            pageBuilder: (_, _, _) => const _Form(),
           ),
         ),
       ),
@@ -118,7 +118,7 @@ void main() {
     );
     Navigator.of(tester.element(find.byType(_Form))).push(
       PageRouteBuilder<void>(
-        pageBuilder: (_, __, ___) => const Text('Order 7'),
+        pageBuilder: (_, _, _) => const Text('Order 7'),
       ),
     );
     await tester.pumpAndSettle();

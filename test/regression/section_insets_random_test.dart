@@ -697,7 +697,7 @@ class _RandomLines {
                     : BoxConstraints(maxHeight: maxHeight * part),
                 child: child,
               ),
-            if (flexible != null) flexible,
+            ?flexible,
           ],
         );
       },

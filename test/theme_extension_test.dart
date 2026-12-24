@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_scalify/flutter_scalify.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'support/harness.dart';
 
@@ -59,6 +59,45 @@ void main() {
       expect(small.bodyMedium!.fontSize, closeTo(11.2, 0.1));
       expect(small.bodySmall!.fontSize, 11);
       expect(small.labelSmall!.fontSize, 11);
+    });
+
+    // TextTheme itself says which styles it has, so this also notices new ones.
+    testWidgets('scale() scales every style that a TextTheme can have',
+        (tester) async {
+      final harness = Harness(tester, size: _desktop);
+      await harness.pumpApp(const _Page(), app: _app(ThemeData()));
+      final context = tester.element(find.byType(_Page));
+      final typography = Typography.material2025();
+      final theme = ThemeData(typography: typography);
+      final scaled = theme.scale(context);
+
+      for (final (before, after) in [
+        (typography.englishLike, scaled.typography.englishLike),
+        (typography.dense, scaled.typography.dense),
+        (typography.tall, scaled.typography.tall),
+        (
+          typography.englishLike,
+          theme
+              .copyWith(textTheme: typography.englishLike)
+              .scale(context)
+              .textTheme
+        ),
+        (
+          typography.englishLike,
+          theme
+              .copyWith(primaryTextTheme: typography.englishLike)
+              .scale(context)
+              .primaryTextTheme
+        ),
+      ]) {
+        final styles = _stylesOf(after);
+        expect(styles, hasLength(30));
+        _stylesOf(before).forEach((name, style) {
+          final size = style!.fontSize!;
+          expect(styles[name], style.copyWith(fontSize: size.fz), reason: name);
+          expect(size.fz, greaterThan(size * 1.2), reason: name);
+        });
+      }
     });
 
     testWidgets('scale() scales icon theme', (tester) async {
@@ -722,3 +761,14 @@ class _TextsState extends State<_Texts> {
     );
   }
 }
+
+/// The styles of a text theme by their names.
+Map<String, TextStyle?> _stylesOf(TextTheme theme) => {
+      for (final property
+          in (DiagnosticPropertiesBuilder()..add(theme.toDiagnosticsNode()))
+              .properties
+              .single
+              .getProperties())
+        if (property case DiagnosticsProperty<TextStyle>(:final name?))
+          name: property.value,
+    };

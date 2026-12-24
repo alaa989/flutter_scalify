@@ -1038,7 +1038,7 @@ void main() {
               PageRouteBuilder<void>(
                 transitionDuration: Duration.zero,
                 reverseTransitionDuration: Duration.zero,
-                pageBuilder: (_, __, ___) => const SizedBox.expand(),
+                pageBuilder: (_, _, _) => const SizedBox.expand(),
               ),
             );
           }
@@ -1122,7 +1122,7 @@ void main() {
         PageRouteBuilder<void>(
           transitionDuration: Duration.zero,
           reverseTransitionDuration: Duration.zero,
-          pageBuilder: (_, __, ___) => const SizedBox.expand(),
+          pageBuilder: (_, _, _) => const SizedBox.expand(),
         ),
       );
       await tester.pump();

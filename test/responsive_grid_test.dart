@@ -342,7 +342,7 @@ void main() {
       test('asserts when both children and itemBuilder provided', () {
         expect(
           () => ResponsiveGrid(
-            itemBuilder: (_, __) => const Text('b'),
+            itemBuilder: (_, _) => const Text('b'),
             itemCount: 1,
             children: const [Text('a')],
           ),
@@ -356,7 +356,7 @@ void main() {
 
       test('asserts when itemBuilder without itemCount', () {
         expect(
-          () => ResponsiveGrid(itemBuilder: (_, __) => const Text('a')),
+          () => ResponsiveGrid(itemBuilder: (_, _) => const Text('a')),
           _failsWith("'itemCount' must be provided"),
         );
       });
