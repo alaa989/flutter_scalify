@@ -2,8 +2,9 @@ import 'package:flutter_scalify/flutter_scalify.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/strings.dart';
+import '../../shared/controls.dart';
 import '../controller.dart';
-import 'controls.dart';
+import 'inspector_section.dart';
 
 /// Shows how often the parts of the app are built.
 class BuildsSection extends StatelessWidget {

@@ -6,6 +6,7 @@ import '../playground/controller.dart';
 import '../playground/playground.dart';
 import '../playground/reporter.dart';
 import '../playground/settings.dart';
+import '../shared/focus_in_sight.dart';
 import 'app_shell.dart';
 import 'strings.dart';
 import 'themes.dart';
@@ -73,8 +74,11 @@ class _ExampleAppState extends State<ExampleApp> with WidgetsBindingObserver {
               AppStrings.delegate,
               ...GlobalMaterialLocalizations.delegates,
             ],
-            builder: (context, child) =>
-                Playground(child: _ScalifySetup(child: child!)),
+            // Above the navigator of the app. Shift and Tab lead from the first destination back to
+            // the end of the page by way of that navigator, and it takes over what is above it.
+            builder: (context, child) => Playground(
+              child: FocusInSight(child: _ScalifySetup(child: child!)),
+            ),
             home: const AppShell(),
           );
         },

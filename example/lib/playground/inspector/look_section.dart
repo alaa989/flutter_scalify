@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/strings.dart';
+import '../../shared/controls.dart';
 import '../controller.dart';
-import 'controls.dart';
+import 'inspector_section.dart';
 
 /// Changes the language, the direction and the colors.
 class LookSection extends StatelessWidget {

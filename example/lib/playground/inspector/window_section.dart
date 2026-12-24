@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/strings.dart';
+import '../../shared/controls.dart';
 import '../controller.dart';
 import '../window_preset.dart';
-import 'controls.dart';
+import 'inspector_section.dart';
 
 /// Chooses the window of the app.
 class WindowSection extends StatelessWidget {

@@ -1,7 +1,11 @@
 import 'package:flutter_scalify/flutter_scalify.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../features/sample_page.dart';
+import '../features/catalog/catalog_page.dart';
+import '../features/dashboard/dashboard_page.dart';
+import '../features/orders/orders_page.dart';
+import '../features/settings/settings_page.dart';
+import '../features/shop/shop.dart';
 import '../lab/lab_page.dart';
 import 'strings.dart';
 
@@ -16,6 +20,9 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   static const _tabCount = 5;
+  static const _ordersTab = 2;
+
+  final _shop = Shop();
 
   int _selected = 0;
 
@@ -24,6 +31,26 @@ class _AppShellState extends State<AppShell> {
 
   final _navigators = [
     for (var tab = 0; tab < _tabCount; tab++) GlobalKey<NavigatorState>(),
+  ];
+
+  @override
+  void dispose() {
+    _shop.dispose();
+    super.dispose();
+  }
+
+  void _showOrder(int number) {
+    _shop.openOrder.value = number;
+    _select(_ordersTab);
+  }
+
+  /// The first page of each tab, once and for all. A new one would be built again.
+  late final List<Widget> _pages = [
+    DashboardPage(onOrderTap: _showOrder),
+    const CatalogPage(),
+    const OrdersPage(),
+    const SettingsPage(),
+    const LabPage(),
   ];
 
   void _select(int tab) {
@@ -46,8 +73,8 @@ class _AppShellState extends State<AppShell> {
         ScreenType.watch;
     final destinations = [
       NavDestination(
-        icon: Icons.dashboard_outlined,
-        selectedIcon: Icons.dashboard,
+        icon: Icons.home_outlined,
+        selectedIcon: Icons.home,
         label: strings.dashboard,
       ),
       NavDestination(
@@ -72,29 +99,33 @@ class _AppShellState extends State<AppShell> {
       ),
     ];
 
-    return ColoredBox(
-      color: Theme.of(context).colorScheme.surface,
-      child: ResponsiveNavigation(
-        destinations: destinations,
-        selectedIndex: _selected,
-        onChanged: _select,
-        bottomNavBuilder: isWatch ? _buildWatchBar : null,
-        sidebarHeader: const _SidebarHeader(),
-        body: IndexedStack(
-          index: _selected,
-          children: [
-            for (var tab = 0; tab < _tabCount; tab++)
-              if (_opened.contains(tab))
-                _Tab(
-                  navigator: _navigators[tab],
-                  isSelected: tab == _selected,
-                  page: tab == _tabCount - 1
-                      ? const LabPage()
-                      : SamplePage(tab: SampleTab.values[tab]),
-                )
-              else
-                const SizedBox.shrink(),
-          ],
+    return ShopScope(
+      shop: _shop,
+      child: ColoredBox(
+        color: Theme.of(context).colorScheme.surface,
+        child: _BarLabels(
+          destinations: destinations,
+          child: ResponsiveNavigation(
+            destinations: destinations,
+            selectedIndex: _selected,
+            onChanged: _select,
+            bottomNavBuilder: isWatch ? _buildWatchBar : null,
+            sidebarHeader: const _SidebarHeader(),
+            body: IndexedStack(
+              index: _selected,
+              children: [
+                for (var tab = 0; tab < _tabCount; tab++)
+                  if (_opened.contains(tab))
+                    _Tab(
+                      navigator: _navigators[tab],
+                      isSelected: tab == _selected,
+                      page: _pages[tab],
+                    )
+                  else
+                    const SizedBox.shrink(),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -142,6 +173,50 @@ class _AppShellState extends State<AppShell> {
   }
 }
 
+/// Shows the labels in the bar of a phone only if every one of them fits below its icon.
+///
+/// On the smallest phones, large text can't, and half a word helps nobody. The icons stay then, a
+/// long press shows the label, and a screen reader says it.
+class _BarLabels extends StatelessWidget {
+  const _BarLabels({required this.destinations, required this.child});
+
+  final List<NavDestination> destinations;
+
+  /// The navigation. It isn't built again when only the width of the window changes.
+  final Widget child;
+
+  bool _fitIn(BuildContext context) {
+    final place =
+        (MediaQuery.widthOf(context) -
+            MediaQuery.paddingOf(context).horizontal) /
+        destinations.length;
+    final painter = TextPainter(
+      textDirection: Directionality.of(context),
+      // Flutter's bar doesn't make its labels larger than that.
+      textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
+    );
+    final style = Theme.of(context).textTheme.labelMedium;
+    final fits = destinations.every((destination) {
+      painter
+        ..text = TextSpan(text: destination.label, style: style)
+        ..layout();
+      return painter.width <= place;
+    });
+    painter.dispose();
+    return fits;
+  }
+
+  @override
+  Widget build(BuildContext context) => NavigationBarTheme(
+    data: NavigationBarTheme.of(context).copyWith(
+      labelBehavior: _fitIn(context)
+          ? NavigationDestinationLabelBehavior.alwaysShow
+          : NavigationDestinationLabelBehavior.alwaysHide,
+    ),
+    child: child,
+  );
+}
+
 /// The pages of one tab.
 class _Tab extends StatelessWidget {
   const _Tab({
@@ -187,12 +262,17 @@ class _SidebarHeader extends StatelessWidget {
       padding: context.insets(Spacing.md),
       child: Row(
         children: [
-          Icon(Icons.aspect_ratio, color: theme.colorScheme.primary),
+          Icon(Icons.landscape, color: theme.colorScheme.primary),
           context.gapW(Spacing.sm),
           Expanded(
-            child: Text(
-              AppStrings.of(context).appTitle,
-              style: theme.textTheme.titleMedium,
+            child: ValueListenableBuilder(
+              valueListenable: ShopScope.of(context).settings,
+              builder: (context, settings, _) => Text(
+                settings.name.isEmpty
+                    ? AppStrings.of(context).usualShopName
+                    : settings.name,
+                style: theme.textTheme.titleMedium,
+              ),
             ),
           ),
         ],

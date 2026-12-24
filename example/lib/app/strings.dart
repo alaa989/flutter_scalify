@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../features/shop/shop.dart';
 import 'strings_ar.dart';
 import 'strings_en.dart';
 
@@ -20,9 +21,23 @@ abstract class AppStrings {
   /// "720 × 1280" there.
   static String leftToRight(String text) => '\u2066$text\u2069';
 
+  /// 1234567 as 1,234,567.
+  static String grouped(int number) =>
+      '$number'.replaceAllMapped(RegExp(r'(?<=\d)(?=(\d{3})+$)'), (_) => ',');
+
   /// A size like 1280 × 720.
   static String size(Size size) =>
       leftToRight('${size.width.round()} × ${size.height.round()}');
+
+  /// A day like Dec 18. In Arabic, Flutter writes its number as ١٨, but all other numbers of
+  /// this app are like 18.
+  static String day(BuildContext context, DateTime date) =>
+      MaterialLocalizations.of(context)
+          .formatShortMonthDay(date)
+          .replaceAllMapped(
+            RegExp('[٠-٩]'),
+            (digit) => '${digit[0]!.codeUnitAt(0) - '٠'.codeUnitAt(0)}',
+          );
 
   // The app.
   String get appTitle;
@@ -34,18 +49,70 @@ abstract class AppStrings {
   String get previousPage;
   String get nextPage;
 
-  // The pages.
-  String get sampleIntro;
-  String get formTitle;
-  String get nameLabel;
+  // The shop.
+  String get usualShopName;
+  String get usualMessage;
+  String money(int dollars);
+  String nameOfKind(PrintKind kind);
+  String nameOfStatus(OrderStatus status);
+
+  // The home page.
+  String get lastSevenDays;
+  String get revenue;
+  String get ordersReceived;
+  String get ordersToPack;
+  String get runningLow;
+  String get revenueByDay;
+
+  /// A short name of a day, by its number in [DateTime.weekday].
+  String weekday(int weekday);
+
+  String comparedToWeekBefore(int percent);
+  String ofAllPrints(int count);
+  String get stillOpen;
+  String get weekGoal;
+  String partOfGoal(String done, String goal);
+  String get latestOrders;
+
+  // The catalog.
+  String get all;
+  String get inStock;
+  String countInStock(int count);
+  String onlyLeft(int count);
+  String get soldOut;
+  String get price;
+  String get printSize;
+  String get nothingHere;
+
+  // The orders.
+  String get orderNumber;
+  String get customer;
+  String get date;
+  String get status;
+  String get total;
+  String countOfOrders(int count);
+  String get ascending;
+  String get descending;
+  String order(int number);
+  String get orderedPrints;
   String get noteLabel;
-  String get newsletter;
-  String get cardsTitle;
-  String card(int number);
-  String get cardIntro;
+
+  // The settings.
+  String get yourShop;
+  String get shopPreviewLong;
+  String get nameLabel;
+  String get messageLabel;
+  String get selling;
+  String get lowStock;
+  String get showSoldOut;
+  String get appSection;
+  String get likeSystem;
+  String get textPreview;
+
+  // The lab.
   String get labIntro;
-  String get oldShowcase;
-  String get oldShowcaseText;
+  String get lookFor;
+  String get copyCode;
 
   // The frame around a simulated window.
   String get simulated;

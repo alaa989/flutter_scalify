@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/strings.dart';
+import '../../shared/controls.dart';
 import '../controller.dart';
 import '../settings.dart';
-import 'controls.dart';
+import 'inspector_section.dart';
 
 /// Changes the page width, and what covers a part of the window.
 class DeviceSection extends StatelessWidget {

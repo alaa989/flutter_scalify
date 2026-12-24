@@ -1,3 +1,4 @@
+import '../features/shop/shop.dart';
 import 'strings.dart';
 
 class EnglishStrings extends AppStrings {
@@ -6,7 +7,7 @@ class EnglishStrings extends AppStrings {
   @override
   String get appTitle => 'Scalify Example';
   @override
-  String get dashboard => 'Dashboard';
+  String get dashboard => 'Home';
   @override
   String get catalog => 'Catalog';
   @override
@@ -21,33 +22,122 @@ class EnglishStrings extends AppStrings {
   String get nextPage => 'Next page';
 
   @override
-  String get sampleIntro =>
-      'This page stands in for the real one. Type something, open a card, then turn or '
-      'resize the window: everything stays as it is.';
+  String get usualShopName => 'Dune Prints';
   @override
-  String get formTitle => 'A form';
+  String get usualMessage => 'Landscapes for your walls';
+  @override
+  String money(int dollars) => '\$${AppStrings.grouped(dollars)}';
+  @override
+  String nameOfKind(PrintKind kind) => switch (kind) {
+    PrintKind.desert => 'Desert',
+    PrintKind.sea => 'Sea',
+    PrintKind.forest => 'Forest',
+    PrintKind.mountains => 'Mountains',
+  };
+  @override
+  String nameOfStatus(OrderStatus status) => switch (status) {
+    OrderStatus.toPack => 'To pack',
+    OrderStatus.packed => 'Packed',
+    OrderStatus.sent => 'Sent',
+  };
+
+  @override
+  String get lastSevenDays => 'The last 7 days';
+  @override
+  String get revenue => 'Revenue';
+  @override
+  String get ordersReceived => 'Orders received';
+  @override
+  String get ordersToPack => 'Orders to pack';
+  @override
+  String get runningLow => 'Prints running low';
+  @override
+  String get revenueByDay => 'Revenue by day';
+  @override
+  String weekday(int weekday) =>
+      const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][weekday - 1];
+  @override
+  String comparedToWeekBefore(int percent) =>
+      '${percent < 0 ? '−' : '+'}${percent.abs()}% on the week before';
+  @override
+  String ofAllPrints(int count) => 'of $count in the catalog';
+  @override
+  String get stillOpen => 'Still waiting';
+  @override
+  String get weekGoal => 'Goal of the week';
+  @override
+  String partOfGoal(String done, String goal) => '$done of $goal';
+  @override
+  String get latestOrders => 'Latest orders';
+
+  @override
+  String get all => 'All';
+  @override
+  String get inStock => 'In stock';
+  @override
+  String countInStock(int count) => '$count in stock';
+  @override
+  String onlyLeft(int count) => 'Only $count left';
+  @override
+  String get soldOut => 'Sold out';
+  @override
+  String get price => 'Price';
+  @override
+  String get printSize => 'On cotton paper, 50 × 40 cm';
+  @override
+  String get nothingHere => 'No prints here at the moment.';
+
+  @override
+  String get orderNumber => 'Order';
+  @override
+  String get customer => 'Customer';
+  @override
+  String get date => 'Date';
+  @override
+  String get status => 'Status';
+  @override
+  String get total => 'Total';
+  @override
+  String countOfOrders(int count) => '$count orders';
+  @override
+  String get ascending => 'ascending';
+  @override
+  String get descending => 'descending';
+  @override
+  String order(int number) => 'Order $number';
+  @override
+  String get orderedPrints => 'Prints';
+  @override
+  String get noteLabel => 'Note';
+
+  @override
+  String get yourShop => 'Your shop';
+  @override
+  String get shopPreviewLong => 'This is how customers see your shop';
   @override
   String get nameLabel => 'Name';
   @override
-  String get noteLabel => 'Note';
+  String get messageLabel => 'Message';
   @override
-  String get newsletter => 'Send me news';
+  String get selling => 'Selling';
   @override
-  String get cardsTitle => 'Cards';
+  String get lowStock => 'Running low from';
   @override
-  String card(int number) => 'Card $number';
+  String get showSoldOut => 'Show sold out prints';
   @override
-  String get cardIntro =>
-      'A page inside this tab. The back button returns to the list, and the other tabs keep '
-      'their place.';
+  String get appSection => 'App';
+  @override
+  String get likeSystem => 'As in the system';
+  @override
+  String get textPreview => 'This is how large text is now.';
+
   @override
   String get labIntro =>
-      'The old showcase is one long page with most of the widgets. It is only in English and '
-      'only has light colors.';
+      'One page for each feature of flutter_scalify. Change the value, and compare with what the page says.';
   @override
-  String get oldShowcase => 'Old showcase';
+  String get lookFor => 'What to look for';
   @override
-  String get oldShowcaseText => 'From version 3.1.0';
+  String get copyCode => 'Copy the code';
 
   @override
   String get simulated => 'Simulated';

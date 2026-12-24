@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/strings.dart';
+import '../../shared/controls.dart';
 import '../android_text_scaler.dart';
 import '../controller.dart';
 import '../settings.dart';
-import 'controls.dart';
+import 'inspector_section.dart';
 
 /// Changes the text size of the system for the app.
 class TextSection extends StatelessWidget {

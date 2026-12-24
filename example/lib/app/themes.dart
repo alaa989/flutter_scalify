@@ -25,6 +25,8 @@ abstract final class AppThemes {
           TargetPlatform.android: const FadeForwardsPageTransitionsBuilder(),
         },
       ),
+      // Lighter than Flutter's own, because most of a page is cards here.
+      cardTheme: CardThemeData(color: colors.surfaceContainer),
       inputDecorationTheme: const InputDecorationThemeData(
         border: OutlineInputBorder(),
       ),

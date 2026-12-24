@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/strings.dart';
+import '../../shared/controls.dart';
 import '../controller.dart';
 import '../live_values.dart';
-import 'controls.dart';
+import 'inspector_section.dart';
 
 /// What the app gets from the package at the moment. Nothing here is computed again: it is what
 /// a widget below the provider has read.

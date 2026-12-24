@@ -2,44 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/strings.dart';
-import '../playground_layout.dart';
-
-/// A part of the inspector that can be folded away.
-class InspectorSection extends StatelessWidget {
-  const InspectorSection({
-    super.key,
-    required this.title,
-    this.isOpenAtFirst = true,
-    this.isOpenOnPhones = false,
-    required this.children,
-  });
-
-  final String title;
-
-  /// Whether it is open when the inspector is opened.
-  final bool isOpenAtFirst;
-
-  /// The same where the inspector has little room. With everything open, the list would be long
-  /// there, and slow to open.
-  final bool isOpenOnPhones;
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => ExpansionTile(
-    shape: const Border(),
-    collapsedShape: const Border(),
-    title: Text(title, style: Theme.of(context).textTheme.titleMedium),
-    initiallyExpanded: PlaygroundLayout.isRoomy(MediaQuery.sizeOf(context))
-        ? isOpenAtFirst
-        : isOpenOnPhones,
-    tilePadding: const EdgeInsets.symmetric(horizontal: 16),
-    childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-    expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-    children: children,
-  );
-}
+import '../app/strings.dart';
 
 /// A name with its value. The value goes to the next line if there is no room for both.
 class ValueLine extends StatelessWidget {
@@ -86,6 +49,7 @@ class ValueSlider extends StatelessWidget {
     required this.max,
     required this.step,
     this.unit = '',
+    this.textOf,
     required this.onChanged,
   });
 
@@ -98,12 +62,16 @@ class ValueSlider extends StatelessWidget {
   /// Comes directly after the number.
   final String unit;
 
+  /// Writes the value in another way, for example as an amount of money.
+  final String Function(double value)? textOf;
+
   final ValueChanged<double> onChanged;
 
   /// Without the tiny rests that adding up steps leaves, and without zeros at the end.
   static double _rounded(double value) => (value * 1000).round() / 1000;
 
   String _text(double value) {
+    if (textOf case final textOf?) return textOf(value);
     final number = _rounded(value);
     final digits = number == number.roundToDouble()
         ? number.round().toString()

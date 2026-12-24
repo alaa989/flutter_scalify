@@ -1,3 +1,4 @@
+import '../features/shop/shop.dart';
 import 'strings.dart';
 
 class ArabicStrings extends AppStrings {
@@ -21,31 +22,134 @@ class ArabicStrings extends AppStrings {
   String get nextPage => 'الصفحة التالية';
 
   @override
-  String get sampleIntro =>
-      'هذه الصفحة تحلّ مؤقتًا محل الصفحة الحقيقية. اكتب شيئًا أو افتح بطاقة، ثم أدِر النافذة أو '
-      'غيّر حجمها: كل شيء يبقى كما هو.';
+  String get usualShopName => 'مطبوعات الكثبان';
   @override
-  String get formTitle => 'نموذج';
+  String get usualMessage => 'مناظر طبيعية لجدرانك';
+  @override
+  String money(int dollars) =>
+      AppStrings.leftToRight('\$${AppStrings.grouped(dollars)}');
+  @override
+  String nameOfKind(PrintKind kind) => switch (kind) {
+    PrintKind.desert => 'الصحراء',
+    PrintKind.sea => 'البحر',
+    PrintKind.forest => 'الغابة',
+    PrintKind.mountains => 'الجبال',
+  };
+  @override
+  String nameOfStatus(OrderStatus status) => switch (status) {
+    OrderStatus.toPack => 'للتجهيز',
+    OrderStatus.packed => 'جاهز',
+    OrderStatus.sent => 'أُرسل',
+  };
+
+  @override
+  String get lastSevenDays => 'آخر 7 أيام';
+  @override
+  String get revenue => 'الإيرادات';
+  @override
+  String get ordersReceived => 'الطلبات الواردة';
+  @override
+  String get ordersToPack => 'طلبات للتجهيز';
+  @override
+  String get runningLow => 'مطبوعات قاربت على النفاد';
+  @override
+  String get revenueByDay => 'الإيرادات حسب اليوم';
+  @override
+  String weekday(int weekday) => const [
+    'الاثنين',
+    'الثلاثاء',
+    'الأربعاء',
+    'الخميس',
+    'الجمعة',
+    'السبت',
+    'الأحد',
+  ][weekday - 1];
+  @override
+  String comparedToWeekBefore(int percent) {
+    final change = '${percent < 0 ? '−' : '+'}${percent.abs()}%';
+    return '${AppStrings.leftToRight(change)} عن الأسبوع السابق';
+  }
+
+  @override
+  String ofAllPrints(int count) => 'من أصل $count في المنتجات';
+  @override
+  String get stillOpen => 'ما زالت تنتظر';
+  @override
+  String get weekGoal => 'هدف الأسبوع';
+  @override
+  String partOfGoal(String done, String goal) => '$done من $goal';
+  @override
+  String get latestOrders => 'أحدث الطلبات';
+
+  @override
+  String get all => 'الكل';
+  @override
+  String get inStock => 'في المخزون';
+  @override
+  String countInStock(int count) => 'المتوفر: $count';
+  @override
+  String onlyLeft(int count) => 'بقي $count فقط';
+  @override
+  String get soldOut => 'نفد';
+  @override
+  String get price => 'السعر';
+  @override
+  String get printSize =>
+      'على ورق قطني، ${AppStrings.leftToRight('50 × 40')} سم';
+  @override
+  String get nothingHere => 'لا توجد مطبوعات هنا حاليًا.';
+
+  @override
+  String get orderNumber => 'الطلب';
+  @override
+  String get customer => 'العميل';
+  @override
+  String get date => 'التاريخ';
+  @override
+  String get status => 'الحالة';
+  @override
+  String get total => 'المجموع';
+  @override
+  String countOfOrders(int count) => 'عدد الطلبات: $count';
+  @override
+  String get ascending => 'تصاعدي';
+  @override
+  String get descending => 'تنازلي';
+  @override
+  String order(int number) => 'الطلب $number';
+  @override
+  String get orderedPrints => 'المطبوعات';
+  @override
+  String get noteLabel => 'ملاحظة';
+
+  @override
+  String get yourShop => 'متجرك';
+  @override
+  String get shopPreviewLong => 'هكذا يرى العملاء متجرك';
   @override
   String get nameLabel => 'الاسم';
   @override
-  String get noteLabel => 'ملاحظة';
+  String get messageLabel => 'الرسالة';
   @override
-  String get newsletter => 'أرسلوا لي الأخبار';
+  String get selling => 'البيع';
   @override
-  String get cardsTitle => 'بطاقات';
+  String get lowStock => 'قليل ابتداءً من';
   @override
-  String card(int number) => 'البطاقة $number';
+  String get showSoldOut => 'إظهار المطبوعات النافدة';
   @override
-  String get cardIntro =>
-      'صفحة داخل هذا التبويب. زر الرجوع يعيدك إلى القائمة، وتبقى التبويبات الأخرى في مكانها.';
+  String get appSection => 'التطبيق';
+  @override
+  String get likeSystem => 'كما في النظام';
+  @override
+  String get textPreview => 'هكذا يبدو حجم النص الآن.';
+
   @override
   String get labIntro =>
-      'العرض القديم صفحة طويلة واحدة تضم معظم الأدوات. هو بالإنجليزية فقط وبألوان فاتحة فقط.';
+      'صفحة لكل ميزة من ميزات flutter_scalify. غيّر القيمة وقارن النتيجة بما تقوله الصفحة.';
   @override
-  String get oldShowcase => 'العرض القديم';
+  String get lookFor => 'ما الذي تنتبه إليه';
   @override
-  String get oldShowcaseText => 'من الإصدار 3.1.0';
+  String get copyCode => 'نسخ الكود';
 
   @override
   String get simulated => 'محاكاة';

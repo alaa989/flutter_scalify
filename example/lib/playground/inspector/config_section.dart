@@ -1,13 +1,14 @@
 import 'dart:math' as math;
 
-import 'package:flutter/services.dart';
 import 'package:flutter_scalify/flutter_scalify.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/strings.dart';
+import '../../shared/code_block.dart';
+import '../../shared/controls.dart';
 import '../config_code.dart';
 import '../controller.dart';
-import 'controls.dart';
+import 'inspector_section.dart';
 
 /// Changes the [ScalifyConfig] of the app while it runs, and copies it as code.
 class ConfigSection extends StatelessWidget {
@@ -198,7 +199,10 @@ class ConfigSection extends StatelessWidget {
       children: [
         Text(strings.configHint, style: Theme.of(context).textTheme.bodySmall),
         const SizedBox(height: 8),
-        _Code(codeOf(settings.scalifyConfig)),
+        CodeBlock(
+          codeOf(settings.scalifyConfig),
+          copyLabel: strings.copyConfig,
+        ),
         Choices(
           name: strings.spacingTokens,
           choices: {
@@ -227,65 +231,6 @@ class ConfigSection extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// Shows the [code] and copies it.
-class _Code extends StatefulWidget {
-  const _Code(this.code);
-
-  final String code;
-
-  @override
-  State<_Code> createState() => _CodeState();
-}
-
-class _CodeState extends State<_Code> {
-  /// What is on the clipboard, as far as this knows.
-  String? _copied;
-
-  Future<void> _copy() async {
-    final code = widget.code;
-    await Clipboard.setData(ClipboardData(text: code));
-    if (mounted) setState(() => _copied = code);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = AppStrings.of(context);
-    final colors = Theme.of(context).colorScheme;
-    final isCopied = _copied == widget.code;
-    return Container(
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: double.infinity,
-            child: Text(
-              widget.code,
-              textDirection: TextDirection.ltr,
-              style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                fontFamily: 'monospace',
-                fontFamilyFallback: const ['Consolas', 'Menlo', 'Courier New'],
-              ),
-            ),
-          ),
-          Semantics(
-            liveRegion: isCopied,
-            child: TextButton.icon(
-              icon: Icon(isCopied ? Icons.check : Icons.copy),
-              label: Text(isCopied ? strings.copied : strings.copyConfig),
-              onPressed: _copy,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
