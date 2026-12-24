@@ -44,7 +44,7 @@ class _AppShellState extends State<AppShell> {
     _select(_ordersTab);
   }
 
-  /// The first page of each tab, once and for all. A new one would be built again.
+  /// The first page of each tab.
   late final List<Widget> _pages = [
     DashboardPage(onOrderTap: _showOrder),
     const CatalogPage(),

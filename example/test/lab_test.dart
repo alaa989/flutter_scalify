@@ -529,6 +529,11 @@ void main() {
         );
         double heard() => double.parse(_valueOf(tester, 'viewInsets.bottom'));
         final panel = find.byType(ScalifySection);
+        // A finger at its upper end, which is never under the keyboard.
+        Future<void> drag(double by) => tester.dragFrom(
+          tester.getTopLeft(panel) + const Offset(24, 24),
+          Offset(0, by),
+        );
         double covered() =>
             (tester.getRect(panel).bottom -
                     (size.height - window.appMedia.viewInsets.bottom))
@@ -550,7 +555,7 @@ void main() {
         expect(last, greaterThan(first + 50));
         for (final by in [40.0, 30.0, -20.0, 600.0, -30.0, -600.0, 600.0]) {
           final before = tester.getRect(panel).top;
-          await tester.drag(find.byType(CodeLine).first, Offset(0, by));
+          await drag(by);
           await tester.pumpAndSettle();
           expect(
             tester.getRect(panel).top,
@@ -571,15 +576,18 @@ void main() {
 
         // Up and down more often than a section follows without a rest of a second.
         for (var i = 0; i < 26; i++) {
-          await tester.drag(
-            find.byType(CodeLine).first,
-            Offset(0, i.isEven ? 600 : -600),
-          );
+          await drag(i.isEven ? 600 : -600);
           await tester.pump();
+          expect(
+            tester.getRect(panel).top,
+            closeTo(i.isEven ? last : first, 0.01),
+            reason: '$size, drag $i',
+          );
         }
         await tester.pump(const Duration(milliseconds: 1200));
-        await tester.drag(find.byType(CodeLine).first, const Offset(0, 30));
+        await drag(30);
         await tester.pumpAndSettle();
+        expect(tester.getRect(panel).top, closeTo(first + 30, 0.01));
         expect(heard(), closeTo(covered(), 0.06), reason: '$size, at last');
         window.expectNoError('$size');
         await tester.pumpWidget(const SizedBox());
