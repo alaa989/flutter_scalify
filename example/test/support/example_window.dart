@@ -1,4 +1,6 @@
+import 'package:flutter_scalify/flutter_scalify.dart';
 import 'package:flutter_scalify_example/app/example_app.dart';
+import 'package:flutter_scalify_example/features/shop/shop.dart';
 import 'package:flutter_scalify_example/playground/controller.dart';
 import 'package:flutter_scalify_example/playground/settings.dart';
 import 'package:flutter_scalify_example/playground/simulated_window.dart';
@@ -107,6 +109,55 @@ class ExampleWindow {
   void expectNoError(String where) {
     final error = tester.takeException();
     if (error != null) fail('$where: $error');
+  }
+
+  /// Opens one of the five tabs, as a tap on the navigation does.
+  Future<void> openTab(int tab) {
+    tester
+        .widget<ResponsiveNavigation>(find.byType(ResponsiveNavigation).first)
+        .onChanged(tab);
+    return tester.pumpAndSettle();
+  }
+
+  /// Scrolls to something in the app and taps it, as somebody would.
+  Future<void> tap(Finder finder) async {
+    await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
+
+  /// Puts a page on top of the first one of the tab in front, without an animation.
+  Future<void> push(Widget page) {
+    navigator.push(
+      PageRouteBuilder<void>(
+        transitionDuration: Duration.zero,
+        reverseTransitionDuration: Duration.zero,
+        pageBuilder: (context, _, _) => page,
+      ),
+    );
+    return tester.pumpAndSettle();
+  }
+
+  /// The pages of the tab in front.
+  NavigatorState get navigator => tester.state(
+    find
+        .descendant(
+          of: find.byType(ResponsiveNavigation).first,
+          matching: find.byType(Navigator),
+        )
+        .first,
+  );
+
+  /// The shop of the app, to compare with what the pages show.
+  Shop get shop =>
+      ShopScope.of(tester.element(find.byType(ResponsiveNavigation).first));
+
+  /// The back button of Android. Returns whether the app has done something with it.
+  Future<bool> goBack() async {
+    final isHandled = await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    return isHandled;
   }
 
   /// What the app is told about its window.

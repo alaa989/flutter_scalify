@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_scalify_example/app/strings.dart';
 import 'package:flutter_scalify_example/app/strings_ar.dart';
+import 'package:flutter_scalify_example/features/catalog/print_page.dart';
 import 'package:flutter_scalify_example/playground/inspector/inspector.dart';
 import 'package:flutter_scalify_example/playground/simulated_window.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -52,6 +53,7 @@ void main() {
       await window.open(
         const PlaygroundSettings(locale: Locale('en'), window: Size(700, 700)),
       );
+      await window.openTab(3);
       final name = find.widgetWithText(TextField, 'Name');
       await tester.tap(name);
       await tester.pump();
@@ -99,6 +101,73 @@ void main() {
       await press(LogicalKeyboardKey.f6);
       expect(partInFocus(), 'inspector');
       window.controller.toggleInspector();
+      await tester.pumpAndSettle();
+      expect(FocusManager.instance.primaryFocus, field);
+    },
+  );
+
+  testWidgets(
+    'a page that comes back leaves the focus in the inspector, and has it next',
+    (tester) async {
+      final window = ExampleWindow(tester, const Size(1440, 900));
+      await window.open(_open.copyWith(window: () => const Size(1100, 700)));
+      await window.openTab(1);
+      window.shop.openPrint.value = 4;
+      await tester.pumpAndSettle();
+      expect(find.byType(PrintPage), findsNothing);
+
+      final less = find.ancestor(
+        of: find.byTooltip('Width: less'),
+        matching: find.byType(IconButton),
+      );
+      await tester.ensureVisible(less);
+      final button = Focus.of(
+        tester.element(find.descendant(of: less, matching: find.byType(Icon))),
+      );
+      button.requestFocus();
+      await tester.pumpAndSettle();
+      // From 1100 pixels down to where there is no room beside the grid any more.
+      for (var i = 0; find.byType(PrintPage).evaluate().isEmpty; i++) {
+        expect(i, lessThan(200));
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pumpAndSettle();
+        expect(FocusManager.instance.primaryFocus, button, reason: '$i');
+      }
+      await tester.sendKeyEvent(LogicalKeyboardKey.f6);
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      final focused = FocusManager.instance.primaryFocus!.context!;
+      expect(focused.findAncestorWidgetOfExactType<PrintPage>(), isNotNull);
+    },
+  );
+
+  testWidgets(
+    'a page that comes back in a hidden tab is not where the focus returns to',
+    (tester) async {
+      final window = ExampleWindow(tester, const Size(1440, 900));
+      await window.open(
+        const PlaygroundSettings(locale: Locale('en'), window: Size(1280, 720)),
+      );
+      await window.openTab(1);
+      window.shop.openPrint.value = 4;
+      await tester.pumpAndSettle();
+      await window.openTab(3);
+      final name = find.widgetWithText(TextField, 'Name');
+      await tester.tap(name);
+      await tester.pumpAndSettle();
+      final field = FocusManager.instance.primaryFocus;
+      window.controller.toggleInspector();
+      await tester.pumpAndSettle();
+      await window.update(
+        (settings) => settings.copyWith(window: () => const Size(375, 812)),
+      );
+      expect(
+        find.byType(PrintPage, skipOffstage: false),
+        findsOneWidget,
+        reason: 'it came back behind the settings',
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.f6);
       await tester.pumpAndSettle();
       expect(FocusManager.instance.primaryFocus, field);
     },
@@ -163,6 +232,7 @@ void main() {
       final semantics = tester.ensureSemantics();
       final window = ExampleWindow(tester, const Size(240, 390));
       await window.open(const PlaygroundSettings(locale: Locale('en')));
+      await window.openTab(3);
       final name = find.widgetWithText(TextField, 'Name');
       await tester.ensureVisible(name);
       await tester.tap(name);

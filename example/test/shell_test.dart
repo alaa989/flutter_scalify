@@ -2,7 +2,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_scalify/flutter_scalify.dart';
 import 'package:flutter_scalify_example/app/themes.dart';
-import 'package:flutter_scalify_example/lab/old_showcase.dart';
 import 'package:flutter_scalify_example/playground/controller.dart';
 import 'package:flutter_scalify_example/playground/inspector/inspector.dart';
 import 'package:flutter_scalify_example/playground/simulated_window.dart';
@@ -14,6 +13,26 @@ import 'support/example_window.dart';
 const _english = PlaygroundSettings(locale: Locale('en'));
 
 final _name = find.widgetWithText(TextField, 'Name');
+
+/// The page of the print that [_openPrint] opens.
+final _printPage = find.textContaining('A small bay');
+
+Future<void> _openPrint(WidgetTester tester) =>
+    _tap(tester, find.text('Quiet coast'));
+
+/// The page of the order that [_openOrder] opens.
+final _orderPage = find.widgetWithText(AppBar, 'Order 1199');
+
+Future<void> _openOrder(WidgetTester tester) =>
+    _tap(tester, find.text('Grace Okoro').first);
+
+/// Scrolls to something and taps it, as somebody would.
+Future<void> _tap(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
 
 /// The scroll position of the page that can be seen.
 ScrollPosition _positionOf(WidgetTester tester) => tester
@@ -79,7 +98,8 @@ void main() {
 
     await window.change(size: const Size(1200, 800));
     expect(find.byType(NavigationRail), findsNothing);
-    expect(find.text('Scalify Example'), findsOneWidget);
+    // The name of the shop is above the destinations now, and still on the page.
+    expect(find.text('Dune Prints'), findsNWidgets(2));
   });
 
   testWidgets(
@@ -88,11 +108,11 @@ void main() {
       final window = ExampleWindow(tester, const Size(393, 851));
       await window.change(safeArea: const EdgeInsets.only(top: 28, bottom: 16));
       await window.open(_english);
+      await window.openTab(3);
       await tester.enterText(_name, 'Amal 42');
       final switchLine = find.byType(SwitchListTile);
-      await tester.ensureVisible(switchLine);
-      await tester.tap(switchLine);
-      await tester.tap(_name);
+      await _tap(tester, switchLine);
+      await _tap(tester, _name);
       await window.change(keyboard: 290);
       final field = tester.state<EditableTextState>(
         find.descendant(of: _name, matching: find.byType(EditableText)),
@@ -108,7 +128,7 @@ void main() {
         expect(now.widget.focusNode.hasPrimaryFocus, isTrue, reason: where);
         expect(
           tester.widget<SwitchListTile>(switchLine).value,
-          isTrue,
+          isFalse,
           reason: where,
         );
       }
@@ -132,10 +152,40 @@ void main() {
     },
   );
 
+  testWidgets('a hidden tab that opens its page again takes no focus', (
+    tester,
+  ) async {
+    final window = ExampleWindow(tester, const Size(1280, 720));
+    await window.open(_english);
+    for (final (tab, open) in [
+      (1, window.shop.openPrint),
+      (2, window.shop.openOrder),
+    ]) {
+      await window.openTab(tab);
+      open.value = tab == 1 ? 4 : 1190;
+      await tester.pumpAndSettle();
+    }
+    await window.openTab(3);
+    await _tap(tester, _name);
+    final field = FocusManager.instance.primaryFocus;
+    for (final size in const [
+      Size(240, 390),
+      Size(1280, 720),
+      Size(700, 800),
+      Size(1280, 720),
+    ]) {
+      await window.change(size: size);
+      expect(FocusManager.instance.primaryFocus, field, reason: '$size');
+      expect(field!.hasPrimaryFocus, isTrue);
+    }
+    window.expectNoError('hidden tabs');
+  });
+
   testWidgets('what somebody types stays above the keyboard', (tester) async {
     final window = ExampleWindow(tester, const Size(393, 851));
     await window.open(_english);
-    final note = find.widgetWithText(TextField, 'Note');
+    await window.openTab(3);
+    final note = find.widgetWithText(TextField, 'Message');
     await tester.tap(note);
     await window.change(keyboard: 420);
     final text = tester
@@ -162,6 +212,7 @@ void main() {
         window: () => const Size(240, 390),
       ),
     );
+    await window.openTab(3);
     final before = tester.getRect(find.byType(SimulatedWindow));
     await tester.ensureVisible(_name);
     await tester.tap(_name);
@@ -179,6 +230,7 @@ void main() {
       final window = ExampleWindow(tester, const Size(1000, 900));
       for (final simulated in const [null, Size(1600, 1400), Size(300, 700)]) {
         await window.open(_english.copyWith(window: () => simulated));
+        await window.openTab(3);
         await tester.ensureVisible(_name);
         await tester.pumpAndSettle();
         await tester.enterText(_name, 'copy');
@@ -213,25 +265,24 @@ void main() {
     _positionOf(tester).jumpTo(place);
     await tester.pumpAndSettle();
 
-    await _tapTab(tester, 'Catalog');
+    await _tapTab(tester, 'Settings');
     await tester.enterText(_name, 'Lamp');
-    await tester.ensureVisible(find.text('Card 3'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Card 3'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('A page inside this tab'), findsOneWidget);
+    await _tapTab(tester, 'Catalog');
+    await _openPrint(tester);
+    expect(_printPage, findsOneWidget);
 
     await window.change(size: const Size(1280, 720));
-    await _tapTab(tester, 'Dashboard');
+    await _tapTab(tester, 'Home');
     await window.change(size: const Size(393, 851));
-    expect(find.textContaining('A page inside this tab'), findsNothing);
+    expect(_printPage, findsNothing);
     expect(_positionOf(tester).pixels, place);
 
     await _tapTab(tester, 'Catalog');
-    expect(find.textContaining('A page inside this tab'), findsOneWidget);
+    expect(_printPage, findsOneWidget);
     await _tapTab(tester, 'Catalog');
-    expect(find.textContaining('A page inside this tab'), findsNothing);
-    expect(find.text('Lamp'), findsOneWidget);
+    expect(_printPage, findsNothing);
+    await _tapTab(tester, 'Settings');
+    expect(tester.widget<TextField>(_name).controller!.text, 'Lamp');
   });
 
   testWidgets('back closes the inspector, then the page, and then the app', (
@@ -240,21 +291,18 @@ void main() {
     final window = ExampleWindow(tester, const Size(393, 851));
     await window.open(_english);
     await _tapTab(tester, 'Orders');
-    await tester.ensureVisible(find.text('Card 2'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Card 2'));
-    await tester.pumpAndSettle();
+    await _openOrder(tester);
     await tester.tap(find.byTooltip('Open the inspector'));
     await tester.pumpAndSettle();
     expect(find.byType(Inspector), findsOneWidget);
 
     expect(await _goBack(tester), isTrue);
     expect(find.byType(Inspector), findsNothing);
-    expect(find.textContaining('A page inside this tab'), findsOneWidget);
+    expect(_orderPage, findsOneWidget);
 
     expect(await _goBack(tester), isTrue);
-    expect(find.textContaining('A page inside this tab'), findsNothing);
-    expect(find.text('Card 2'), findsOneWidget);
+    expect(_orderPage, findsNothing);
+    expect(find.widgetWithText(AppBar, 'Orders'), findsOneWidget);
 
     expect(await _goBack(tester), isFalse);
   });
@@ -264,26 +312,22 @@ void main() {
   ) async {
     final window = ExampleWindow(tester, const Size(393, 851));
     await window.open(_english);
-    for (final tab in ['Catalog', 'Orders']) {
-      await _tapTab(tester, tab);
-      await tester.ensureVisible(find.text('Card 2'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Card 2'));
-      await tester.pumpAndSettle();
-    }
-    final page = find.textContaining('A page inside this tab');
+    await _tapTab(tester, 'Catalog');
+    await _openPrint(tester);
+    await _tapTab(tester, 'Orders');
+    await _openOrder(tester);
     await window.update((settings) => settings.copyWith(isInspectorOpen: true));
 
     // First the inspector, and nothing else.
     await _swipeBack(tester);
     expect(find.byType(Inspector), findsNothing);
-    expect(page, findsOneWidget);
+    expect(_orderPage, findsOneWidget);
 
     // Then the page in front, and not the one in the other tab.
     await _swipeBack(tester);
-    expect(page, findsNothing);
+    expect(_orderPage, findsNothing);
     await _tapTab(tester, 'Catalog');
-    expect(page, findsOneWidget);
+    expect(_printPage, findsOneWidget);
     window.expectNoError('back gesture');
   });
 
@@ -292,20 +336,17 @@ void main() {
   ) async {
     final window = ExampleWindow(tester, const Size(393, 851));
     await window.open(_english);
-    for (final tab in ['Catalog', 'Orders']) {
-      await _tapTab(tester, tab);
-      await tester.ensureVisible(find.text('Card 2'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Card 2'));
-      await tester.pumpAndSettle();
-    }
+    await _tapTab(tester, 'Catalog');
+    await _openPrint(tester);
+    await _tapTab(tester, 'Orders');
+    await _openOrder(tester);
     expect(await _goBack(tester), isTrue);
-    expect(find.textContaining('A page inside this tab'), findsNothing);
+    expect(_orderPage, findsNothing);
 
     await _tapTab(tester, 'Catalog');
-    expect(find.textContaining('A page inside this tab'), findsOneWidget);
-    await _tapTab(tester, 'Dashboard');
-    expect(find.widgetWithText(AppBar, 'Dashboard'), findsOneWidget);
+    expect(_printPage, findsOneWidget);
+    await _tapTab(tester, 'Home');
+    expect(find.widgetWithText(AppBar, 'Home'), findsOneWidget);
   });
 
   testWidgets(
@@ -351,14 +392,11 @@ void main() {
       );
       expect(told.last, isFalse);
 
-      await tester.ensureVisible(find.text('Card 1'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Card 1'));
-      await tester.pumpAndSettle();
+      await _openPrint(tester);
       expect(told.last, isTrue);
 
       // Only the tab in front counts.
-      await _tapTab(tester, 'Dashboard');
+      await _tapTab(tester, 'Home');
       expect(told.last, isFalse);
       await _tapTab(tester, 'Catalog');
       expect(told.last, isTrue);
@@ -388,19 +426,19 @@ void main() {
     (tester) async {
       final window = ExampleWindow(tester, const Size(5120, 2880));
       await window.open(_english);
-      // On a page of 1200 pixels in a window 2880 high: 14 × 1.2 × (1200 ÷ 375 ÷ 1.2)^0.08.
+      // On a page of 1200 pixels in a window 2880 high: 16 × 1.2 × (1200 ÷ 375 ÷ 1.2)^0.08.
       final intro = tester.renderObject<RenderParagraph>(
         find.descendant(
-          of: find.textContaining('This page stands in'),
+          of: find.text('Landscapes for your walls'),
           matching: find.byType(RichText),
         ),
       );
-      expect(intro.text.style!.fontSize, closeTo(18.17, 0.01));
+      expect(intro.text.style!.fontSize, closeTo(20.77, 0.01));
       // The title is outside of the page and follows the window: 22 × 1.392.
       final title = tester.renderObject<RenderParagraph>(
         find
             .descendant(
-              of: find.widgetWithText(AppBar, 'Dashboard'),
+              of: find.widgetWithText(AppBar, 'Home'),
               matching: find.byType(RichText),
             )
             .first,
@@ -414,6 +452,7 @@ void main() {
   ) async {
     final window = ExampleWindow(tester, const Size(1000, 500));
     await window.open(_english);
+    await window.openTab(3);
     Future<Set<FocusNode>> goAround({required bool isForward}) async {
       final stops = <FocusNode>{};
       for (var i = 0; i < 40; i++) {
@@ -434,8 +473,9 @@ void main() {
 
     final forward = await goAround(isForward: true);
     final backward = await goAround(isForward: false);
-    // The button of the inspector, two fields, a switch, 8 cards and 5 destinations.
-    expect(forward, hasLength(17));
+    // The button of the inspector, two fields, two sliders with two buttons each, a switch, 9
+    // choices and 5 destinations.
+    expect(forward, hasLength(1 + 2 + 6 + 1 + 9 + 5));
     expect(backward, forward);
   });
 
@@ -471,25 +511,7 @@ void main() {
     expect(find.text('Lab'), findsNWidgets(2));
     await tester.tap(find.byTooltip('Next page'));
     await tester.pumpAndSettle();
-    expect(find.text('Dashboard'), findsNWidgets(2));
+    expect(find.text('Home'), findsNWidgets(2));
     window.expectNoError('watch');
-  });
-
-  testWidgets('the old showcase stays English and light, and leads back', (
-    tester,
-  ) async {
-    final window = ExampleWindow(tester, const Size(1280, 900));
-    await window.open(
-      const PlaygroundSettings(locale: Locale('ar'), themeMode: ThemeMode.dark),
-    );
-    await _tapTab(tester, 'المختبر');
-    await tester.tap(find.text('العرض القديم'));
-    await tester.pumpAndSettle();
-    window.expectNoError('old showcase');
-    final page = tester.element(find.byType(ScalifyShowcaseScreen));
-    expect(Theme.of(page).brightness, Brightness.light);
-    expect(Directionality.of(page), TextDirection.ltr);
-    expect(await _goBack(tester), isTrue);
-    expect(find.byType(OldShowcase), findsNothing);
   });
 }

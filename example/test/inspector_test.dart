@@ -5,10 +5,10 @@ import 'package:flutter_scalify/flutter_scalify.dart';
 import 'package:flutter_scalify_example/app/strings.dart';
 import 'package:flutter_scalify_example/app/strings_en.dart';
 import 'package:flutter_scalify_example/playground/controller.dart';
-import 'package:flutter_scalify_example/playground/inspector/controls.dart';
 import 'package:flutter_scalify_example/playground/inspector/inspector.dart';
 import 'package:flutter_scalify_example/playground/simulated_window.dart';
 import 'package:flutter_scalify_example/playground/window_preset.dart';
+import 'package:flutter_scalify_example/shared/controls.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -82,7 +82,7 @@ Rect _drawnWindow(WidgetTester tester) =>
 double _drawnFontSize(WidgetTester tester) {
   final text = tester.widget<RichText>(
     find.descendant(
-      of: _inApp(find.text('Send me news', skipOffstage: false)),
+      of: _inApp(find.text(_strings.usualMessage, skipOffstage: false)),
       matching: find.byType(RichText, skipOffstage: false),
       skipOffstage: false,
     ),
@@ -483,7 +483,7 @@ void main() {
         );
       }
 
-      final title = _inApp(find.widgetWithText(AppBar, 'Dashboard'));
+      final title = _inApp(find.widgetWithText(AppBar, 'Home'));
       final bar = _inApp(find.byType(NavigationBar));
       expect(inWindow(title).height, 56);
       expect(inWindow(bar).height, 80);
@@ -510,7 +510,7 @@ void main() {
         _drawnWindow(tester).bottomLeft + const Offset(100, -30),
       );
       await tester.pumpAndSettle();
-      expect(_inApp(find.widgetWithText(AppBar, 'Dashboard')), findsOneWidget);
+      expect(_inApp(find.widgetWithText(AppBar, 'Home')), findsOneWidget);
 
       await _tapSwitch(tester, 'Keyboard');
       await _tapSwitch(tester, 'Notch and system bar');
@@ -596,7 +596,7 @@ void main() {
       expect(_valueOf(tester, 'UI scale'), '1.000');
       expect(_valueOf(tester, 'Next class'), 'none');
       double insetOfTitle() =>
-          tester.getRect(_inApp(find.text('Dashboard')).first).left -
+          tester.getRect(_inApp(find.text('Home')).first).left -
           _drawnWindow(tester).left;
       expect(insetOfTitle(), 16);
       await _tapText(tester, 'Round');
@@ -744,6 +744,7 @@ const ScalifyConfig(
   ) async {
     final window = ExampleWindow(tester, const Size(1440, 900));
     await window.open(const PlaygroundSettings(locale: Locale('en')));
+    await window.openTab(3);
     // The first field, whatever the language calls it.
     final name = _inApp(find.byType(TextField)).first;
     await tester.enterText(name, 'still here');
@@ -778,7 +779,11 @@ const ScalifyConfig(
         same(state),
         reason: '${window.controller.settings}',
       );
-      expect(find.text('still here'), findsOneWidget);
+      expect(
+        tester.widget<TextField>(name).controller!.text,
+        'still here',
+        reason: '${window.controller.settings}',
+      );
     }
     window.expectNoError('changes');
   });
