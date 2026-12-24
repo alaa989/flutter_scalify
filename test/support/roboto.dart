@@ -14,6 +14,10 @@ Future<void> loadRoboto(String family) {
   for (final name in ['roboto-regular.ttf', 'roboto-bold.ttf']) {
     final file = files.whereType<File>().singleWhere(
       (file) => file.uri.pathSegments.last.toLowerCase() == name,
+      orElse: () => throw StateError(
+        'There is no $name in the Flutter SDK any more, only $files. '
+        'Maybe it has another name in this version.',
+      ),
     );
     loader.addFont(
       file.readAsBytes().then((bytes) => ByteData.sublistView(bytes)),

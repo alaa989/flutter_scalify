@@ -1,156 +1,102 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_scalify/flutter_scalify.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 import 'support/harness.dart';
-import 'test_helpers.dart';
 
 void main() {
-  Widget buildApp({required Size size, required Widget child}) {
-    return MediaQuery(
-      data: MediaQueryData(size: size),
-      child: ScalifyProvider(
-        builder: (context, c) => MaterialApp(home: Scaffold(body: c)),
-        child: child,
+  /// The scaler that a box of this size gives to its content, on a tablet with room for it.
+  Future<LocalScaler> scalerIn(
+    WidgetTester tester,
+    Size box, {
+    ScalifyFit? fit,
+  }) async {
+    late LocalScaler ls;
+    Widget build(BuildContext context, LocalScaler scaler) {
+      ls = scaler;
+      return const SizedBox();
+    }
+
+    final harness = Harness(tester, size: const Size(768, 1024));
+    await harness.pumpApp(
+      Center(
+        child: SizedBox.fromSize(
+          size: box,
+          child: fit == null
+              ? ScalifyBox(
+                  referenceWidth: 320,
+                  referenceHeight: 200,
+                  builder: build,
+                )
+              : ScalifyBox(
+                  referenceWidth: 320,
+                  referenceHeight: 200,
+                  fit: fit,
+                  builder: build,
+                ),
+        ),
       ),
     );
+    harness.expectNoLayoutErrors();
+    expect(tester.getSize(find.byType(ScalifyBox)), box);
+    return ls;
   }
 
   group('ScalifyBox', () {
     testWidgets('provides LocalScaler to builder', (tester) async {
-      late LocalScaler capturedScaler;
-
-      await pumpApp(
-        tester,
-        buildApp(
-          size: const Size(375, 812),
-          child: SizedBox(
-            width: 320,
-            height: 200,
-            child: ScalifyBox(
-              referenceWidth: 320,
-              referenceHeight: 200,
-              builder: (context, ls) {
-                capturedScaler = ls;
-                return const SizedBox();
-              },
-            ),
-          ),
-        ),
-      );
-
-      expect(capturedScaler, isA<LocalScaler>());
-      expect(capturedScaler.scaleFactor, closeTo(1.0, 0.01));
+      // Without a fit, only the width counts.
+      final ls = await scalerIn(tester, const Size(480, 100));
+      expect(ls.scaleFactor, 1.5);
+      expect(ls.s(10), 15);
     });
 
     testWidgets('scales when container is wider than reference', (
       tester,
     ) async {
-      late LocalScaler capturedScaler;
-
-      await pumpApp(
+      final ls = await scalerIn(
         tester,
-        buildApp(
-          size: const Size(375, 812),
-          child: SizedBox(
-            width: 640,
-            height: 400,
-            child: ScalifyBox(
-              referenceWidth: 320,
-              referenceHeight: 200,
-              fit: ScalifyFit.width,
-              builder: (context, ls) {
-                capturedScaler = ls;
-                return const SizedBox();
-              },
-            ),
-          ),
-        ),
+        const Size(640, 300),
+        fit: ScalifyFit.width,
       );
-
-      expect(capturedScaler.scaleFactor, closeTo(2.0, 0.01));
+      expect(ls.scaleFactor, 2);
     });
 
     testWidgets('contain fit uses smaller dimension', (tester) async {
-      late LocalScaler capturedScaler;
-
-      await pumpApp(
-        tester,
-        buildApp(
-          size: const Size(375, 812),
-          child: SizedBox(
-            width: 640,
-            height: 200,
-            child: ScalifyBox(
-              referenceWidth: 320,
-              referenceHeight: 200,
-              fit: ScalifyFit.contain,
-              builder: (context, ls) {
-                capturedScaler = ls;
-                return const SizedBox();
-              },
-            ),
-          ),
-        ),
-      );
-
-      expect(capturedScaler.scaleFactor, closeTo(1.0, 0.01));
+      for (final box in const [Size(640, 300), Size(480, 400)]) {
+        final ls = await scalerIn(tester, box, fit: ScalifyFit.contain);
+        expect(ls.scaleFactor, 1.5, reason: '$box');
+      }
     });
 
     testWidgets('cover fit uses larger dimension', (tester) async {
-      late LocalScaler capturedScaler;
-
-      await pumpApp(
-        tester,
-        buildApp(
-          size: const Size(375, 812),
-          child: SizedBox(
-            width: 640,
-            height: 200,
-            child: ScalifyBox(
-              referenceWidth: 320,
-              referenceHeight: 200,
-              fit: ScalifyFit.cover,
-              builder: (context, ls) {
-                capturedScaler = ls;
-                return const SizedBox();
-              },
-            ),
-          ),
-        ),
-      );
-
-      expect(capturedScaler.scaleFactor, closeTo(2.0, 0.01));
+      for (final box in const [Size(640, 300), Size(480, 400)]) {
+        final ls = await scalerIn(tester, box, fit: ScalifyFit.cover);
+        expect(ls.scaleFactor, 2, reason: '$box');
+      }
     });
 
     testWidgets('height fit uses scaleY', (tester) async {
-      late LocalScaler capturedScaler;
-
-      await pumpApp(
+      final ls = await scalerIn(
         tester,
-        buildApp(
-          size: const Size(375, 812),
-          child: SizedBox(
-            width: 320,
-            height: 400,
-            child: ScalifyBox(
-              referenceWidth: 320,
-              referenceHeight: 200,
-              fit: ScalifyFit.height,
-              builder: (context, ls) {
-                capturedScaler = ls;
-                return const SizedBox();
-              },
-            ),
-          ),
-        ),
+        const Size(480, 500),
+        fit: ScalifyFit.height,
       );
-
-      expect(capturedScaler.scaleFactor, closeTo(2.0, 0.01));
+      expect(ls.scaleFactor, 2.5);
     });
   });
 
   group('ScalifyBox references', () {
+    test('a smallest font size of 0 switches that limit off', () {
+      final box = ScalifyBox(
+        referenceWidth: 100,
+        minFontSize: 0,
+        builder: (context, ls) => const SizedBox(),
+      );
+      expect(box.minFontSize, 0);
+      expect(const LocalScaler(0.1, minFontSize: 0).fz(20), 2);
+      expect(const LocalScaler(0.1).fz(20), 4);
+    });
+
     test('a fit that needs the height says so if it is missing', () {
       for (final fit in ScalifyFit.values) {
         ScalifyBox build() => ScalifyBox(
@@ -287,6 +233,43 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
+    testWidgets('its content stands where the alignment says', (tester) async {
+      final harness = Harness(tester, size: const Size(400, 800));
+      Rect content() => tester.getRect(find.byKey(const Key('content')));
+      Widget build(BuildContext context, LocalScaler ls) => SizedBox(
+        key: const Key('content'),
+        width: ls.w(10),
+        height: ls.h(10),
+      );
+
+      // Four times as wide as designed, so the content is 40×40.
+      await harness.pumpApp(ScalifyBox(referenceWidth: 100, builder: build));
+      expect(content(), const Rect.fromLTWH(180, 380, 40, 40));
+
+      for (final (alignment, ltr, rtl) in const [
+        (Alignment.topLeft, Offset.zero, Offset.zero),
+        (AlignmentDirectional.centerEnd, Offset(360, 380), Offset(0, 380)),
+        (AlignmentDirectional.bottomStart, Offset(0, 760), Offset(360, 760)),
+      ]) {
+        for (final direction in TextDirection.values) {
+          await harness.setDirection(direction);
+          await harness.pumpApp(
+            ScalifyBox(
+              referenceWidth: 100,
+              alignment: alignment,
+              builder: build,
+            ),
+          );
+          expect(
+            content(),
+            (direction == TextDirection.ltr ? ltr : rtl) & const Size(40, 40),
+            reason: '$alignment, $direction',
+          );
+        }
+      }
+      harness.expectNoLayoutErrors();
+    });
+
     testWidgets('a side without a limit counts as the window side', (
       tester,
     ) async {
@@ -326,6 +309,14 @@ void main() {
           ),
         );
         expect(ls.scaleFactor, scale, reason: '$fit in a $direction list');
+        // In the direction without a limit, it is only as long as its content.
+        expect(
+          tester.getSize(find.byType(ScalifyBox)),
+          direction == Axis.vertical
+              ? Size(300, 10 * scale)
+              : Size(10 * scale, 300),
+          reason: '$fit in a $direction list',
+        );
       }
       harness.expectNoLayoutErrors();
     });
@@ -459,14 +450,13 @@ void main() {
     test('sbh returns SizedBox with scaled height', () {
       const ls = LocalScaler(2.0);
       final sb = ls.sbh(10);
-      expect(sb, isA<SizedBox>());
-      expect(sb.height, 20.0);
+      expect((sb.width, sb.height), (null, 20.0));
     });
 
     test('sbw returns SizedBox with scaled width', () {
       const ls = LocalScaler(2.0);
       final sb = ls.sbw(10);
-      expect(sb.width, 20.0);
+      expect((sb.width, sb.height), (20.0, null));
     });
 
     test('p returns EdgeInsets.all scaled', () {

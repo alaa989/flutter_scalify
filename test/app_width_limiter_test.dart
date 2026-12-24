@@ -275,8 +275,43 @@ void main() {
         {#minWidth: 1000},
         {#horizontalPadding: 0},
       ]) {
-        expect(build(settings), isA<AppWidthLimiter>(), reason: '$settings');
+        expect(() => build(settings), returnsNormally, reason: '$settings');
       }
+    });
+
+    testWidgets('the outermost settings do what they say', (tester) async {
+      final harness = Harness(tester, size: const Size(5120, 2880));
+      for (final (window, limiter, left, width) in const [
+        (
+          5120.0, AppWidthLimiter(maxWidth: double.infinity, child: _Page()),
+          0.0, 5120.0, //
+        ),
+        (240.0, AppWidthLimiter(minWidth: 0, child: _Page()), 0.0, 240.0),
+        (240.0, AppWidthLimiter(minWidth: 1000, child: _Page()), 0.0, 1000.0),
+        // The smallest and the largest width are the same, so there is no other one.
+        (1040.0, AppWidthLimiter(minWidth: 1000, child: _Page()), 20.0, 1000.0),
+        // With the default of 16, it would be 969 wide.
+        (
+          1001.0, AppWidthLimiter(horizontalPadding: 0, child: _Page()),
+          0.5, 1000.0, //
+        ),
+      ]) {
+        await harness.resize(Size(window, 800));
+        await harness.pumpApp(limiter);
+        final page = find.byType(_Page);
+        final reason = '$width of $window';
+        expect(
+          tester.getRect(page),
+          Rect.fromLTWH(left, 0, width, 800),
+          reason: reason,
+        );
+        expect(
+          tester.element(page).responsiveData.size,
+          Size(width, 800),
+          reason: reason,
+        );
+      }
+      harness.expectNoLayoutErrors();
     });
 
     testWidgets('padding makes room, but not below minWidth', (tester) async {

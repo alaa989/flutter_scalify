@@ -175,7 +175,8 @@ void main() {
       await harness.resize(const Size(1280, 720), safeArea: EdgeInsets.zero);
     });
     expect(sizes.ofType(MaterialApp), 0);
-    expect(sizes.ofType(ScalifyTheme), lessThanOrEqualTo(2));
+    // Both windows have other scales than the one before.
+    expect(sizes.ofType(ScalifyTheme), 2);
 
     expect(tester.state(find.byType(HomePage)), same(state));
     expect(find.text('Tapped 1 times'), findsOneWidget);

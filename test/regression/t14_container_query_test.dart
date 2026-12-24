@@ -126,7 +126,8 @@ void main() {
     await box.pump();
     final builds = box.builds;
 
-    // Each of them changes the data of the provider, but nothing of the container.
+    // Three times new data of the provider, a new text size and a keyboard. None of them
+    // changes the space of the container.
     await box.harness.resize(const Size(6000, 3500));
     await box.harness.resize(const Size(4000, 1200));
     await box.harness.setConfig(const ScalifyConfig(designWidth: 200));

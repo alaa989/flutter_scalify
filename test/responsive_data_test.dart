@@ -181,10 +181,22 @@ void main() {
       });
 
       test('changes nothing in portrait', () {
-        final data = _dataOf(const Size(375, 812));
+        // An upright phone, a bit larger than the design. Both axes stay their own side
+        // divided by that of the design.
+        final data = _dataOf(const Size(390, 844));
 
-        expect(data.scaleWidth, 1.0);
-        expect(data.scaleHeight, 1.0);
+        expect(data.scaleFactor, 1.04);
+        expect(data.scaleFont, 1.04);
+        expect(data.scaleWidth, 1.04);
+        expect(data.scaleHeight, 844 / 812);
+
+        // Rotated, only the two axes change. 844 ÷ 375 and 390 ÷ 812 are both too far
+        // from 1.04.
+        final rotated = _dataOf(const Size(844, 390));
+        expect(rotated.scaleFactor, 1.04);
+        expect(rotated.scaleFont, 1.04);
+        expect(rotated.scaleWidth, 1.04 * 1.25);
+        expect(rotated.scaleHeight, 1.04 / 1.25);
       });
     });
 
@@ -210,20 +222,50 @@ void main() {
         expect(data.isLargeScreen, false);
       });
 
-      test('isSmallScreen for mobile', () {
-        final data = _dataOf(const Size(375, 812));
-        expect(data.isSmallScreen, true);
-      });
-
-      test('isMediumScreen for tablet', () {
-        final data = _dataOf(const Size(768, 1024));
-        expect(data.isMediumScreen, true);
-      });
-
-      test('isLargeScreen for desktop', () {
-        final data = _dataOf(const Size(1440, 900));
-        expect(data.isLargeScreen, true);
-      });
+      for (final (title, type, windows) in const [
+        (
+          'isSmallScreen for mobile',
+          ScreenType.mobile,
+          [Size(375, 812), Size(240, 390), Size(599, 800)],
+        ),
+        (
+          'isMediumScreen for tablet',
+          ScreenType.tablet,
+          [Size(768, 1024), Size(600, 800), Size(812, 375)],
+        ),
+        (
+          'isMediumScreen for small desktop',
+          ScreenType.smallDesktop,
+          [Size(1024, 768), Size(900, 600), Size(1199, 800)],
+        ),
+        (
+          'isLargeScreen for desktop',
+          ScreenType.desktop,
+          [Size(1440, 900), Size(1200, 800), Size(1799, 1000)],
+        ),
+        (
+          'isLargeScreen for large desktop',
+          ScreenType.largeDesktop,
+          [Size(1800, 1000), Size(2560, 1440), Size(5120, 2880)],
+        ),
+      ]) {
+        test(title, () {
+          for (final window in windows) {
+            final data = _dataOf(window);
+            expect(data.screenType, type, reason: '$window');
+            // One of the three, and no other.
+            expect(
+              (data.isSmallScreen, data.isMediumScreen, data.isLargeScreen),
+              (
+                title.startsWith('isSmall'),
+                title.startsWith('isMedium'),
+                title.startsWith('isLarge'),
+              ),
+              reason: '$window',
+            );
+          }
+        });
+      }
 
       test('width and height getters', () {
         final data = _dataOf(const Size(375, 812));

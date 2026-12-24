@@ -23,45 +23,60 @@ void main() {
     );
   });
 
-  // Tests without a window of their own have no provider, so every scale is 1.0.
   group('ResponsiveExtension on num', () {
-    group('with identity scale (1.0)', () {
-      test('.w returns value * scaleWidth', () {
-        expect(100.w, 100.0);
+    test('without a provider, every number has the size of the design', () {
+      expect(
+        [100.w, 50.h, 20.s, 12.r, 20.sc, 20.ui, 16.fz, 24.iz],
+        [100, 50, 20, 12, 20, 20, 16, 24],
+      );
+      expect([10.si, 10.4.si, 10.5.si], [10, 10, 11]);
+      // Shares of 375×812.
+      expect([50.pw, 100.pw, 0.pw, 50.hp], [187.5, 375, 0, 406]);
+    });
+
+    // At 1280×720 the scales are 1.6096 (width), 1.0301 (height), 1.2877 (UI) and 1.2460
+    // (font).
+    group('on a desktop', () {
+      _testInWindow('.w returns value * scaleWidth', (context) {
+        expect(100.w, closeTo(160.96, 0.01));
       });
 
-      test('.h returns value * scaleHeight', () {
-        expect(50.h, 50.0);
+      _testInWindow('.h returns value * scaleHeight', (context) {
+        expect(50.h, closeTo(51.51, 0.01));
       });
 
-      test('.s returns value * scaleFactor', () {
-        expect(20.s, 20.0);
+      _testInWindow('.s returns value * scaleFactor', (context) {
+        expect(20.s, closeTo(25.75, 0.01));
       });
 
-      test('.r returns value * scaleFactor', () {
-        expect(12.r, 12.0);
+      _testInWindow('.r returns value * scaleFactor', (context) {
+        expect(12.r, closeTo(15.45, 0.01));
       });
 
-      test('.fz returns clamped font size', () {
-        expect(16.fz, 16.0);
+      _testInWindow('.fz returns clamped font size', (context) {
+        expect(16.fz, closeTo(19.94, 0.01));
+        // 299 without the limit of 256.
+        expect(240.fz, 256);
       });
 
-      test('.iz returns icon size', () {
-        expect(24.iz, 24.0);
+      _testInWindow('.iz returns icon size', (context) {
+        expect(24.iz, closeTo(29.90, 0.01));
+        expect(240.iz, closeTo(299.04, 0.01));
       });
 
-      test('.sc returns same as .s', () {
-        expect(20.sc, 20.0);
+      _testInWindow('.sc returns same as .s', (context) {
+        expect(20.sc, 20.s);
+        expect(20.sc, closeTo(25.75, 0.01));
       });
 
-      test('.ui returns same as .s', () {
-        expect(20.ui, 20.0);
+      _testInWindow('.ui returns same as .s', (context) {
+        expect(20.ui, 20.s);
+        expect(20.ui, closeTo(25.75, 0.01));
       });
 
-      test('.si returns rounded integer', () {
-        expect(10.si, 10);
-        expect(10.4.si, 10);
-        expect(10.5.si, 11);
+      _testInWindow('.si returns rounded integer', (context) {
+        // 12.88, 13.39 and 13.52.
+        expect([10.si, 10.4.si, 10.5.si], [13, 13, 14]);
       });
     });
 
@@ -217,20 +232,36 @@ void main() {
     });
 
     group('percentage scaling', () {
-      test('.pw returns percentage of screen width', () {
-        expect(50.pw, closeTo(375 * 0.5, 0.1));
+      const smallest = Size(240, 390);
+
+      _testInWindow(
+        '.pw returns percentage of screen width',
+        window: smallest,
+        (context) => expect(50.pw, 120),
+      );
+
+      _testInWindow(
+        '.hp returns percentage of screen height',
+        window: smallest,
+        (context) => expect(50.hp, 195),
+      );
+
+      testWidgets('100.pw equals full screen width', (tester) async {
+        final harness = Harness(tester, size: smallest);
+        await harness.pumpApp(const _Page());
+        for (final window in const [
+          smallest,
+          Size(812, 375),
+          Size(5120, 2880),
+        ]) {
+          await harness.resize(window);
+          expect(100.pw, window.width);
+          expect(100.hp, window.height);
+        }
       });
 
-      test('.hp returns percentage of screen height', () {
-        expect(50.hp, closeTo(812 * 0.5, 0.1));
-      });
-
-      test('100.pw equals full screen width', () {
-        expect(100.pw, closeTo(375, 0.1));
-      });
-
-      test('0.pw equals zero', () {
-        expect(0.pw, 0.0);
+      _testInWindow('0.pw equals zero', window: smallest, (context) {
+        expect([0.pw, 0.hp], [0, 0]);
       });
 
       _testInWindow('they are exact shares of a real window', (context) {

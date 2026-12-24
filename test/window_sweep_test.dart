@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_scalify/flutter_scalify.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -178,10 +180,10 @@ class _PageChecker {
         reason: '$key, $reason',
       );
     }
-    // Nothing is smaller than 11 before the system's setting.
+    // Text of 11 never gets smaller before the system's setting, only larger.
     expect(
       harness.fontSizeOf(find.byKey(const Key('small'))),
-      greaterThanOrEqualTo(scaler.scale(11) - 0.01),
+      closeTo(scaler.scale(math.max(11, 11 * onPage)), 0.01),
       reason: reason,
     );
   }

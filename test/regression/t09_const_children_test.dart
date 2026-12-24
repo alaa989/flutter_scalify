@@ -8,10 +8,16 @@ void main() {
   testWidgets('T09 const children on a page follow a rotation', (tester) async {
     final harness = Harness(tester, size: const Size(375, 812));
     await harness.pumpApp(const Column(children: [_Bar(), _Counter()]));
+    // Only measured. To read `16.w` here would already note that it is in use.
     expect(_widths(tester), _all(16));
 
     await harness.rotate();
     expect(_widths(tester), _all(20));
+    expect(16.w, closeTo(20, 0.1));
+
+    await harness.rotate();
+    expect(_widths(tester), _all(16));
+    expect(16.w, closeTo(16, 0.1));
     harness.expectNoLayoutErrors();
   });
 
@@ -56,13 +62,11 @@ void main() {
 Map<String, double> _widths(WidgetTester tester) => {
   'stateless child': tester.getSize(find.byType(_Bar)).width,
   'stateful child': tester.getSize(find.byType(_Counter)).width,
-  '16.w now': 16.w,
 };
 
 Map<String, Matcher> _all(double width) => {
   'stateless child': closeTo(width, 0.1),
   'stateful child': closeTo(width, 0.1),
-  '16.w now': closeTo(width, 0.1),
 };
 
 /// Uses `16.w` and subscribes to nothing.

@@ -101,7 +101,7 @@ void main() {
             for (final (i, image) in given.indexed)
               set & (1 << i) == 0 ? null : image,
           ];
-          for (final window in _windows) {
+          for (final (i, window) in _windows.indexed) {
             await harness.resize(window);
             await harness.pumpApp(
               Center(
@@ -114,16 +114,13 @@ void main() {
                 ),
               ),
             );
-            final context = tester.element(find.byType(ResponsiveImage));
             expect(
               tester.widget<Image>(find.byType(Image)).image,
-              context.valueByScreen<ImageProvider>(
-                mobile: mobileImg,
-                tablet: images[0],
-                smallDesktop: images[1],
-                desktop: images[2],
-                largeDesktop: images[3],
-              ),
+              // The last one that is given, from the phone up to this class.
+              [
+                mobileImg,
+                ...images,
+              ].take(i + 1).whereType<ImageProvider>().last,
               reason: '$window, $images',
             );
           }
@@ -153,6 +150,50 @@ void main() {
           await showPictures(tester);
           expect(decodedSize(tester).width, 10.0 * (i + 1));
         }
+      },
+    );
+
+    testWidgets(
+      'autoOptimize decodes the picture of each class once, for its own space',
+      (tester) async {
+        final harness = Harness(tester, size: _phone, pixelRatio: 1);
+        final pictures = [
+          for (final _ in _windows) CountedImage(testPicture(1200, 600)),
+        ];
+        await harness.pumpApp(
+          Center(
+            child: ResponsiveImage(
+              mobile: pictures[0],
+              tablet: pictures[1],
+              smallDesktop: pictures[2],
+              desktop: pictures[3],
+              largeDesktop: pictures[4],
+              width: double.infinity,
+              autoOptimize: true,
+              placeholder: const Text('loading'),
+            ),
+          ),
+        );
+        await showPictures(tester);
+        var shown = 375.0;
+        expect(decodedSize(tester).width, shown);
+        for (final (i, window) in _windows.indexed) {
+          await harness.resize(window);
+          // The old picture stays until the new one is there.
+          expect(decodedSize(tester).width, shown);
+          expect(find.text('loading'), findsNothing);
+          await showPictures(tester);
+          await tester.pumpAndSettle();
+          await showPictures(tester);
+          // As wide as the window, but the file only has 1200 pixels.
+          shown = window.width < 1200 ? window.width : 1200;
+          expect(decodedSize(tester).width, shown, reason: '$window');
+          expect(
+            [for (final picture in pictures) picture.decodes],
+            [for (final (j, _) in pictures.indexed) j <= i ? 1 : 0],
+          );
+        }
+        harness.expectNoLayoutErrors();
       },
     );
 
@@ -329,7 +370,7 @@ void main() {
       expect(find.byType(ClipRRect), findsNothing);
     });
 
-    testWidgets('showsplaceholder while loading', (tester) async {
+    testWidgets('shows the placeholder while loading', (tester) async {
       final harness = Harness(tester, size: _phone);
       for (final autoOptimize in const [false, true]) {
         for (final (width, height, seen) in const [
@@ -453,11 +494,16 @@ void main() {
         (200.0, 100.0), (200.0, null), (null, null), (double.infinity, 50.0), //
       ]) {
         for (final autoOptimize in const [false, true]) {
-          for (final around in <Widget Function(Widget)>[
-            (image) => Center(child: image),
-            (image) => ListView(children: [Center(child: image)]),
-            (image) => Center(child: IntrinsicWidth(child: image)),
-          ]) {
+          for (final (asksForWidth, around)
+              in <(bool, Widget Function(Widget))>[
+                (false, (image) => Center(child: image)),
+                (false, (image) => ListView(children: [Center(child: image)])),
+                (true, (image) => Center(child: IntrinsicWidth(child: image))),
+              ]) {
+            // Flutter can't say how wide a picture without an end wants to be.
+            if (width == double.infinity && asksForWidth && !autoOptimize) {
+              continue;
+            }
             await harness.pumpApp(
               around(
                 ResponsiveImage(
@@ -479,11 +525,6 @@ void main() {
                 () => Future<void>.delayed(const Duration(milliseconds: 20)),
               );
               await tester.pump();
-            }
-            if (width == double.infinity && !autoOptimize) {
-              // Flutter can't say how wide such an image wants to be.
-              tester.takeException();
-              continue;
             }
             harness.expectNoLayoutErrors();
             expect(
@@ -593,6 +634,9 @@ void main() {
         await tester.pump();
       }
       harness.expectNoLayoutErrors();
+      for (final picture in pictures) {
+        picture.dispose();
+      }
     });
 
     testWidgets('a screen reader hears the label', (tester) async {

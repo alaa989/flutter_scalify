@@ -177,7 +177,9 @@ void main() {
         await harness.pumpApp(
           CustomScrollView(
             slivers: [
-              const SliverToBoxAdapter(child: SizedBox(height: 50)),
+              const SliverToBoxAdapter(
+                child: SizedBox(key: Key('header'), height: 50),
+              ),
               ResponsiveGrid(
                 useSliver: true,
                 mobile: 3,
@@ -204,8 +206,10 @@ void main() {
         await tester.pump();
         expect(
           tester.getTopLeft(find.byKey(const ValueKey(3))).dy,
-          lessThan(50 + width + 8),
+          closeTo(50 + width + 8 - 80, 0.001),
         );
+        final header = find.byKey(const Key('header'), skipOffstage: false);
+        expect(tester.getTopLeft(header).dy, -80);
         harness.expectNoLayoutErrors();
       });
 

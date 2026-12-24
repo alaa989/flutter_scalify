@@ -125,6 +125,7 @@ void main() {
         tester.element(find.byType(_MailPage)).responsiveData;
     // Nothing to go by yet, so the design stands in.
     expect(data().size, const Size(375, 812));
+    harness.expectNoLayoutErrors();
 
     for (final window in const [
       Size(390, 844),
@@ -138,6 +139,7 @@ void main() {
         ..expectStateKept(taps: 0);
       final last = data();
       expect(last, _dataOf(window));
+      harness.expectNoLayoutErrors();
 
       final builds = await RebuildCounter.during(
         () => harness.resize(Size.zero),
@@ -146,10 +148,10 @@ void main() {
       expect(data(), same(last));
       expect(builds.ofType(_Header), 0);
       page.expectStateKept(taps: 0);
+      // No page fits into 0×0, but Flutter reports no overflow of a row or a column that
+      // has no size itself.
+      harness.expectNoLayoutErrors();
     }
-    // In a window of 0×0 no page fits. Only that may be reported.
-    final Object? error = tester.takeException();
-    expect('$error', anyOf('null', contains('overflowed')));
   });
 
   testWidgets('sections can come, go and change places', (tester) async {

@@ -31,6 +31,21 @@ Widget _page(List<Widget> slivers, {ScrollController? controller, Key? key}) =>
 double _contentTop(WidgetTester tester) =>
     tester.getTopLeft(find.byKey(const Key('content'), skipOffstage: false)).dy;
 
+/// The surface of the app bar as it is drawn, with its color and its shadow.
+RenderPhysicalModel _surfaceOfBar(WidgetTester tester) => tester.renderObject(
+  find.descendant(
+    of: find.byType(AppBar),
+    matching: find.byType(PhysicalModel),
+  ),
+);
+
+/// The height that a window of the class [index] has to use. The first one in [heights] is that
+/// of a phone, and null stands for a class without one of its own.
+///
+/// It asks no widget of the page. That would make the widget listen to the class of the window.
+double _lastGiven(List<double?> heights, int index) =>
+    heights.take(index + 1).whereType<double>().last;
+
 /// Drags like a finger, frame after frame. A bar that floats only comes back while somebody
 /// scrolls.
 Future<void> _scroll(WidgetTester tester, Offset from, Offset by) =>
@@ -120,18 +135,11 @@ void main() {
             ]),
             app: materialApp(),
           );
-          for (final window in _windows) {
+          for (final (i, window) in _windows.indexed) {
             await harness.resize(window);
-            final context = tester.element(find.byType(ScalifySliverAppBar));
             expect(
               _contentTop(tester),
-              context.valueByScreen<double>(
-                mobile: 180,
-                tablet: heights[0],
-                smallDesktop: heights[1],
-                desktop: heights[2],
-                largeDesktop: heights[3],
-              ),
+              _lastGiven([180, ...heights], i),
               reason: '$window, $heights',
             );
           }
@@ -237,6 +245,13 @@ void main() {
       tester,
     ) async {
       final harness = Harness(tester, size: _phone);
+      Color? colorOf(Finder within) => tester
+          .renderObject<RenderParagraph>(
+            find.descendant(of: within, matching: find.byType(RichText)),
+          )
+          .text
+          .style
+          ?.color;
       for (final (style, title) in const [
         (null, Color(0xFF123456)),
         (TextStyle(fontSize: 20), Color(0xFF123456)),
@@ -254,13 +269,6 @@ void main() {
           ]),
           app: materialApp(),
         );
-        Color? colorOf(Finder within) => tester
-            .renderObject<RenderParagraph>(
-              find.descendant(of: within, matching: find.byType(RichText)),
-            )
-            .text
-            .style
-            ?.color;
         expect(colorOf(find.text('Shop')), title);
         expect(colorOf(find.byIcon(Icons.search)), const Color(0xFF123456));
       }
@@ -269,11 +277,206 @@ void main() {
         _page([const ScalifySliverAppBar(title: 'Shop')]),
         app: materialApp(),
       );
-      final context = tester.element(find.text('Shop'));
-      expect(
-        DefaultTextStyle.of(context).style.color,
-        Theme.of(context).textTheme.titleLarge!.color,
-      );
+      final colors = <Color>{};
+      for (final brightness in Brightness.values) {
+        await harness.setBrightness(brightness);
+        await tester.pumpAndSettle();
+        final theme = Theme.of(tester.element(find.text('Shop')));
+        expect(theme.brightness, brightness);
+        final color = theme.textTheme.titleLarge!.color!;
+        expect(colorOf(find.text('Shop')), color, reason: '$brightness');
+        colors.add(color);
+      }
+      expect(colors, hasLength(2));
+    });
+
+    testWidgets('it has the buttons and the color that it is given', (
+      tester,
+    ) async {
+      final harness = Harness(tester, size: _phone);
+      for (final direction in TextDirection.values) {
+        await harness.setDirection(direction);
+        await harness.pumpApp(
+          _page(const [
+            ScalifySliverAppBar(
+              title: 'Shop',
+              leading: SizedBox(key: Key('leading')),
+              actions: [SizedBox(key: Key('action'), width: 40, height: 40)],
+              backgroundColor: Color(0xFF123456),
+            ),
+          ]),
+          app: materialApp(),
+        );
+        final leading = tester.getRect(find.byKey(const Key('leading')));
+        final action = tester.getRect(find.byKey(const Key('action')));
+        final isRtl = direction == TextDirection.rtl;
+        expect(leading, Rect.fromLTWH(isRtl ? 390 - 56 : 0, 0, 56, 56));
+        expect(isRtl ? action.left : 390 - action.right, 0);
+        expect(_surfaceOfBar(tester).color, const Color(0xFF123456));
+      }
+      harness.expectNoLayoutErrors();
+    });
+
+    testWidgets('it gets higher when the page is pulled down, unless stretch '
+        'is off', (tester) async {
+      final harness = Harness(tester, size: _phone);
+      for (final (bar, stretches) in const [
+        (ScalifySliverAppBar(title: 'Shop'), true),
+        (ScalifySliverAppBar(title: 'Shop', stretch: true), true),
+        (ScalifySliverAppBar(title: 'Shop', stretch: false), false),
+      ]) {
+        await harness.pumpApp(
+          _page(key: UniqueKey(), [bar]),
+          // Where a page can be pulled beyond its start.
+          app: materialApp(platform: TargetPlatform.iOS),
+        );
+        final finger = await tester.startGesture(const Offset(200, 400));
+        for (var i = 0; i < 10; i++) {
+          await finger.moveBy(const Offset(0, 20));
+          await tester.pump();
+        }
+        final pulled = _contentTop(tester);
+        expect(pulled, greaterThan(250));
+        expect(
+          tester.getRect(flexibleSpaceBars),
+          Rect.fromLTWH(0, 0, 390, stretches ? pulled : 200),
+        );
+        await finger.up();
+        await tester.pumpAndSettle();
+        expect(_contentTop(tester), 200);
+      }
+      harness.expectNoLayoutErrors();
+    });
+
+    testWidgets('elevation is its shadow once it is closed', (tester) async {
+      final harness = Harness(tester, size: _phone);
+      for (final (bar, elevation, useMaterial3) in const [
+        (ScalifySliverAppBar(title: 'Shop'), 0.0, false),
+        (ScalifySliverAppBar(title: 'Shop', elevation: 6), 6.0, false),
+        // Without a number, it is Flutter's own, and its shadow is transparent.
+        (ScalifySliverAppBar(title: 'Shop'), 3.0, true),
+        (ScalifySliverAppBar(title: 'Shop', elevation: 6), 6.0, true),
+      ]) {
+        final controller = ScrollController();
+        addTearDown(controller.dispose);
+        await harness.pumpApp(
+          _page(key: UniqueKey(), controller: controller, [bar]),
+          app: materialApp(useMaterial3: useMaterial3),
+        );
+        expect(_surfaceOfBar(tester).elevation, 0);
+        controller.jumpTo(500);
+        await tester.pumpAndSettle();
+        expect(_surfaceOfBar(tester).elevation, elevation);
+      }
+    });
+
+    testWidgets('on iOS, a title has the whole width if there is no button', (
+      tester,
+    ) async {
+      final harness = Harness(tester, size: _phone);
+      for (final (hasScaffold, hasEndDrawer, left) in const [
+        (true, false, 0.0),
+        // Without a scaffold, nobody can open a menu.
+        (false, false, 0.0),
+        (true, true, 72.0),
+      ]) {
+        final controller = ScrollController();
+        addTearDown(controller.dispose);
+        await harness.pumpApp(
+          CustomScrollView(
+            key: UniqueKey(),
+            controller: controller,
+            slivers: [
+              ScalifySliverAppBar(title: 'word ' * 40),
+              const SliverToBoxAdapter(child: SizedBox(height: 2000)),
+            ],
+          ),
+          app: materialApp(
+            platform: TargetPlatform.iOS,
+            hasScaffold: hasScaffold,
+            hasEndDrawer: hasEndDrawer,
+          ),
+        );
+        controller.jumpTo(500);
+        await tester.pump();
+        final title = tester.getRect(find.text('word ' * 40));
+        expect(title.left, left, reason: '$hasScaffold, $hasEndDrawer');
+        expect(title.right, 390 - left);
+      }
+      harness.expectNoLayoutErrors();
+    });
+
+    testWidgets('a line that fits exactly is there', (tester) async {
+      final harness = Harness(tester, size: _phone);
+      // Open, a line of 20 pixels is one and a half times as high, and 16 are free below it.
+      for (final (height, lines) in const [(76.0, 2), (75.0, 1), (106.0, 3)]) {
+        await harness.pumpApp(
+          CustomScrollView(
+            key: UniqueKey(),
+            slivers: [
+              ScalifySliverAppBar(
+                title: 'word ' * 40,
+                titleStyle: const TextStyle(fontSize: 20, height: 1),
+                mobileExpandedHeight: height,
+              ),
+            ],
+          ),
+          app: materialApp(),
+        );
+        final title = tester.renderObject<RenderParagraph>(
+          find.descendant(
+            of: find.text('word ' * 40),
+            matching: find.byType(RichText),
+          ),
+        );
+        expect(title.size.height, lines * 20, reason: '$height');
+      }
+      harness.expectNoLayoutErrors();
+    });
+
+    testWidgets('collapseMode decides how the background moves', (
+      tester,
+    ) async {
+      final harness = Harness(tester, size: _phone);
+      const background = SizedBox(key: Key('background'));
+      for (final (bar, top) in const [
+        // A quarter of the way that the bar closes.
+        (
+          ScalifySliverAppBar(title: 'A', flexibleBackground: background),
+          -18.0,
+        ),
+        (
+          ScalifySliverAppBar(
+            title: 'A',
+            flexibleBackground: background,
+            collapseMode: CollapseMode.pin,
+          ),
+          -72.0,
+        ),
+        (
+          ScalifySliverAppBar(
+            title: 'A',
+            flexibleBackground: background,
+            collapseMode: CollapseMode.none,
+          ),
+          0.0,
+        ),
+      ]) {
+        final controller = ScrollController();
+        addTearDown(controller.dispose);
+        await harness.pumpApp(
+          _page(key: UniqueKey(), controller: controller, [bar]),
+          app: materialApp(),
+        );
+        // Half closed: 72 of the 144 pixels between 200 and 56.
+        controller.jumpTo(72);
+        await tester.pump();
+        expect(
+          tester.getRect(find.byKey(const Key('background'))),
+          Rect.fromLTWH(0, top, 390, 200),
+          reason: '${bar.collapseMode}',
+        );
+      }
     });
 
     testWidgets('in a section, it has the height and the text of the section', (
@@ -364,18 +567,11 @@ void main() {
               ),
             ]),
           );
-          for (final window in _windows) {
+          for (final (i, window) in _windows.indexed) {
             await harness.resize(window);
-            final context = tester.element(find.byType(ScalifySliverHeader));
             expect(
               _contentTop(tester),
-              context.valueByScreen<double>(
-                mobile: 10,
-                tablet: heights[0],
-                smallDesktop: heights[1],
-                desktop: heights[2],
-                largeDesktop: heights[3],
-              ),
+              _lastGiven([10, ...heights], i),
               reason: '$window, $heights',
             );
           }
@@ -412,6 +608,24 @@ void main() {
       await tester.pump();
       expect(header(tester), const Rect.fromLTWH(0, 0, 390, 30));
       expect(find.text('60.0 false'), findsOneWidget);
+    });
+
+    testWidgets('it says whether another header lies on top of it', (
+      tester,
+    ) async {
+      final controller = ScrollController();
+      addTearDown(controller.dispose);
+      await show(tester, [
+        const ScalifySliverAppBar(title: 'Shop'),
+        ScalifySliverPersistentHeader(mobileMaxHeight: 60, builder: filled),
+      ], controller: controller);
+      expect(header(tester), const Rect.fromLTWH(0, 200, 390, 60));
+      expect(find.text('0.0 false'), findsOneWidget);
+      controller.jumpTo(500);
+      await tester.pump();
+      // The closed bar is 56 pixels high, and the content of the header starts below it.
+      expect(header(tester), const Rect.fromLTWH(0, 56, 390, 30));
+      expect(find.text('60.0 true'), findsOneWidget);
     });
 
     testWidgets('uses mobileMaxHeight on mobile', (tester) async {
@@ -460,18 +674,9 @@ void main() {
               ),
             ]),
           );
-          for (final window in _windows) {
+          for (final (i, window) in _windows.indexed) {
             await harness.resize(window);
-            final context = tester.element(
-              find.byType(ScalifySliverPersistentHeader),
-            );
-            final expected = context.valueByScreen<double>(
-              mobile: 60,
-              tablet: heights[0],
-              smallDesktop: heights[1],
-              desktop: heights[2],
-              largeDesktop: heights[3],
-            );
+            final expected = _lastGiven([60, ...heights], i);
             expect(
               header(tester).height,
               expected,

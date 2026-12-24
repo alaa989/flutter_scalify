@@ -86,11 +86,22 @@ void main() {
           closeTo(16 * data.scaleFont, 0.01),
           reason: '$harness',
         );
+        // A design as wide as the window, so the text has the size of the design.
         await harness.pumpApp(
           _page([_scaledHeader()]),
           config: ScalifyConfig(designWidth: window.width),
         );
+        expect(
+          harness.fontSizeOf(find.text('scaled')),
+          closeTo(16, 0.01),
+          reason: '$harness, designed for it',
+        );
         await harness.pumpApp(_page([_scaledHeader()]));
+        expect(
+          harness.fontSizeOf(find.text('scaled')),
+          closeTo(16 * data.scaleFont, 0.01),
+          reason: '$harness, once more',
+        );
       }
       harness.expectNoLayoutErrors();
     });
@@ -165,6 +176,7 @@ void main() {
       final controller = ScrollController();
       addTearDown(controller.dispose);
       for (final title in const ['Shop', _english, _arabic]) {
+        var shortened = 0;
         for (final size in const [
           Size(240, 390), _phone, Size(812, 375), Size(5120, 2880), //
         ]) {
@@ -210,6 +222,8 @@ void main() {
                   paragraph.getTransformTo(null).entry(0, 0);
               if (paragraph.didExceedMaxLines) {
                 expect(text.top - 40, lessThan(line + 0.01), reason: reason);
+                expect(paragraph.overflow, TextOverflow.ellipsis);
+                shortened++;
               }
               if (title == 'Shop' && scale < 2) {
                 expect(paragraph.didExceedMaxLines, isFalse, reason: reason);
@@ -225,6 +239,8 @@ void main() {
             controller.jumpTo(0);
           }
         }
+        // So that the dots of the long ones were really checked.
+        if (title != 'Shop') expect(shortened, greaterThan(0), reason: title);
       }
     });
 

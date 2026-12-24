@@ -6,7 +6,7 @@ import 'support/harness.dart';
 
 const _phone = Size(300, 649.6);
 
-/// One window of every class. The UI scale is 1 in none of them.
+/// One window of every class except the watch. The UI scale is 1 in none of them.
 const _windows = <(ScreenType, Size)>[
   (ScreenType.mobile, _phone),
   (ScreenType.tablet, Size(768, 1024)),
@@ -227,7 +227,7 @@ void main() {
     });
 
     testWidgets('a watch has the limits of a phone', (tester) async {
-      final harness = Harness(tester, size: const Size(220, 220));
+      final harness = Harness(tester, size: const Size(200, 200));
       await harness.pumpApp(
         const Align(
           child: ResponsiveConstraints(
@@ -237,13 +237,34 @@ void main() {
             child: SizedBox.expand(key: _child),
           ),
         ),
-        config: const ScalifyConfig(watch: ScalifyWatchConfig()),
       );
-      expect(tester.element(_find).responsiveData.screenType, ScreenType.watch);
-      expect(
-        tester.getSize(_find),
-        within<Size>(distance: 0.001, from: const Size(110, 55)),
-      );
+      void expectLimits(ScreenType type, Size size) {
+        final data = tester.element(_find).responsiveData;
+        expect(data.screenType, type, reason: '$harness');
+        expect(
+          tester.getSize(_find),
+          within<Size>(distance: 0.001, from: size),
+          reason: '$harness',
+        );
+      }
+
+      // Without watch support, this is a very small phone.
+      expectLimits(ScreenType.mobile, const Size(100, 50) * (200 / 375));
+      await harness.setConfig(const ScalifyConfig(watch: ScalifyWatchConfig()));
+      for (final (window, type, size) in const [
+        (Size(180, 180), ScreenType.watch, Size(90, 45)),
+        (Size(192, 192), ScreenType.watch, Size(96, 48)),
+        (Size(200, 200), ScreenType.watch, Size(100, 50)),
+        (Size(213, 213), ScreenType.watch, Size(106.5, 53.25)),
+        (Size(220, 220), ScreenType.watch, Size(110, 55)),
+        (Size(225, 225), ScreenType.watch, Size(112.5, 56.25)),
+        (Size(240, 240), ScreenType.watch, Size(120, 60)),
+        // Too long for a watch.
+        (Size(240, 390), ScreenType.mobile, Size(64, 32)),
+      ]) {
+        await harness.resize(window);
+        expectLimits(type, size);
+      }
     });
 
     for (final direction in TextDirection.values) {

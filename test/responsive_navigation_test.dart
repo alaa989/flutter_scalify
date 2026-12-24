@@ -24,25 +24,6 @@ void main() {
       expect(dest.badge, isNull);
       expect(dest.showInSidebar, isTrue);
     });
-
-    test('showInSidebar defaults to true', () {
-      const dest = NavDestination(icon: _icon, label: 'Home');
-      expect(dest.showInSidebar, isTrue);
-    });
-
-    test('showInSidebar can be set to false', () {
-      const dest = NavDestination(
-        icon: _icon,
-        label: 'Profile',
-        showInSidebar: false,
-      );
-      expect(dest.showInSidebar, isFalse);
-    });
-
-    test('badge can be set', () {
-      const dest = NavDestination(icon: _icon, label: 'Alerts', badge: 5);
-      expect(dest.badge, 5);
-    });
   });
 
   group('ResponsiveNavigation', () {
@@ -101,8 +82,9 @@ void main() {
         );
         for (final label in ['Home', 'Search', 'Alerts']) {
           final text = tester.getRect(find.text(label));
-          expect(text.left, greaterThan(isLtr ? 0 : 1400 - 280));
-          expect(text.right, lessThan(isLtr ? 280 : 1400));
+          // After 8 pixels around the list, 16 in the item, the icon and a gap of 16.
+          expect(isLtr ? text.left : 1400 - text.right, 8 + 16 + 24 + 16);
+          expect(isLtr ? text.right : 1400 - text.left, lessThan(280));
         }
         expect(navigationBars, findsNothing);
         expect(navigationRails, findsNothing);
@@ -155,6 +137,10 @@ void main() {
         NavDestination(icon: _icon, label: 'Profile', showInSidebar: false),
         NavDestination(icon: _icon, label: 'Settings'),
       ];
+      expect(
+        [for (final item in items) item.showInSidebar],
+        [true, false, true],
+      );
       await harness.pumpApp(
         _navigation(items: items, selected: 1, onChanged: tapped.add),
         app: materialApp(),
@@ -265,22 +251,19 @@ void main() {
     });
 
     testWidgets('badge renders on navigation items', (tester) async {
+      const items = [
+        NavDestination(icon: _icon, label: 'none'),
+        NavDestination(icon: _icon, label: 'zero', badge: 0),
+        NavDestination(icon: _icon, label: 'three', badge: 3),
+        NavDestination(icon: _icon, label: 'ninety-nine', badge: 99),
+        NavDestination(icon: _icon, label: 'hundred', badge: 100),
+      ];
+      expect([for (final item in items) item.badge], [null, 0, 3, 99, 100]);
       for (final window in const [
         Size(390, 844), Size(768, 1024), Size(1280, 720), //
       ]) {
         final harness = Harness(tester, size: window);
-        await harness.pumpApp(
-          _navigation(
-            items: const [
-              NavDestination(icon: _icon, label: 'none'),
-              NavDestination(icon: _icon, label: 'zero', badge: 0),
-              NavDestination(icon: _icon, label: 'three', badge: 3),
-              NavDestination(icon: _icon, label: 'ninety-nine', badge: 99),
-              NavDestination(icon: _icon, label: 'hundred', badge: 100),
-            ],
-          ),
-          app: materialApp(),
-        );
+        await harness.pumpApp(_navigation(items: items), app: materialApp());
         // The bar has another icon for a selected destination, hidden.
         final numbers = [
           for (final text in tester.widgetList<Text>(
@@ -368,13 +351,24 @@ void main() {
     });
 
     testWidgets('a watch has a bar', (tester) async {
-      final harness = Harness(tester, size: const Size(200, 200));
-      await harness.pumpApp(
-        _navigation(),
-        config: const ScalifyConfig(watch: ScalifyWatchConfig()),
-        app: materialApp(),
-      );
-      expect(_modeOf(tester), 'bar');
+      // Here every phone has a rail. So does a small window without support for watches.
+      final app = _navigation(railFrom: ScreenType.mobile);
+      for (final side in const [180.0, 192.0, 200.0, 213.0, 225.0, 240.0]) {
+        final harness = Harness(tester, size: Size.square(side));
+        await harness.pumpApp(
+          app,
+          config: const ScalifyConfig(watch: ScalifyWatchConfig()),
+          app: materialApp(),
+        );
+        expect(_modeOf(tester), 'bar', reason: '$side');
+        expect(
+          tester.getRect(find.byKey(_page)),
+          Rect.fromLTRB(0, 0, side, side - 80),
+        );
+        await harness.setConfig(const ScalifyConfig());
+        expect(_modeOf(tester), 'rail', reason: '$side');
+        harness.expectNoLayoutErrors();
+      }
     });
   });
 
@@ -531,17 +525,26 @@ void main() {
             );
             await harness.resize(window);
             // A notch beside it is no space for either of the two.
-            for (final (scale, notch) in const [
-              (1.0, 0.0), (2.0, 0.0), (2.0, 47.0), (1.0, 47.0), (1.0, 0.0), //
+            for (final (scale, notch, direction) in const [
+              (1.0, 0.0, TextDirection.ltr), (2.0, 0.0, TextDirection.ltr), //
+              (2.0, 47.0, TextDirection.ltr), (1.0, 47.0, TextDirection.ltr),
+              (1.0, 47.0, TextDirection.rtl), (2.0, 47.0, TextDirection.rtl),
+              (1.0, 0.0, TextDirection.ltr),
             ]) {
+              await harness.setDirection(direction);
               await harness.setTextScale(scale);
-              await harness.setSafeArea(EdgeInsets.only(left: notch));
+              await harness.setSafeArea(
+                direction == TextDirection.ltr
+                    ? EdgeInsets.only(left: notch)
+                    : EdgeInsets.only(right: notch),
+              );
               await tester.pumpAndSettle();
               harness.expectNoLayoutErrors();
+              // The label is longer than the other half, so the rail takes all of that.
               final page = tester.getRect(find.byKey(_page));
               expect(
                 page.width,
-                greaterThanOrEqualTo((window.width - notch) / 2 - 1),
+                closeTo((window.width - notch) / 2, 0.01),
                 reason: '$harness, extended: $isExtended, notch $notch',
               );
             }
@@ -594,6 +597,8 @@ void main() {
             find.text('Notifications $i'),
           );
           expect(label.didExceedMaxLines, isTrue);
+          expect(label.maxLines, 1);
+          expect(label.overflow, TextOverflow.ellipsis);
           expect(label.size.width, lessThanOrEqualTo(48));
           expect(
             tester.getRect(find.text('Notifications $i')).bottom,
@@ -697,7 +702,11 @@ void main() {
           const EdgeInsets.symmetric(horizontal: 47),
         );
         expect(tester.getRect(navigationBars).height, 80 + 21);
-        expect(tester.getRect(find.byType(Icon).first).left, greaterThan(47));
+        // Four places share what is left between the notches.
+        expect(
+          tester.getCenter(find.byType(Icon).first).dx,
+          closeTo(47 + (812 - 2 * 47) / 4 / 2, 0.01),
+        );
       });
 
       for (final direction in TextDirection.values) {
@@ -1726,6 +1735,62 @@ void main() {
       }
     });
 
+    testWidgets('and both of two navigations in each other', (tester) async {
+      // On the phone, the inner bar is above the outer one, and no system bar is below it. On
+      // the tablet, it is beside the rail, and at the bottom of the window.
+      const systemBar = EdgeInsets.only(bottom: 34);
+      for (final (window, innerBottom, innerHeight) in const [
+        (_phone, 812.0 - 80 - 34, 80.0),
+        (Size(768, 1024), 1024.0, 80.0 + 34),
+      ]) {
+        for (final hasScaffold in [true, false]) {
+          final harness = Harness(tester, size: window);
+          await harness.setSafeArea(systemBar);
+          await harness.pumpApp(
+            KeyedSubtree(
+              key: UniqueKey(),
+              child: _navigation(
+                body: _navigation(railFrom: null, sidebarFrom: null),
+              ),
+            ),
+            app: materialApp(hasScaffold: hasScaffold),
+          );
+          await tester.pump();
+          // The page comes first in the tree, and the navigation around it after that.
+          final inner = navigationBars.first;
+          final outer = window == _phone
+              ? navigationBars.last
+              : navigationRails;
+          final outerRect = tester.getRect(outer);
+          final innerRect = tester.getRect(inner);
+          expect(outerRect.bottom, window.height);
+          expect(innerRect.bottom, innerBottom);
+          expect(innerRect.height, innerHeight);
+          expect(tester.getRect(find.byKey(_page).last).bottom, innerRect.top);
+
+          for (var i = 0; i < 2; i++) {
+            await harness.setKeyboard(336);
+            // Once the inner one knows its place, it is right at once.
+            if (i == 0) await tester.pump();
+            final reason = '$harness, Scaffold: $hasScaffold, round $i';
+            expect(tester.getRect(outer), outerRect, reason: reason);
+            expect(tester.getRect(inner), innerRect, reason: reason);
+            final page = find.byKey(_page).last;
+            expect(
+              tester.getRect(page).bottom -
+                  MediaQuery.viewInsetsOf(tester.element(page)).bottom,
+              window.height - 336,
+              reason: reason,
+            );
+            await harness.setKeyboard(0);
+            expect(tester.getRect(outer), outerRect, reason: reason);
+            expect(tester.getRect(inner), innerRect, reason: reason);
+          }
+          harness.expectNoLayoutErrors();
+        }
+      }
+    });
+
     testWidgets('and builds the navigation for none of its frames', (
       tester,
     ) async {
@@ -1755,7 +1820,18 @@ void main() {
 
   testWidgets('resizing within a class builds no navigation', (tester) async {
     final harness = Harness(tester, size: const Size(400, 800));
-    await harness.pumpApp(_navigation(), app: materialApp());
+    var pages = 0;
+    await harness.pumpApp(
+      _navigation(
+        body: Builder(
+          builder: (context) {
+            pages++;
+            return const SizedBox();
+          },
+        ),
+      ),
+      app: materialApp(),
+    );
     for (final (from, to) in const [
       (Size(400, 800), Size(560, 700)),
       (Size(700, 800), Size(880, 900)),
@@ -1763,8 +1839,12 @@ void main() {
     ]) {
       await harness.resize(from);
       await tester.pump();
+      pages = 0;
       final builds = await RebuildCounter.during(() => harness.resize(to));
       expect(builds.ofType(ResponsiveNavigation), 0, reason: '$from to $to');
+      // Every bar, rail and sidebar has icons, and makes new ones whenever it is built.
+      expect(builds.ofType(Icon), 0, reason: '$from to $to');
+      expect(pages, 0, reason: '$from to $to');
     }
   });
 }

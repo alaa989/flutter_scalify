@@ -104,6 +104,7 @@ void main() {
         const Offset(700, -20), //
         const Offset(-90, -900), const Offset(0, 0), const Offset(60, 200),
       ];
+      var moved = 0;
       for (final window in [
         ..._windows,
         ..._windows.reversed,
@@ -121,18 +122,91 @@ void main() {
             reason: '$panel in $window',
           );
           if (window.shortestSide < 20) continue;
-          await tester.dragFrom(
-            panel.center,
-            move,
-            touchSlopX: 0,
-            touchSlopY: 0,
-          );
+          await tester.dragFrom(panel.center, move);
           await tester.pump();
           harness.expectNoLayoutErrors();
+          if (_panelOf(tester) != panel) moved++;
         }
       }
+      // In the smallest windows it fills everything, and one of the moves is none.
+      expect(moved, greaterThan(100));
     });
   }
+
+  testWidgets('T33 straight up, down or aside, it follows the finger', (
+    tester,
+  ) async {
+    final harness = Harness(tester, size: const Size(800, 600));
+    await harness.pumpWidget(_App(harness, _Place.belowTheApp));
+    final start = _panelOf(tester);
+    final finger = await tester.startGesture(start.center);
+    // Away from the edges first, where it can go in every direction. The first pixels only
+    // tell a drag from a tap.
+    await finger.moveBy(const Offset(-20, 20));
+    await finger.moveBy(const Offset(-200, 200));
+    await tester.pump();
+    var place = start.shift(const Offset(-200, 200));
+    expect(_panelOf(tester), place);
+    for (final by in const [
+      Offset(0, 60), Offset(0, -90), Offset(70, 0), Offset(-40, 0), //
+    ]) {
+      await finger.moveBy(by);
+      await tester.pump();
+      place = place.shift(by);
+      expect(_panelOf(tester), place, reason: '$by');
+    }
+    await finger.up();
+  });
+
+  testWidgets('T33 in a part of the window, it shows the data of that', (
+    tester,
+  ) async {
+    final harness = Harness(tester, size: const Size(1280, 720));
+    const panel = ScalifyDebugOverlay(child: SizedBox.expand());
+    for (final (name, part, title, rows) in const [
+      (
+        'a section',
+        Align(
+          child: SizedBox(
+            width: 700,
+            height: 400,
+            child: ScalifySection(child: panel),
+          ),
+        ),
+        'TABLET',
+        {
+          'Size': '700 × 400',
+          'UI': '×1.067',
+          'Font': '×1.067',
+          'Width': '×1.333',
+          'Height': '×0.853',
+          'Updates': '0',
+        },
+      ),
+      (
+        'a limiter',
+        AppWidthLimiter(maxWidth: 700, child: panel),
+        'TABLET',
+        {
+          'Size': '700 × 720',
+          'UI': '×1.282',
+          'Font': '×1.243',
+          'Width': '×1.603',
+          'Height': '×1.026',
+          'Updates': '0',
+        },
+      ),
+    ]) {
+      await harness.pumpApp(
+        KeyedSubtree(key: ValueKey(name), child: part),
+        app: materialApp(),
+      );
+      await tester.pump();
+      _expectRows(tester, rows);
+      expect(find.text(title), findsOneWidget, reason: name);
+      harness.expectNoLayoutErrors();
+    }
+  });
 
   testWidgets('T33 a drag moves it with the finger, and stops at the edges', (
     tester,

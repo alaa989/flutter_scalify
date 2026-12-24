@@ -61,25 +61,66 @@ void main() {
   ) async {
     final harness = Harness(tester, size: const Size(375, 812));
     const windows = [
-      (ScreenType.mobile, 599.0),
-      (ScreenType.tablet, 600.0),
-      (ScreenType.tablet, 899.0),
-      (ScreenType.smallDesktop, 900.0),
-      (ScreenType.desktop, 1200.0),
-      (ScreenType.largeDesktop, 1800.0),
+      (ScreenType.watch, Size(200, 200)),
+      (ScreenType.mobile, Size(240, 390)),
+      (ScreenType.mobile, Size(599, 800)),
+      (ScreenType.tablet, Size(600, 800)),
+      (ScreenType.tablet, Size(899, 800)),
+      (ScreenType.smallDesktop, Size(900, 800)),
+      (ScreenType.desktop, Size(1200, 800)),
+      (ScreenType.largeDesktop, Size(1800, 800)),
     ];
     for (final switchOn in ScreenType.values) {
       await harness.pumpApp(
         ResponsiveFlex(switchOn: switchOn, children: _boxes),
+        config: const ScalifyConfig(watch: ScalifyWatchConfig()),
       );
-      for (final (type, width) in windows) {
-        await harness.resize(Size(width, 800));
+      for (final (type, window) in windows) {
+        await harness.resize(window);
         _expectOrder(
           tester,
           isColumn: type.index <= switchOn.index,
           reason: 'switchOn $switchOn, $harness',
         );
       }
+    }
+    harness.expectNoLayoutErrors();
+  });
+
+  testWidgets('T13 a watch has a column too, also with switchOn for watches', (
+    tester,
+  ) async {
+    const watches = ScalifyConfig(watch: ScalifyWatchConfig());
+    final harness = Harness(tester, size: const Size(200, 200));
+    for (final (flex, onPhone) in const [
+      (ResponsiveFlex(spacing: 10, children: _boxes), true),
+      (
+        ResponsiveFlex(
+          switchOn: ScreenType.watch,
+          spacing: 10,
+          children: _boxes,
+        ),
+        false,
+      ),
+    ]) {
+      await harness.pumpApp(flex, config: watches);
+      for (final (window, isColumn, gap) in [
+        (const Size(180, 180), true, 9.0),
+        (const Size(192, 192), true, 9.6),
+        (const Size(200, 200), true, 10.0),
+        (const Size(213, 213), true, 10.65),
+        (const Size(225, 225), true, 11.25),
+        (const Size(240, 240), true, 12.0),
+        // Too long for a watch.
+        (const Size(240, 390), onPhone, 6.4),
+      ]) {
+        await harness.resize(window);
+        _expectOrder(tester, isColumn: isColumn, gap: gap, reason: '$harness');
+      }
+      // Without watch support, it is a very small phone.
+      await harness.setConfig(const ScalifyConfig());
+      await harness.resize(const Size(200, 200));
+      _expectOrder(tester, isColumn: onPhone, gap: 10 * 200 / 375);
     }
     harness.expectNoLayoutErrors();
   });
@@ -127,22 +168,27 @@ void main() {
         '${isRtl ? 'Arabic' : 'English'}', (tester) async {
       final harness = Harness(tester, size: const Size(375, 812));
       await harness.setDirection(direction);
-      for (final flip in [true, false]) {
-        await harness.pumpApp(
-          SizedBox.expand(
-            child: ResponsiveFlex(
-              flipOnRtl: flip,
-              colCrossAxisAlignment: CrossAxisAlignment.start,
-              children: _boxes,
+      for (final (alignment, isOnTheLeft) in [
+        (CrossAxisAlignment.start, !isRtl),
+        (CrossAxisAlignment.end, isRtl),
+      ]) {
+        for (final flip in [true, false]) {
+          await harness.pumpApp(
+            SizedBox.expand(
+              child: ResponsiveFlex(
+                flipOnRtl: flip,
+                colCrossAxisAlignment: alignment,
+                children: _boxes,
+              ),
             ),
-          ),
-        );
-        for (final box in ['A', 'B', 'C']) {
-          expect(
-            tester.getTopLeft(find.byKey(Key(box))).dx,
-            isRtl ? 375 - 50 : 0,
-            reason: '$box, flipOnRtl $flip',
           );
+          for (final box in ['A', 'B', 'C']) {
+            expect(
+              tester.getTopLeft(find.byKey(Key(box))).dx,
+              isOnTheLeft ? 0 : 375 - 50,
+              reason: '$box, $alignment, flipOnRtl $flip',
+            );
+          }
         }
       }
     });

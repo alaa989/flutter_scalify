@@ -148,7 +148,13 @@ void main() {
             closeTo(area.bottom - inside.bottom - 80, 1e-6),
             reason: reason,
           );
-          expect(icon.top - bar.top, closeTo(12 + 4 + 0, 16), reason: reason);
+          // The icon and its label are in the middle of the 80 pixels: 32 for the mark around
+          // the icon, and 20 below it. The icon itself has 24 of the 32.
+          expect(
+            icon.top - bar.top,
+            closeTo((80 - 32 - 20) / 2 + (32 - 24) / 2, 0.1),
+            reason: reason,
+          );
           expected = Rect.fromLTRB(area.left, area.top, area.right, bar.top);
           if (keyboard > window.height - bar.top) covered++;
         } else {
@@ -226,6 +232,7 @@ void main() {
   testWidgets('a keyboard covers the bar in all kinds of parents', (
     tester,
   ) async {
+    final checked = {for (final kind in _Parent.values) kind: 0};
     for (var page = _first; page < _first + _pages; page++) {
       final random = Random(page);
       final kind = _Parent.values[page % _Parent.values.length];
@@ -357,9 +364,16 @@ void main() {
         } else {
           expect(body.bottom, closeTo(top, 1e-6), reason: reason);
         }
+        if (keyboard > 0) checked[kind] = checked[kind]! + 1;
       }
       await harness.setKeyboard(0);
     }
+    // Each kind really was there with a keyboard, twice for each of its pages on average.
+    expect(
+      checked.values,
+      everyElement(greaterThanOrEqualTo(_pages ~/ _Parent.values.length * 2)),
+      reason: '$checked',
+    );
   });
 
   testWidgets('the transition shows every widget once, and the right one', (

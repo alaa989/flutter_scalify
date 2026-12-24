@@ -157,7 +157,8 @@ void main() {
 
     final drawn = _paragraph(tester);
     expect(drawn.locale, const Locale('ar'));
-    expect(painters, isNotEmpty);
+    // One belongs to the drawn text. The other one has measured it.
+    expect(painters, hasLength(2));
     for (final painter in painters) {
       expect(painter.locale, drawn.locale);
       expect(painter.textDirection, TextDirection.rtl);

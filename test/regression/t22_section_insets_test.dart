@@ -17,6 +17,64 @@ import '../support/harness.dart';
 // its own frame.
 
 void main() {
+  testWidgets(
+    'T22 in a list that scrolls sideways, a section knows its top and bottom',
+    (tester) async {
+      final harness = Harness(tester, size: const Size(390, 844));
+      await harness.setSafeArea(const EdgeInsets.fromLTRB(20, 47, 24, 34));
+      for (final (above, below, top, bottom) in const [
+        (0.0, 0.0, 47.0, 34.0),
+        (30.0, 0.0, 17.0, 34.0),
+        (100.0, 10.0, 0.0, 24.0),
+        (100.0, 50.0, 0.0, 0.0),
+      ]) {
+        final seen = <int, EdgeInsets>{};
+        final controller = ScrollController();
+        addTearDown(controller.dispose);
+        await harness.pumpApp(
+          Column(
+            key: ValueKey((above, below)),
+            children: [
+              SizedBox(height: above),
+              Expanded(
+                child: ListView(
+                  controller: controller,
+                  scrollDirection: Axis.horizontal,
+                  // Otherwise the list itself keeps clear of the sides.
+                  padding: EdgeInsets.zero,
+                  children: [
+                    for (var i = 0; i < 4; i++)
+                      SizedBox(
+                        width: 300,
+                        child: ScalifySection(
+                          child: Builder(
+                            builder: (context) {
+                              seen[i] = MediaQuery.paddingOf(context);
+                              return const SizedBox();
+                            },
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              SizedBox(height: below),
+            ],
+          ),
+        );
+        await tester.pump();
+        // To the left and the right it can be anywhere, so there it hears of everything.
+        final expected = EdgeInsets.fromLTRB(20, top, 24, bottom);
+        expect(seen[0], expected, reason: '$above above, $below below');
+        controller.jumpTo(controller.position.maxScrollExtent);
+        await tester.pump();
+        await tester.pump();
+        expect(seen[3], expected);
+      }
+      harness.expectNoLayoutErrors();
+    },
+  );
+
   testWidgets('T22 panes side by side keep only the cutout on their own side', (
     tester,
   ) async {
@@ -859,12 +917,14 @@ void main() {
     // that is as large as they are, so each of them would move the other one.
     final harness = Harness(tester, size: const Size(600, 700));
     await harness.setSafeArea(const EdgeInsets.fromLTRB(47, 47, 0, 0));
-    Widget reacting(Size Function(EdgeInsets padding) size) => ScalifySection(
-      child: Builder(
-        builder: (context) =>
-            SizedBox.fromSize(size: size(MediaQuery.paddingOf(context))),
-      ),
-    );
+    Widget reacting(String name, Size Function(EdgeInsets padding) size) =>
+        ScalifySection(
+          child: Builder(
+            key: Key(name),
+            builder: (context) =>
+                SizedBox.fromSize(size: size(MediaQuery.paddingOf(context))),
+          ),
+        );
     await _show(
       harness,
       Align(
@@ -876,11 +936,17 @@ void main() {
               children: [
                 SizedBox(
                   width: 100,
-                  child: reacting((p) => Size(100, p.left > 0 ? 200 : 60)),
+                  child: reacting(
+                    'narrow',
+                    (p) => Size(100, p.left > 0 ? 200 : 60),
+                  ),
                 ),
                 SizedBox(
                   height: 50,
-                  child: reacting((p) => Size(p.top > 0 ? 100 : 600, 50)),
+                  child: reacting(
+                    'low',
+                    (p) => Size(p.top > 0 ? 100 : 600, 50),
+                  ),
                 ),
               ],
             ),
@@ -893,6 +959,11 @@ void main() {
       expect(tester.binding.hasScheduledFrame, false, reason: 'frame $frame');
       await tester.pump();
     }
+    // The stack begins at the left edge, so the narrow one hears of that inset. The low
+    // one is in the middle of 200 pixels, 75 from the top.
+    Rect rect(String name) => tester.getRect(find.byKey(Key(name)));
+    expect(rect('narrow'), const Rect.fromLTWH(250, 0, 100, 200));
+    expect(rect('low'), const Rect.fromLTWH(0, 75, 600, 50));
     harness.expectNoLayoutErrors();
   });
 
@@ -2256,7 +2327,11 @@ void main() {
       // The same phone: folded, open, in a split screen, and rotated.
       final harness = Harness(tester, size: const Size(360, 800));
       await _show(harness, const _Panes(['left', 'right']));
-      final state = tester.stateList<_ContentState>(find.byType(_Content));
+      // A list, because Flutter only looks for them once somebody asks.
+      final states = tester
+          .stateList<_ContentState>(find.byType(_Content))
+          .toList();
+      expect(states, hasLength(2));
 
       for (final (size, ui, isShort) in const [
         (Size(673, 841), 1.275, false),
@@ -2277,7 +2352,7 @@ void main() {
         }
         expect(
           tester.stateList<_ContentState>(find.byType(_Content)),
-          state,
+          states,
           reason: '$harness',
         );
       }

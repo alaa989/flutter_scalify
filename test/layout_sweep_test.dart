@@ -5,10 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support/harness.dart';
 
-// One shop page with every layout widget, in every window from the smallest phone to 5K:
-// left-to-right and right-to-left, with text from 1.0× to 2.0×, and the same page once more
-// in a section beside a sidebar. Whatever changes, nothing overflows, everything follows the
-// window or section that it is in, and the page keeps its state.
+// One shop page with every layout widget, in every window from the smallest phone to 5K and
+// on watches: left-to-right and right-to-left, with text from 1.0× to 2.0×. Everywhere but
+// on a watch, the same page is also in a section beside a sidebar, and in a limiter.
+// Whatever changes, nothing overflows, everything follows the window, section or limiter
+// that it is in, and the page keeps its state.
 
 const _windows = <Size>[
   Size(240, 390), Size(240, 427), Size(320, 568), Size(375, 812), //
@@ -25,6 +26,34 @@ const _textSizes = <TextScaler>[
   AndroidTextScaler.at200,
 ];
 
+/// Where the page is.
+enum _Place {
+  window,
+  section,
+  limiter;
+
+  /// How wide the page is in a window of this width.
+  double widthIn(double window) => switch (this) {
+    _Place.window => window,
+    _Place.section => window * 3 / 4,
+    // At least 16 stay free on both sides.
+    _Place.limiter =>
+      window <= 1000 ? window : (window - 32).clamp(0, 1000).toDouble(),
+  };
+
+  Widget around(Widget page) => switch (this) {
+    _Place.window => page,
+    _Place.section => Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Spacer(),
+        Expanded(flex: 3, child: ScalifySection(child: page)),
+      ],
+    ),
+    _Place.limiter => AppWidthLimiter(maxWidth: 1000, child: page),
+  };
+}
+
 const _english = [
   'Everything for the kitchen', 'Kitchen', //
   'Handmade bowls, pans and knives from small workshops, delivered in three days',
@@ -39,25 +68,15 @@ const _arabic = [
 void main() {
   for (final direction in TextDirection.values) {
     final isRtl = direction == TextDirection.rtl;
-    for (final hasSidebar in [false, true]) {
+    for (final place in _Place.values) {
       testWidgets(
         'every layout widget in every window, ${isRtl ? 'Arabic' : 'English'}'
-        '${hasSidebar ? ', in a section' : ''}',
+        '${place == _Place.window ? '' : ', in a ${place.name}'}',
         (tester) async {
           final harness = Harness(tester, size: _windows.first);
           await harness.setDirection(direction);
           final page = _Page(texts: isRtl ? _arabic : _english);
-          await harness.pumpApp(
-            hasSidebar
-                ? Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const Spacer(),
-                      Expanded(flex: 3, child: ScalifySection(child: page)),
-                    ],
-                  )
-                : page,
-          );
+          await harness.pumpApp(place.around(page));
           final check = _PageChecker(tester, harness, isRtl: isRtl);
           await check.useStepper();
 
@@ -65,20 +84,11 @@ void main() {
           for (final window in [..._windows, ..._windows.reversed]) {
             await harness.resize(window);
             for (final scaler in _textSizes) {
-              if (scaler is AndroidTextScaler) {
-                await harness.setTextScaler(scaler);
-              } else {
-                await harness.setTextScale(scaler.scale(1));
-              }
+              await _setText(harness, scaler);
               harness.expectNoLayoutErrors();
-              final width = hasSidebar ? window.width * 3 / 4 : window.width;
               check
-                ..expectScope(Size(width, window.height))
-                ..expectFlex()
-                ..expectText(scaler)
-                ..expectGrids()
-                ..expectConstraints()
-                ..expectChoices()
+                ..expectScope(Size(place.widthIn(window.width), window.height))
+                ..expectPage(scaler)
                 ..expectState();
               checks++;
             }
@@ -87,6 +97,50 @@ void main() {
         },
       );
     }
+
+    testWidgets('every layout widget on a watch, and on phones as small, '
+        '${isRtl ? 'Arabic' : 'English'}', (tester) async {
+      const watches = ScalifyConfig(watch: ScalifyWatchConfig());
+      final harness = Harness(tester, size: const Size(200, 200));
+      await harness.setDirection(direction);
+      await harness.pumpApp(
+        _Page(texts: isRtl ? _arabic : _english),
+        config: watches,
+      );
+      final check = _PageChecker(tester, harness, isRtl: isRtl);
+      await check.useStepper();
+      for (final (config, window, type, scale) in const [
+        (watches, Size(180, 180), ScreenType.watch, 0.9),
+        (watches, Size(192, 192), ScreenType.watch, 0.96),
+        (watches, Size(200, 200), ScreenType.watch, 1.0),
+        (watches, Size(213, 213), ScreenType.watch, 1.065),
+        (watches, Size(225, 225), ScreenType.watch, 1.125),
+        (watches, Size(240, 240), ScreenType.watch, 1.2),
+        // Too long for a watch.
+        (watches, Size(240, 390), ScreenType.mobile, 0.64),
+        (watches, Size(240, 427), ScreenType.mobile, 0.64),
+        // Without watch support, there are no watches.
+        (ScalifyConfig(), Size(200, 200), ScreenType.mobile, 200 / 375),
+        (ScalifyConfig(), Size(240, 240), ScreenType.mobile, 0.64),
+        (watches, Size(200, 200), ScreenType.watch, 1.0),
+      ]) {
+        await harness.setConfig(config);
+        await harness.resize(window);
+        for (final scaler in _textSizes) {
+          await _setText(harness, scaler);
+          harness.expectNoLayoutErrors();
+          check
+            ..isWatch = type == ScreenType.watch
+            ..expectScope(window, config: config);
+          final page = tester.element(find.byKey(const Key('page')));
+          expect(page.responsiveData.screenType, type, reason: '$harness');
+          expect(page.responsiveData.scaleFactor, closeTo(scale, 0.0001));
+          check
+            ..expectPage(scaler)
+            ..expectState();
+        }
+      }
+    });
 
     testWidgets('windows without a usable size break nothing, '
         '${isRtl ? 'Arabic' : 'English'}', (tester) async {
@@ -110,11 +164,7 @@ void main() {
       await harness.setTextScale(1);
       check
         ..expectScope(const Size(375, 812))
-        ..expectFlex()
-        ..expectText(TextScaler.noScaling)
-        ..expectGrids()
-        ..expectConstraints()
-        ..expectChoices();
+        ..expectPage(TextScaler.noScaling);
     });
 
     testWidgets(
@@ -132,11 +182,7 @@ void main() {
           harness.expectNoLayoutErrors();
           check
             ..expectScope(window)
-            ..expectFlex()
-            ..expectText(TextScaler.noScaling)
-            ..expectGrids()
-            ..expectConstraints()
-            ..expectChoices()
+            ..expectPage(TextScaler.noScaling)
             ..expectState();
         }
       },
@@ -144,12 +190,20 @@ void main() {
   }
 }
 
+Future<void> _setText(Harness harness, TextScaler scaler) =>
+    scaler is AndroidTextScaler
+    ? harness.setTextScaler(scaler)
+    : harness.setTextScale(scaler.scale(1));
+
 class _PageChecker {
   _PageChecker(this.tester, this.harness, {required this.isRtl});
 
   final WidgetTester tester;
   final Harness harness;
   final bool isRtl;
+
+  /// Whether the window has to count as a watch.
+  bool isWatch = false;
 
   /// The data that the page has to follow.
   late ResponsiveData _data;
@@ -193,8 +247,8 @@ class _PageChecker {
     await tester.pump();
   }
 
-  void expectScope(Size size) {
-    _data = ResponsiveData.maybeFromSize(size, const ScalifyConfig())!;
+  void expectScope(Size size, {ScalifyConfig config = const ScalifyConfig()}) {
+    _data = ResponsiveData.maybeFromSize(size, config)!;
     final context = tester.element(find.byKey(const Key('page')));
     expect(
       context.responsiveData.size,
@@ -202,6 +256,17 @@ class _PageChecker {
       reason: '$harness',
     );
     expect(_rect('page').width, closeTo(size.width, 0.001));
+  }
+
+  /// Everything on the page, in the space of the last [expectScope].
+  void expectPage(TextScaler scaler) {
+    expectFlex();
+    expectText(scaler);
+    expectGrids();
+    expectWrap();
+    expectConstraints();
+    expectChoices();
+    expectBox();
   }
 
   /// A row from 600 on, in the reading direction, and a column below that.
@@ -221,14 +286,17 @@ class _PageChecker {
     final largest = 28 * _data.scaleFont;
     final size = title.text.style!.fontSize!;
     expect(size, inInclusiveRange(9, largest + 0.001), reason: '$harness');
-    if (title.didExceedMaxLines) expect(size, 9, reason: '$harness');
-    if (size < largest - 0.001 && size > 9) {
-      // It only shrinks as far as it has to: with half a pixel more, a letter too many.
-      final letters = title.text.toPlainText().length;
+    if (title.didExceedMaxLines) {
+      expect(size, 9, reason: '$harness');
+    } else if (size < largest - 0.001) {
+      // It only shrinks as far as it has to: half a pixel larger, which is one step, the
+      // line would be too wide.
+      final wider =
+          title.textSize.width * scaler.scale(size + 0.5) / scaler.scale(size);
       expect(
-        title.textSize.width + scaler.scale(size + 0.5) * letters,
+        wider,
         greaterThan(title.constraints.maxWidth),
-        reason: '$harness',
+        reason: '$harness, drawn at $size of $largest',
       );
     }
     // The short one below 600.
@@ -267,6 +335,28 @@ class _PageChecker {
     expect((width - gap * count) / (count + 1), lessThan(least));
   }
 
+  /// As many side by side as fit, from where a line starts, with exactly these gaps.
+  void expectWrap() {
+    final wrap = _rect('wrap');
+    final scale = _data.scaleFactor;
+    // Each chip is 70 wide with a gap of 10, and 20 high with a gap of 6.
+    final inLine = ((wrap.width / scale + 10) / 80).floor().clamp(1, 8);
+    for (var i = 0; i < 8; i++) {
+      final chip = _rect('chip $i');
+      final reason = '$harness, chip $i, $inLine in a line';
+      expect(
+        _start(chip) - _start(wrap),
+        closeTo(i % inLine * 80 * scale, 0.001),
+        reason: reason,
+      );
+      expect(
+        chip.top - wrap.top,
+        closeTo(i ~/ inLine * 26 * scale, 0.001),
+        reason: reason,
+      );
+    }
+  }
+
   void expectConstraints() {
     final width = switch (_data.width) {
       < 600 => 150,
@@ -285,7 +375,7 @@ class _PageChecker {
   /// What depends on the class, the orientation and the width of a container.
   void expectChoices() {
     final reason = '$harness';
-    final isPhone = _data.width < 600;
+    final isPhone = _data.width < 600 && !isWatch;
     expect(_isShown('hint'), isPhone, reason: reason);
     final isWide = _data.width > _data.height;
     expect(_isShown('wide'), isWide, reason: reason);
@@ -306,6 +396,16 @@ class _PageChecker {
       _paragraph('class').text.toPlainText(),
       _data.screenType.name,
       reason: reason,
+    );
+  }
+
+  /// A quarter of the card, and a fifth as high as wide.
+  void expectBox() {
+    final card = _rect('card').width;
+    expect(
+      _rect('box').size,
+      within<Size>(distance: 0.001, from: Size(card / 4, card / 20)),
+      reason: '$harness',
     );
   }
 
@@ -377,6 +477,19 @@ class _Page extends StatelessWidget {
                         minFontSize: 6,
                         maxLines: 2,
                       ),
+                    ),
+                ],
+              ),
+              ResponsiveWrap(
+                key: const Key('wrap'),
+                spacing: 10,
+                runSpacing: 6,
+                children: [
+                  for (var i = 0; i < 8; i++)
+                    SizedBox(
+                      key: Key('chip $i'),
+                      width: context.s(70),
+                      height: context.s(20),
                     ),
                 ],
               ),
@@ -487,6 +600,11 @@ class _Card extends StatelessWidget {
         breakpoints: [300],
         xs: SizedBox(key: Key('small'), height: 10),
         sm: SizedBox(key: Key('large'), height: 20),
+      ),
+      ScalifyBox(
+        referenceWidth: 200,
+        builder: (context, ls) =>
+            SizedBox(key: const Key('box'), width: ls.w(50), height: ls.h(10)),
       ),
     ],
   );

@@ -148,7 +148,7 @@ void main() {
     tester,
   ) async {
     final harness = Harness(tester, size: _design);
-    // 1 to 5 stand for the classes from mobile to large desktop, 6 for a watch.
+    // For the classes from mobile to large desktop. No given number is a default as well.
     const defaults = [2, 3, 4, 4, 5];
     const given = [6, 7, 8, 9, 10];
     for (final (type, window) in _windows.indexed) {
@@ -168,17 +168,26 @@ void main() {
             children: _tiles,
           ),
         );
+        // The last one that is given, up to this class.
+        final nearest = counts.take(type + 1).nonNulls.lastOrNull;
+        expect(
+          _columnsOf(tester),
+          nearest ?? defaults[type],
+          reason: '$harness, $counts',
+        );
+        // The method of the context follows the same rule.
         final context = tester.element(find.byType(ResponsiveGrid));
-        final expected =
-            context.valueByScreen<int?>(
-              mobile: counts[0],
-              tablet: counts[1],
-              smallDesktop: counts[2],
-              desktop: counts[3],
-              largeDesktop: counts[4],
-            ) ??
-            defaults[type];
-        expect(_columnsOf(tester), expected, reason: '$harness, $counts');
+        expect(
+          context.valueByScreen<int?>(
+            mobile: counts[0],
+            tablet: counts[1],
+            smallDesktop: counts[2],
+            desktop: counts[3],
+            largeDesktop: counts[4],
+          ),
+          nearest,
+          reason: '$harness, $counts',
+        );
       }
     }
     harness.expectNoLayoutErrors();
@@ -187,17 +196,37 @@ void main() {
   testWidgets('T12 a watch without a count of its own has that of a phone', (
     tester,
   ) async {
+    const watches = ScalifyConfig(watch: ScalifyWatchConfig());
     final harness = Harness(tester, size: const Size(200, 200));
-    for (final (watch, mobile, columns) in const [
-      (null, null, 1),
-      (null, 3, 3),
-      (2, 3, 2),
+    for (final (watch, mobile, columns, onPhone) in const [
+      (null, null, 1, 2),
+      (null, 3, 3, 3),
+      (2, 3, 2, 3),
     ]) {
       await harness.pumpApp(
         ResponsiveGrid(watch: watch, mobile: mobile, children: _tiles),
-        config: const ScalifyConfig(watch: ScalifyWatchConfig()),
+        config: watches,
       );
-      expect(_columnsOf(tester), columns, reason: '$watch, $mobile');
+      for (final (window, scale) in const [
+        (Size(180, 180), 0.9), (Size(192, 192), 0.96), //
+        (Size(213, 213), 1.065), (Size(225, 225), 1.125),
+        (Size(240, 240), 1.2), (Size(200, 200), 1.0),
+      ]) {
+        await harness.resize(window);
+        final reason = '$harness, $watch, $mobile';
+        expect(_columnsOf(tester), columns, reason: reason);
+        expect(
+          tester.getSize(find.byKey(const Key('tile 0'))).width,
+          closeTo((window.width - 10 * scale * (columns - 1)) / columns, 0.001),
+          reason: reason,
+        );
+      }
+      // Too long for a watch, or without watch support: a phone.
+      await harness.resize(const Size(240, 390));
+      expect(_columnsOf(tester), onPhone, reason: '240×390, $watch, $mobile');
+      await harness.resize(const Size(200, 200));
+      await harness.setConfig(const ScalifyConfig());
+      expect(_columnsOf(tester), onPhone, reason: 'phone, $watch, $mobile');
       // Its shape makes it a watch, however narrow the grid is.
       await harness.pumpApp(
         Align(
@@ -211,7 +240,7 @@ void main() {
             ),
           ),
         ),
-        config: const ScalifyConfig(watch: ScalifyWatchConfig()),
+        config: watches,
       );
       expect(_columnsOf(tester), columns, reason: 'narrow, $watch, $mobile');
     }
@@ -348,16 +377,25 @@ void main() {
     final harness = Harness(tester, size: const Size(3840, 2160));
     final width = ValueNotifier<double>(500);
     addTearDown(width.dispose);
-    for (final grid in [
-      ResponsiveGrid(
-        followParentWidth: true,
-        itemCount: 40,
-        itemBuilder: (context, i) => _Tile(key: Key('tile $i')),
+    for (final (grid, columnsAt500, columnsAt1300) in [
+      (
+        ResponsiveGrid(
+          followParentWidth: true,
+          itemCount: 40,
+          itemBuilder: (context, i) => _Tile(key: Key('tile $i')),
+        ),
+        2,
+        4,
       ),
-      ResponsiveGrid(
-        minItemWidth: 100,
-        itemCount: 40,
-        itemBuilder: (context, i) => _Tile(key: Key('tile $i')),
+      (
+        // 100 is 151.8 in this window, and the gap is 15.2.
+        ResponsiveGrid(
+          minItemWidth: 100,
+          itemCount: 40,
+          itemBuilder: (context, i) => _Tile(key: Key('tile $i')),
+        ),
+        3,
+        7,
       ),
     ]) {
       width.value = 500;
@@ -371,7 +409,7 @@ void main() {
           ),
         ),
       );
-      final before = _columnsOf(tester);
+      expect(_columnsOf(tester), columnsAt500);
       final state = tester.state(find.byKey(const Key('tile 0')));
       final builds = await RebuildCounter.during(() async {
         for (final next in const <double>[501, 560, 598]) {
@@ -384,7 +422,7 @@ void main() {
 
       width.value = 1300;
       await tester.pump();
-      expect(_columnsOf(tester), greaterThan(before));
+      expect(_columnsOf(tester), columnsAt1300);
       expect(tester.state(find.byKey(const Key('tile 0'))), same(state));
     }
     harness.expectNoLayoutErrors();
@@ -598,9 +636,23 @@ void main() {
     await harness.resize(_design);
     _expectGrid(tester, columns: 2, width: 182.5, gap: 10, runGap: 10);
 
+    final width = ValueNotifier<double>(0);
+    addTearDown(width.dispose);
     await harness.pumpApp(
-      Align(child: SizedBox(width: 0, child: _grid(min: 150))),
+      Align(
+        child: ValueListenableBuilder(
+          valueListenable: width,
+          builder: (context, width, child) =>
+              SizedBox(width: width, child: child),
+          child: _grid(min: 150),
+        ),
+      ),
     );
+    harness.expectNoLayoutErrors();
+    // Once there is a width, the grid is as if there had always been one.
+    width.value = 375;
+    await tester.pump();
+    _expectGrid(tester, columns: 2, width: 182.5, gap: 10, runGap: 10);
     harness.expectNoLayoutErrors();
   });
 }

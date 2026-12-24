@@ -7,8 +7,9 @@ import 'support/harness.dart';
 
 const _phone = Size(300, 649.6);
 
-/// One window of every class.
+/// One window of every class, with watch support on.
 const _windows = <(ScreenType, Size)>[
+  (ScreenType.watch, Size(200, 200)),
   (ScreenType.mobile, _phone),
   (ScreenType.tablet, Size(768, 1024)),
   (ScreenType.smallDesktop, Size(1024, 768)),
@@ -49,6 +50,7 @@ void main() {
         tester,
         hiddenOn: const [ScreenType.mobile, ScreenType.desktop],
         const {
+          ScreenType.watch,
           ScreenType.tablet,
           ScreenType.smallDesktop,
           ScreenType.largeDesktop,
@@ -62,12 +64,63 @@ void main() {
       await _expectShownOn(
         tester,
         hiddenOn: const [ScreenType.watch],
-        {for (final (type, _) in _windows) type},
+        const {
+          ScreenType.mobile,
+          ScreenType.tablet,
+          ScreenType.smallDesktop,
+          ScreenType.desktop,
+          ScreenType.largeDesktop,
+        },
       );
     });
 
     testWidgets('shows content when no filter specified', (tester) async {
-      await _expectShownOn(tester, {for (final (type, _) in _windows) type});
+      await _expectShownOn(tester, ScreenType.values.toSet());
+    });
+
+    testWidgets('a watch is no phone, but only with watch support', (
+      tester,
+    ) async {
+      final harness = Harness(tester, size: const Size(200, 200));
+      void expectClass({required bool isWatch}) {
+        expect(
+          [
+            for (final text in tester.widgetList<Text>(find.byType(Text)))
+              text.data,
+          ],
+          [
+            if (isWatch) 'on watches' else 'not on watches',
+            if (!isWatch) 'on phones',
+          ],
+          reason: '$harness',
+        );
+      }
+
+      await harness.pumpApp(
+        const Column(
+          children: [
+            ResponsiveVisibility(
+              hiddenOn: [ScreenType.watch],
+              replacement: Text('on watches'),
+              child: Text('not on watches'),
+            ),
+            ResponsiveVisibility(
+              visibleOn: [ScreenType.mobile],
+              child: Text('on phones'),
+            ),
+          ],
+        ),
+      );
+      expectClass(isWatch: false);
+      await harness.setConfig(const ScalifyConfig(watch: ScalifyWatchConfig()));
+      for (final side in const <double>[180, 192, 200, 213, 225, 240]) {
+        await harness.resize(Size.square(side));
+        expectClass(isWatch: true);
+      }
+      // Too long for a watch.
+      await harness.resize(const Size(240, 390));
+      expectClass(isWatch: false);
+      harness.expectNoLayoutErrors();
     });
 
     testWidgets('shows replacement widget when hidden', (tester) async {
@@ -291,6 +344,7 @@ Future<void> _expectShownOn(
         replacement: const Text('replacement'),
         child: const Text('child'),
       ),
+      config: const ScalifyConfig(watch: ScalifyWatchConfig()),
     );
     for (final (type, window) in [..._windows, ..._windows.reversed]) {
       await harness.resize(window);

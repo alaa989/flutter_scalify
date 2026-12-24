@@ -6,45 +6,52 @@ import 'support/harness.dart';
 
 void main() {
   group('ResponsiveHelper', () {
-    late ResponsiveHelper mobileHelper;
-    late ResponsiveHelper tabletHelper;
-    late ResponsiveHelper desktopHelper;
+    // One window for each class.
+    final mobileHelper = _helperOf(const Size(375, 812));
+    final desktopHelper = _helperOf(const Size(1440, 900));
+    final helpers = {
+      ScreenType.watch: _helperOf(
+        const Size(200, 200),
+        const ScalifyConfig(watch: ScalifyWatchConfig()),
+      ),
+      ScreenType.mobile: mobileHelper,
+      ScreenType.tablet: _helperOf(const Size(768, 1024)),
+      ScreenType.smallDesktop: _helperOf(const Size(1024, 768)),
+      ScreenType.desktop: desktopHelper,
+      ScreenType.largeDesktop: _helperOf(const Size(2560, 1440)),
+    };
 
-    setUp(() {
-      const config = ScalifyConfig();
-      mobileHelper = ResponsiveHelper.fromData(
-        ResponsiveData.maybeFromSize(const Size(375, 812), config)!,
-      );
-      tabletHelper = ResponsiveHelper.fromData(
-        ResponsiveData.maybeFromSize(const Size(768, 1024), config)!,
-      );
-      desktopHelper = ResponsiveHelper.fromData(
-        ResponsiveData.maybeFromSize(const Size(1440, 900), config)!,
-      );
-    });
+    /// The classes for which [test] is true.
+    Set<ScreenType> classesWhere(bool Function(ResponsiveHelper helper) test) =>
+        {
+          for (final MapEntry(key: type, value: helper) in helpers.entries)
+            if (test(helper)) type,
+        };
 
     test('screenType is correct', () {
-      expect(mobileHelper.screenType, ScreenType.mobile);
-      expect(tabletHelper.screenType, ScreenType.tablet);
-      expect(desktopHelper.screenType, ScreenType.desktop);
+      expect(helpers.keys, ScreenType.values);
+      helpers.forEach((type, helper) => expect(helper.screenType, type));
     });
 
     test('isSmallScreen', () {
-      expect(mobileHelper.isSmallScreen, true);
-      expect(tabletHelper.isSmallScreen, false);
-      expect(desktopHelper.isSmallScreen, false);
+      expect(classesWhere((helper) => helper.isSmallScreen), {
+        ScreenType.watch,
+        ScreenType.mobile,
+      });
     });
 
     test('isMediumScreen', () {
-      expect(mobileHelper.isMediumScreen, false);
-      expect(tabletHelper.isMediumScreen, true);
-      expect(desktopHelper.isMediumScreen, false);
+      expect(classesWhere((helper) => helper.isMediumScreen), {
+        ScreenType.tablet,
+        ScreenType.smallDesktop,
+      });
     });
 
     test('isLargeScreen', () {
-      expect(mobileHelper.isLargeScreen, false);
-      expect(tabletHelper.isLargeScreen, false);
-      expect(desktopHelper.isLargeScreen, true);
+      expect(classesWhere((helper) => helper.isLargeScreen), {
+        ScreenType.desktop,
+        ScreenType.largeDesktop,
+      });
     });
 
     // At 1440×900 the three scales are 1.331, 1.664 and 1.108.
@@ -119,98 +126,114 @@ void main() {
     });
 
     group('valueByScreen', () {
-      test('returns mobile value for mobile', () {
-        final result = mobileHelper.valueByScreen<String>(
-          mobile: 'mobile',
-          tablet: 'tablet',
-          desktop: 'desktop',
+      const watch = ScreenType.watch, mobile = ScreenType.mobile;
+      const tablet = ScreenType.tablet, smallDesktop = ScreenType.smallDesktop;
+      const desktop = ScreenType.desktop;
+      const largeDesktop = ScreenType.largeDesktop;
+
+      /// What the helper of the class [type] chooses, if there are only values for the
+      /// classes in [given] and for mobile, which always needs one.
+      ScreenType choose(ScreenType type, Set<ScreenType> given) {
+        ScreenType? value(ScreenType type) =>
+            given.contains(type) ? type : null;
+        return helpers[type]!.valueByScreen<ScreenType>(
+          watch: value(watch),
+          mobile: mobile,
+          tablet: value(tablet),
+          smallDesktop: value(smallDesktop),
+          desktop: value(desktop),
+          largeDesktop: value(largeDesktop),
         );
-        expect(result, 'mobile');
+      }
+
+      /// Goes through the [cases] for a window of the class [type].
+      void expectChoices(
+        ScreenType type,
+        Map<Set<ScreenType>, ScreenType> cases,
+      ) {
+        cases.forEach((given, expected) {
+          expect(choose(type, given), expected, reason: '$type of $given');
+        });
+      }
+
+      test('returns mobile value for mobile', () {
+        expectChoices(mobile, const {
+          {tablet, desktop}: mobile,
+          {watch}: mobile,
+          {}: mobile,
+        });
       });
 
       test('returns tablet value for tablet', () {
-        final result = tabletHelper.valueByScreen<String>(
-          mobile: 'mobile',
-          tablet: 'tablet',
-        );
-        expect(result, 'tablet');
+        expectChoices(tablet, const {
+          {tablet}: tablet,
+          {watch, tablet, smallDesktop, desktop, largeDesktop}: tablet,
+        });
+      });
+
+      test('returns smallDesktop value for small desktop', () {
+        expectChoices(smallDesktop, const {
+          {smallDesktop}: smallDesktop,
+          {watch, tablet, smallDesktop, desktop, largeDesktop}: smallDesktop,
+        });
       });
 
       test('returns desktop value for desktop', () {
-        final result = desktopHelper.valueByScreen<String>(
-          mobile: 'mobile',
-          desktop: 'desktop',
-        );
-        expect(result, 'desktop');
+        expectChoices(desktop, const {
+          {desktop}: desktop,
+          {watch, tablet, smallDesktop, desktop, largeDesktop}: desktop,
+        });
       });
 
+      // A larger class never counts, only the next smaller one that has a value.
       test('tablet falls back to mobile when not specified', () {
-        final result = tabletHelper.valueByScreen<String>(mobile: 'mobile');
-        expect(result, 'mobile');
+        expectChoices(tablet, const {
+          {}: mobile,
+          {smallDesktop}: mobile,
+          {watch, desktop, largeDesktop}: mobile,
+        });
+      });
+
+      test('smallDesktop falls back to tablet → mobile', () {
+        expectChoices(smallDesktop, const {
+          {}: mobile,
+          {tablet}: tablet,
+          {desktop}: mobile,
+          {watch, tablet, desktop, largeDesktop}: tablet,
+        });
       });
 
       test('desktop falls back to smallDesktop → tablet → mobile', () {
-        final result = desktopHelper.valueByScreen<String>(mobile: 'mobile');
-        expect(result, 'mobile');
-
-        final result2 = desktopHelper.valueByScreen<String>(
-          mobile: 'mobile',
-          tablet: 'tablet',
-        );
-        expect(result2, 'tablet');
-
-        final result3 = desktopHelper.valueByScreen<String>(
-          mobile: 'mobile',
-          smallDesktop: 'smallDesktop',
-        );
-        expect(result3, 'smallDesktop');
+        expectChoices(desktop, const {
+          {}: mobile,
+          {tablet}: tablet,
+          {smallDesktop}: smallDesktop,
+          {tablet, smallDesktop}: smallDesktop,
+          {watch, largeDesktop}: mobile,
+        });
       });
 
       test('largeDesktop falls back correctly', () {
-        const config = ScalifyConfig();
-        final largeDesktopHelper = ResponsiveHelper.fromData(
-          ResponsiveData.maybeFromSize(const Size(2560, 1440), config)!,
-        );
-
-        // Falls back desktop → smallDesktop → tablet → mobile
-        expect(
-          largeDesktopHelper.valueByScreen<String>(mobile: 'mobile'),
-          'mobile',
-        );
-        expect(
-          largeDesktopHelper.valueByScreen<String>(
-            mobile: 'mobile',
-            tablet: 'tablet',
-          ),
-          'tablet',
-        );
-        expect(
-          largeDesktopHelper.valueByScreen<String>(
-            mobile: 'mobile',
-            desktop: 'desktop',
-          ),
-          'desktop',
-        );
-        expect(
-          largeDesktopHelper.valueByScreen<String>(
-            mobile: 'mobile',
-            largeDesktop: 'largeDesktop',
-          ),
-          'largeDesktop',
-        );
+        // desktop → smallDesktop → tablet → mobile
+        expectChoices(largeDesktop, const {
+          {}: mobile,
+          {tablet}: tablet,
+          {smallDesktop}: smallDesktop,
+          {desktop}: desktop,
+          {tablet, smallDesktop}: smallDesktop,
+          {tablet, smallDesktop, desktop}: desktop,
+          {largeDesktop}: largeDesktop,
+          {tablet, smallDesktop, desktop, largeDesktop}: largeDesktop,
+        });
       });
 
       test('watch falls back to mobile', () {
-        const config = ScalifyConfig(watch: ScalifyWatchConfig());
-        final watchHelper = ResponsiveHelper.fromData(
-          ResponsiveData.maybeFromSize(const Size(200, 200), config)!,
-        );
-
-        expect(watchHelper.valueByScreen<String>(mobile: 'mobile'), 'mobile');
-        expect(
-          watchHelper.valueByScreen<String>(mobile: 'mobile', watch: 'watch'),
-          'watch',
-        );
+        expectChoices(watch, const {
+          {}: mobile,
+          {tablet}: mobile,
+          {tablet, smallDesktop, desktop, largeDesktop}: mobile,
+          {watch}: watch,
+        });
       });
 
       test('works with different types', () {
@@ -236,6 +259,11 @@ void main() {
     });
   });
 }
+
+ResponsiveHelper _helperOf(
+  Size window, [
+  ScalifyConfig config = const ScalifyConfig(),
+]) => ResponsiveHelper.fromData(ResponsiveData.maybeFromSize(window, config)!);
 
 /// Shows the class of the window, and how large 100 pixels of the design are.
 class _HelperText extends StatelessWidget {

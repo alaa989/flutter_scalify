@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -72,9 +73,10 @@ void main() {
             );
             expect(
               button.evaluate().single.label.split('\n'),
-              containsAll([
+              unorderedEquals([
                 label,
-                'Tab ${i + 1} of ${shown.length}',
+                // A browser says this by itself, so there it would come twice.
+                if (!kIsWeb) 'Tab ${i + 1} of ${shown.length}',
                 if (label == 'Alerts') '5',
               ]),
             );
@@ -93,42 +95,52 @@ void main() {
         tester,
       ) async {
         final harness = Harness(tester, size: window);
-        final direction = mode.length.isEven
-            ? TextDirection.ltr
-            : TextDirection.rtl;
-        await harness.setDirection(direction);
-        await harness.pumpApp(
-          _App(showLabels: showLabels, railExtended: isExtended),
-          app: materialApp(),
-        );
-        final app = tester.state<_AppState>(find.byType(_App));
-        final order = <String>[];
-        for (var i = 0; i < shown.length + 3; i++) {
-          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-          await tester.pumpAndSettle();
-          final focused = _focusedName(tester, shown);
-          order.add(focused);
-          if (shown.contains(focused)) {
-            await tester.sendKeyEvent(
-              i.isEven ? LogicalKeyboardKey.enter : LogicalKeyboardKey.space,
-            );
+        for (final direction in TextDirection.values) {
+          await harness.setDirection(direction);
+          await harness.pumpApp(
+            // A new page for each, so that it starts without a focus.
+            _App(
+              key: ValueKey(direction),
+              showLabels: showLabels,
+              railExtended: isExtended,
+            ),
+            app: materialApp(),
+          );
+          final app = tester.state<_AppState>(find.byType(_App));
+          final order = <String>[];
+          for (var i = 0; i < shown.length + 3; i++) {
+            await tester.sendKeyEvent(LogicalKeyboardKey.tab);
             await tester.pumpAndSettle();
-            expect(destinations[app.selected].label, focused);
+            final focused = _focusedName(tester, shown);
+            order.add(focused);
+            if (shown.contains(focused)) {
+              await tester.sendKeyEvent(
+                i.isEven ? LogicalKeyboardKey.enter : LogicalKeyboardKey.space,
+              );
+              await tester.pumpAndSettle();
+              expect(destinations[app.selected].label, focused);
+            }
           }
+          // One after the other, and never a field of the page in between.
+          const fields = ['first field', 'second field', 'third field'];
+          expect(
+            order,
+            mode == 'bar' ? [...fields, ...shown] : [...shown, ...fields],
+            reason: direction.name,
+          );
         }
-        // One after the other, and never a field of the page in between.
-        const fields = ['first field', 'second field', 'third field'];
-        expect(
-          order,
-          mode == 'bar' ? [...fields, ...shown] : [...shown, ...fields],
-        );
       });
-
-      if (!showLabels || isExtended) return;
 
       testWidgets('the focus can be seen', (tester) async {
         final harness = Harness(tester, size: window);
-        await harness.pumpApp(const _App(hasFields: false), app: materialApp());
+        await harness.pumpApp(
+          _App(
+            showLabels: showLabels,
+            railExtended: isExtended,
+            hasFields: false,
+          ),
+          app: materialApp(),
+        );
         final before = await _drawn(tester);
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
@@ -137,13 +149,19 @@ void main() {
         expect(await _drawn(tester), isNot(before));
       });
 
+      // The rest is about labels that can be seen.
+      if (!showLabels) return;
+
       for (final brightness in Brightness.values) {
         testWidgets('its colors can be told apart, ${brightness.name}', (
           tester,
         ) async {
           final harness = Harness(tester, size: window);
           await harness.setBrightness(brightness);
-          await harness.pumpApp(const _App(selected: 2), app: materialApp());
+          await harness.pumpApp(
+            _App(selected: 2, railExtended: isExtended),
+            app: materialApp(),
+          );
           final colors = colorsAt(tester.element(find.byType(_App)));
           expect(
             _brightnessOf(colors.surface),
@@ -180,7 +198,11 @@ void main() {
         final harness = Harness(tester, size: window);
         const yellow = Color(0xFFFFEE00), black = Color(0xFF111111);
         await harness.pumpApp(
-          badgeTheme(background: yellow, text: black, child: const _App()),
+          badgeTheme(
+            background: yellow,
+            text: black,
+            child: _App(railExtended: isExtended),
+          ),
           app: materialApp(),
         );
         final number = find.descendant(of: badges, matching: find.text('5'));
@@ -193,7 +215,8 @@ void main() {
         const selected = Color(0xFFAA0000), unselected = Color(0xFF004400);
         const background = Color(0xFFEEFFEE);
         await harness.pumpApp(
-          const _App(
+          _App(
+            railExtended: isExtended,
             selectedColor: selected,
             unselectedColor: unselected,
             backgroundColor: background,
@@ -286,8 +309,6 @@ void main() {
         app: materialApp(),
       );
       for (final window in _windows) {
-        // Flutter makes an extended rail at least 256 pixels wide.
-        if (isExtended && window.width < 320) continue;
         await harness.resize(window);
         // What scrolls out of the window is cut off there.
         final lastTop = window.height - 48;
@@ -312,7 +333,12 @@ void main() {
               reason: '$harness, ${node.label}',
             );
           }
-          expect(checked, greaterThanOrEqualTo(2), reason: '$harness');
+          // A bar shows all five. The others scroll in low windows.
+          expect(
+            checked,
+            name == 'bar' ? 5 : greaterThanOrEqualTo(2),
+            reason: '$harness',
+          );
           if (sidebarFrom != null) {
             for (final target in inkWells.evaluate()) {
               expect(target.size!.height, greaterThanOrEqualTo(48));
@@ -418,6 +444,7 @@ Future<List<int>> _drawn(WidgetTester tester) async {
 
 class _App extends StatefulWidget {
   const _App({
+    super.key,
     this.items = destinations,
     this.selected = 0,
     this.railFrom = ScreenType.tablet,

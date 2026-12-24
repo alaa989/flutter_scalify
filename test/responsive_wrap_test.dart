@@ -15,15 +15,16 @@ void main() {
       await harness.pumpApp(
         const ResponsiveWrap(children: [Text('A'), Text('B'), Text('C')]),
       );
-      for (final text in ['A', 'B', 'C']) {
-        expect(find.text(text), findsOneWidget);
-      }
-      final lefts = [
-        for (final text in ['A', 'B', 'C']) tester.getRect(find.text(text)),
-      ];
-      expect(lefts[1].left, greaterThan(lefts[0].right));
-      expect(lefts[2].left, greaterThan(lefts[1].right));
-      expect(lefts.map((rect) => rect.top).toSet(), hasLength(1));
+      // Each letter is as wide and as high as the font size of 14, and the gap is 6.4.
+      expect(
+        [
+          for (final text in ['A', 'B', 'C']) tester.getRect(find.text(text)),
+        ],
+        [
+          for (final left in [0.0, 14 + 6.4, 28 + 12.8])
+            within<Rect>(distance: 0.001, from: Rect.fromLTWH(left, 0, 14, 14)),
+        ],
+      );
     });
 
     testWidgets('uses Wrap widget internally', (tester) async {
@@ -60,6 +61,42 @@ void main() {
         within<Offset>(distance: 0.001, from: Offset(200 + 40 * scale, 0)),
       ]);
       harness.expectNoLayoutErrors();
+    });
+
+    testWidgets('a watch has the spacing of its own scale', (tester) async {
+      final harness = Harness(tester, size: const Size(200, 200));
+      await harness.pumpApp(
+        const ResponsiveWrap(
+          spacing: 10,
+          runSpacing: 20,
+          children: [
+            SizedBox(key: Key('box 0'), width: 60, height: 20),
+            SizedBox(key: Key('box 1'), width: 60, height: 20),
+            SizedBox(key: Key('box 2'), width: 200, height: 20),
+          ],
+        ),
+      );
+      // Without watch support, this is a very small phone.
+      const phone = 200 / 375;
+      expect(_offsets(tester, 2)[1], const Offset(60 + 10 * phone, 0));
+      expect(_offsets(tester, 3)[2].dy, 20 + 20 * phone);
+
+      await harness.setConfig(const ScalifyConfig(watch: ScalifyWatchConfig()));
+      for (final (window, scale) in const [
+        (Size(180, 180), 0.9),
+        (Size(192, 192), 0.96),
+        (Size(200, 200), 1.0),
+        (Size(213, 213), 1.065),
+        (Size(225, 225), 1.125),
+        (Size(240, 240), 1.2),
+        // Too long for a watch.
+        (Size(240, 390), 0.64),
+      ]) {
+        await harness.resize(window);
+        final [_, second, third] = _offsets(tester, 3);
+        expect(second.dx, closeTo(60 + 10 * scale, 0.001), reason: '$harness');
+        expect(third.dy, closeTo(20 + 20 * scale, 0.001), reason: '$harness');
+      }
     });
 
     testWidgets('scaleSpacing: false uses raw pixel values', (tester) async {

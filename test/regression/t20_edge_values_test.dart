@@ -3,9 +3,12 @@ import 'package:flutter_scalify/flutter_scalify.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/harness.dart';
+import '../support/material_app.dart';
 
 // Numbers that make no sense, windows without a size or with a giant one, and parents
-// that set no limit. `responsive_data_test.dart` has the part about the data itself.
+// that set no limit. `responsive_data_test.dart` has the part about the data itself, and
+// `layout_sweep_test.dart` and `content_sweep_test.dart` have the other widgets in tiny and
+// giant windows.
 
 void main() {
   group('T20 numbers', () {
@@ -137,22 +140,32 @@ void main() {
     });
   });
 
-  testWidgets('T20 every widget works in windows of any size', (tester) async {
+  testWidgets('T20 limiters, wraps and sections work in windows of any size', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(800, 600));
     await harness.pumpApp(const _Everything());
     final state = tester.state<_CounterState>(find.byType(_Counter));
 
-    for (final window in const [
-      Size.zero,
-      Size(1, 1),
-      Size(10000, 10000),
-      Size(1, 10000),
-      Size(10000, 1),
-      Size(0, 600),
-      Size(800, 0),
-      Size(800, 600),
-      Size.zero,
-      Size(800, 600),
+    // What 16.w, 16.h, 16.s, 16.fz, 50.pw and 50.hp are in each window. One without a size
+    // keeps the numbers of the last one that had a size.
+    const atFirst = [25.06, 16.04, 20.05, 19.65, 400.0, 300.0];
+    const giant = [32.0, 32.0, 30.57, 24.0, 5000.0, 5000.0];
+    const narrow = [6.4, 10.0, 8.0, 12.8, 0.5, 5000.0];
+    const low = [10.0, 6.4, 8.0, 12.8, 5000.0, 0.5];
+    // The page is 200 to 1000 wide, whatever the window is, and its section 200 high.
+    for (final (window, numbers, page) in const [
+      (Size.zero, atFirst, 200.0),
+      (Size(1, 1), [6.4, 6.4, 8.0, 12.8, 0.5, 0.5], 200.0),
+      (Size(10000, 10000), giant, 1000.0),
+      (Size.zero, giant, 200.0),
+      (Size(1, 10000), narrow, 200.0),
+      (Size(10000, 1), low, 1000.0),
+      (Size(0, 600), low, 200.0),
+      (Size(800, 0), low, 800.0),
+      (Size(800, 600), atFirst, 800.0),
+      (Size.zero, atFirst, 200.0),
+      (Size(800, 600), atFirst, 800.0),
     ]) {
       await harness.resize(window);
       await tester.pump();
@@ -160,73 +173,152 @@ void main() {
       expect(tester.state(find.byType(_Counter)), same(state));
       expect(tester.binding.hasScheduledFrame, false, reason: '$window');
 
-      // Whatever the size, no value is endless or missing.
+      expect(
+        [16.w, 16.h, 16.s, 16.fz, 50.pw, 50.hp],
+        [for (final number in numbers) closeTo(number, 0.01)],
+        reason: '$window',
+      );
+      expect(16.iz, 16.fz, reason: '$window');
+      expect(
+        harness.fontSizeOf(find.text('Chip 0')),
+        closeTo(14.fz, 0.001),
+        reason: '$window',
+      );
+
       final context = tester.element(find.byType(_Counter));
-      for (final size in [
-        ...[16.w, 16.h, 16.s, 16.fz, 16.iz, 50.pw, 50.hp],
-        ...[context.w(16), context.h(16), context.fz(16), context.pw(50)],
-      ]) {
-        expect(size, inInclusiveRange(0.4, 5000), reason: '$window');
-      }
+      final section = Size(page, 200);
+      expect(context.responsiveData, _dataOf(section), reason: '$window');
+      expect(MediaQuery.sizeOf(context), section, reason: '$window');
+      // 200 ÷ 375 is 0.533. A wide section may be 1.25 times that.
+      expect(
+        context.w(16),
+        closeTo(page == 200 ? 8.533 : 10.667, 0.001),
+        reason: '$window',
+      );
+      expect(context.pw(50), page / 2, reason: '$window');
+      // Its height is always the same, and that is far below the 812 of the design.
+      expect(
+        [context.h(16), context.fz(16)],
+        [closeTo(6.827, 0.001), 12.8],
+        reason: '$window',
+      );
     }
-    // Back in the first window, everything is as it was.
-    expect(16.s, 16 * _dataOf(const Size(800, 600)).scaleFactor);
   });
 
-  testWidgets('T20 every widget works in parents without a limit', (
-    tester,
-  ) async {
-    const window = Size(800, 600);
-    final harness = Harness(tester, size: window);
-    late BuildContext inside;
-    final probe = Builder(
-      builder: (context) {
-        inside = context;
-        return const SizedBox(key: Key('probe'), width: 100, height: 50);
-      },
-    );
-    final widgets = <String, (Widget, Size reported)>{
-      'section': (ScalifySection(child: probe), window),
-      'limiter': (AppWidthLimiter(child: probe), window),
-      'limiter above its limit': (
-        // 800 is more than 500, and 16 stay free on both sides.
-        AppWidthLimiter(maxWidth: 500, child: probe),
-        const Size(500, 600),
-      ),
-      'limiter below its limit': (
-        AppWidthLimiter(minWidth: 900, child: probe),
-        const Size(900, 600),
-      ),
-      'wrap': (ResponsiveWrap(children: [probe]), window),
-      'section with a limiter': (
-        ScalifySection(child: AppWidthLimiter(maxWidth: 400, child: probe)),
-        const Size(400, 600),
-      ),
-    };
-    for (final MapEntry(key: name, value: (widget, reported))
-        in widgets.entries) {
-      for (final axis in Axis.values) {
-        await harness.pumpApp(
-          // Endless in one direction, and loose in the other.
-          SingleChildScrollView(
-            key: ValueKey((name, axis)),
-            scrollDirection: axis,
-            child: Flex(direction: axis, children: [widget]),
-          ),
+  for (final first in const [Size.zero, Size(800, 600)]) {
+    testWidgets('T20 a navigation works in windows of any size, first $first', (
+      tester,
+    ) async {
+      final harness = Harness(tester, size: first);
+      await harness.pumpApp(
+        ResponsiveNavigation(
+          destinations: destinations,
+          selectedIndex: 0,
+          onChanged: (index) {},
+          body: const _Counter(),
+        ),
+        app: materialApp(),
+      );
+      harness.expectNoLayoutErrors();
+      final page = find.byType(_Counter);
+      final state = tester.state(page);
+
+      // The bar is 80 high, and the sidebar 280 wide with a line of 1 beside it. The page
+      // gets the rest, if there is any.
+      for (final (window, rect) in const [
+        (Size.zero, null),
+        (Size(1, 1), Rect.fromLTRB(0, 0, 1, 0)),
+        (Size(10000, 10000), Rect.fromLTRB(281, 0, 10000, 10000)),
+        (Size(1, 10000), Rect.fromLTRB(0, 0, 1, 9920)),
+        (Size(10000, 1), Rect.fromLTRB(281, 0, 10000, 1)),
+        (Size(0, 600), null),
+        (Size(800, 0), null),
+        (Size(375, 812), Rect.fromLTRB(0, 0, 375, 732)),
+        (Size.zero, null),
+        (Size(1280, 720), Rect.fromLTRB(281, 0, 1280, 720)),
+      ]) {
+        await harness.resize(window);
+        // A bar of 80 pixels doesn't fit into a single one, and Flutter says so. That is all.
+        expect(
+          tester.takeException(),
+          window == const Size(1, 1)
+              ? isA<FlutterError>().having(
+                  (error) => error.message,
+                  'message',
+                  'A RenderFlex overflowed by 79 pixels on the bottom.',
+                )
+              : isNull,
+          reason: '$window',
         );
         await tester.pump();
-        final reason = '$name, $axis';
         harness.expectNoLayoutErrors();
-        expect(inside.responsiveData, _dataOf(reported), reason: reason);
-        expect(MediaQuery.sizeOf(inside), reported, reason: reason);
-        expect(
-          tester.getSize(find.byKey(const Key('probe'))),
-          const Size(100, 50),
-          reason: reason,
-        );
+        expect(tester.binding.hasScheduledFrame, false, reason: '$window');
+        expect(tester.state(page), same(state), reason: '$window');
+        // Nobody can see a page in a window without a size.
+        if (rect == null) {
+          expect(tester.getSize(page).isEmpty, true, reason: '$window');
+        } else {
+          expect(tester.getRect(page), rect, reason: '$window');
+        }
       }
-    }
-  });
+    });
+  }
+
+  testWidgets(
+    'T20 limiters, wraps and sections work in parents without a limit',
+    (tester) async {
+      const window = Size(800, 600);
+      final harness = Harness(tester, size: window);
+      late BuildContext inside;
+      final probe = Builder(
+        builder: (context) {
+          inside = context;
+          return const SizedBox(key: Key('probe'), width: 100, height: 50);
+        },
+      );
+      final widgets = <String, (Widget, Size reported)>{
+        'section': (ScalifySection(child: probe), window),
+        'limiter': (AppWidthLimiter(child: probe), window),
+        'limiter above its limit': (
+          // 800 is more than 500, and 16 stay free on both sides.
+          AppWidthLimiter(maxWidth: 500, child: probe),
+          const Size(500, 600),
+        ),
+        'limiter below its limit': (
+          AppWidthLimiter(minWidth: 900, child: probe),
+          const Size(900, 600),
+        ),
+        'wrap': (ResponsiveWrap(children: [probe]), window),
+        'section with a limiter': (
+          ScalifySection(child: AppWidthLimiter(maxWidth: 400, child: probe)),
+          const Size(400, 600),
+        ),
+      };
+      for (final MapEntry(key: name, value: (widget, reported))
+          in widgets.entries) {
+        for (final axis in Axis.values) {
+          await harness.pumpApp(
+            // Endless in one direction, and loose in the other.
+            SingleChildScrollView(
+              key: ValueKey((name, axis)),
+              scrollDirection: axis,
+              child: Flex(direction: axis, children: [widget]),
+            ),
+          );
+          await tester.pump();
+          final reason = '$name, $axis';
+          harness.expectNoLayoutErrors();
+          expect(inside.responsiveData, _dataOf(reported), reason: reason);
+          expect(MediaQuery.sizeOf(inside), reported, reason: reason);
+          expect(
+            tester.getSize(find.byKey(const Key('probe'))),
+            const Size(100, 50),
+            reason: reason,
+          );
+        }
+      }
+    },
+  );
 }
 
 ResponsiveData _dataOf(Size window) =>
@@ -247,7 +339,7 @@ class _Page extends StatelessWidget {
   Widget build(BuildContext context) => const SizedBox();
 }
 
-/// The widgets of this session inside each other, on a page that scrolls. It isn't a
+/// A limiter, a wrap and a section inside each other, on a page that scrolls. It isn't a
 /// lazy list, which would drop what a tiny window can't show.
 class _Everything extends StatelessWidget {
   const _Everything();

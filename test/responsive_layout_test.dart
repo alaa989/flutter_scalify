@@ -50,6 +50,42 @@ void main() {
       });
     }
 
+    testWidgets('on a watch, the sides decide as well', (tester) async {
+      final harness = Harness(tester, size: const Size(200, 200));
+      for (final maintainState in [false, true]) {
+        await harness.pumpApp(
+          ResponsiveLayout(
+            maintainState: maintainState,
+            portrait: const Text('Portrait'),
+            landscape: const Text('Landscape'),
+          ),
+          config: const ScalifyConfig(watch: ScalifyWatchConfig()),
+        );
+        for (final (window, type, text) in const [
+          (Size(180, 180), ScreenType.watch, 'Portrait'),
+          (Size(192, 192), ScreenType.watch, 'Portrait'),
+          (Size(200, 200), ScreenType.watch, 'Portrait'),
+          (Size(213, 213), ScreenType.watch, 'Portrait'),
+          (Size(225, 225), ScreenType.watch, 'Portrait'),
+          (Size(240, 240), ScreenType.watch, 'Portrait'),
+          (Size(200, 240), ScreenType.watch, 'Portrait'),
+          (Size(240, 200), ScreenType.watch, 'Landscape'),
+          (Size(390, 240), ScreenType.mobile, 'Landscape'),
+        ]) {
+          await harness.resize(window);
+          final layout = tester.element(find.byType(ResponsiveLayout));
+          final reason = '$harness, maintainState $maintainState';
+          expect(layout.responsiveData.screenType, type, reason: reason);
+          expect(
+            tester.widget<Text>(find.byType(Text)).data,
+            text,
+            reason: reason,
+          );
+        }
+      }
+      harness.expectNoLayoutErrors();
+    });
+
     testWidgets('without maintainState, a rotation resets the layout', (
       tester,
     ) async {
@@ -305,11 +341,15 @@ void main() {
         ),
       );
       // The mouse shows no text cursor over it.
-      for (final paragraph in tester.renderObjectList<RenderParagraph>(
-        find.byType(RichText, skipOffstage: false),
-      )) {
-        expect(paragraph.registrar, null);
-      }
+      expect(
+        [
+          for (final paragraph in tester.renderObjectList<RenderParagraph>(
+            find.byType(RichText, skipOffstage: false),
+          ))
+            (paragraph.text.toPlainText(), paragraph.registrar),
+        ],
+        const [('portrait', null), ('landscape', null)],
+      );
       final region = find.ancestor(
         of: find.text('portrait'),
         matching: find.byWidgetPredicate(

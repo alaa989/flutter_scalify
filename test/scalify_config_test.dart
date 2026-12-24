@@ -1,7 +1,10 @@
 import 'dart:io';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_scalify/flutter_scalify.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'support/harness.dart';
 
 void main() {
   group('ScalifyConfig', () {
@@ -47,32 +50,34 @@ void main() {
     test('assert fails when minScale > maxScale', () {
       expect(
         () => ScalifyConfig(minScale: 3.0, maxScale: 1.0),
-        throwsA(isA<AssertionError>()),
+        _throwsAssertion('minScale must be less than or equal to maxScale'),
       );
     });
 
     test('assert fails when minFontSize > maxFontSize', () {
       expect(
         () => ScalifyConfig(minFontSize: 200.0, maxFontSize: 10.0),
-        throwsA(isA<AssertionError>()),
+        _throwsAssertion(
+          'minFontSize must be less than or equal to maxFontSize',
+        ),
       );
     });
 
     test('assert fails when designWidth <= 0', () {
       expect(
         () => ScalifyConfig(designWidth: 0),
-        throwsA(isA<AssertionError>()),
+        _throwsAssertion('designWidth must be positive and finite'),
       );
       expect(
         () => ScalifyConfig(designWidth: -1),
-        throwsA(isA<AssertionError>()),
+        _throwsAssertion('designWidth must be positive and finite'),
       );
     });
 
     test('assert fails when designHeight <= 0', () {
       expect(
         () => ScalifyConfig(designHeight: 0),
-        throwsA(isA<AssertionError>()),
+        _throwsAssertion('designHeight must be positive and finite'),
       );
     });
 
@@ -84,29 +89,71 @@ void main() {
     });
 
     group('copyWith', () {
-      test('returns identical when no fields changed', () {
-        const original = ScalifyConfig();
+      // Nothing in it has its default value, so a copy can't get one unnoticed.
+      const original = ScalifyConfig(
+        designWidth: 390,
+        designHeight: 844,
+        mobileBreakpoint: 550,
+        tabletBreakpoint: 850,
+        smallDesktopBreakpoint: 1150,
+        desktopBreakpoint: 1750,
+        exactScaleLimit: 1.3,
+        uiGrowth: 0.25,
+        fontGrowth: 0.12,
+        axisStretch: 1.4,
+        minScale: 0.6,
+        maxScale: 3,
+        minFontScale: 0.7,
+        maxFontScale: 1.8,
+        minFontSize: 9,
+        maxFontSize: 200,
+        watch: ScalifyWatchConfig(isRound: true),
+        spacing: SpacingScale(md: 14),
+      );
+
+      /// Every setting of [config], in the order of the source.
+      Map<String, Object?> settingsOf(ScalifyConfig config) => {
+        'designWidth': config.designWidth,
+        'designHeight': config.designHeight,
+        'mobileBreakpoint': config.mobileBreakpoint,
+        'tabletBreakpoint': config.tabletBreakpoint,
+        'smallDesktopBreakpoint': config.smallDesktopBreakpoint,
+        'desktopBreakpoint': config.desktopBreakpoint,
+        'exactScaleLimit': config.exactScaleLimit,
+        'uiGrowth': config.uiGrowth,
+        'fontGrowth': config.fontGrowth,
+        'axisStretch': config.axisStretch,
+        'minScale': config.minScale,
+        'maxScale': config.maxScale,
+        'minFontScale': config.minFontScale,
+        'maxFontScale': config.maxFontScale,
+        'minFontSize': config.minFontSize,
+        'maxFontSize': config.maxFontSize,
+        'watch': config.watch,
+        'spacing': config.spacing,
+      };
+
+      test('returns an equal config when no fields changed', () {
+        final defaults = settingsOf(const ScalifyConfig());
+        settingsOf(original).forEach((name, value) {
+          expect(value, isNot(defaults[name]), reason: name);
+        });
+
         final copy = original.copyWith();
-        expect(copy.designWidth, original.designWidth);
-        expect(copy.designHeight, original.designHeight);
-        expect(copy.minScale, original.minScale);
-        expect(copy.maxScale, original.maxScale);
+        expect(settingsOf(copy), settingsOf(original));
         expect(copy, original);
       });
 
       test('overrides specified fields only', () {
-        const original = ScalifyConfig();
         final copy = original.copyWith(designWidth: 414, minScale: 0.8);
-        expect(copy.designWidth, 414);
-        expect(copy.minScale, 0.8);
-        // Unchanged fields
-        expect(copy.designHeight, original.designHeight);
-        expect(copy.maxScale, original.maxScale);
-        expect(copy.mobileBreakpoint, original.mobileBreakpoint);
+        expect(settingsOf(copy), {
+          ...settingsOf(original),
+          'designWidth': 414,
+          'minScale': 0.8,
+        });
       });
 
       test('all fields are copyable', () {
-        const original = ScalifyConfig();
         final copy = original.copyWith(
           designWidth: 414,
           designHeight: 896,
@@ -114,23 +161,41 @@ void main() {
           tabletBreakpoint: 800,
           smallDesktopBreakpoint: 1100,
           desktopBreakpoint: 1700,
+          exactScaleLimit: 1.5,
+          uiGrowth: 0.2,
+          fontGrowth: 0.1,
+          axisStretch: 1.5,
           minScale: 0.3,
           maxScale: 5.0,
+          minFontScale: 0.9,
+          maxFontScale: 1.4,
           minFontSize: 8.0,
           maxFontSize: 300.0,
+          watch: const ScalifyWatchConfig(designSize: 192),
           spacing: const SpacingScale(md: 20),
         );
-        expect(copy.designWidth, 414);
-        expect(copy.designHeight, 896);
-        expect(copy.mobileBreakpoint, 500);
-        expect(copy.tabletBreakpoint, 800);
-        expect(copy.smallDesktopBreakpoint, 1100);
-        expect(copy.desktopBreakpoint, 1700);
-        expect(copy.minScale, 0.3);
-        expect(copy.maxScale, 5.0);
-        expect(copy.minFontSize, 8.0);
-        expect(copy.maxFontSize, 300.0);
-        expect(copy.spacing, const SpacingScale(md: 20));
+        final settings = settingsOf(copy);
+        expect(settings.keys, _fieldsOf('ScalifyConfig'));
+        expect(settings, {
+          'designWidth': 414,
+          'designHeight': 896,
+          'mobileBreakpoint': 500,
+          'tabletBreakpoint': 800,
+          'smallDesktopBreakpoint': 1100,
+          'desktopBreakpoint': 1700,
+          'exactScaleLimit': 1.5,
+          'uiGrowth': 0.2,
+          'fontGrowth': 0.1,
+          'axisStretch': 1.5,
+          'minScale': 0.3,
+          'maxScale': 5.0,
+          'minFontScale': 0.9,
+          'maxFontScale': 1.4,
+          'minFontSize': 8.0,
+          'maxFontSize': 300.0,
+          'watch': const ScalifyWatchConfig(designSize: 192),
+          'spacing': const SpacingScale(md: 20),
+        });
       });
     });
 
@@ -388,6 +453,91 @@ void main() {
           reason: '$settings',
         );
       }
+    });
+
+    testWidgets('T34 the outermost settings do what they say', (tester) async {
+      // On 5K, the shorter side is 7.68 times as long as that of the design.
+      final harness = Harness(tester, size: const Size(5120, 2880));
+      await harness.pumpApp(const SizedBox());
+      ResponsiveData data() => GlobalResponsive.data;
+
+      for (final (settings, ui, font, width, height) in const [
+        (ScalifyConfig(), 1.585, 1.392, 1.982, 1.982),
+        (ScalifyConfig(uiGrowth: 0, fontGrowth: 0), 1.2, 1.2, 1.5, 1.5),
+        // Up to the limits of 2 and 1.5.
+        (ScalifyConfig(uiGrowth: 1, fontGrowth: 1), 2.0, 1.5, 2.0, 2.0),
+        (ScalifyConfig(exactScaleLimit: 1), 1.358, 1.177, 1.697, 1.697),
+        (ScalifyConfig(axisStretch: 1), 1.585, 1.392, 1.585, 1.585),
+        (ScalifyConfig(minScale: 1, maxScale: 1), 1.0, 1.392, 1.0, 1.0),
+        // The growth is slow enough to stay below the limits anyway.
+        (
+          ScalifyConfig(
+            maxScale: double.infinity,
+            maxFontScale: double.infinity,
+          ),
+          1.585, 1.392, 1.982, 1.982, //
+        ),
+        // Now it isn't, and nothing stops it. The window is 13.65 times as wide as the
+        // design and 3.55 times as high, so both axes are 1.25 times away from the UI scale.
+        (
+          ScalifyConfig(
+            uiGrowth: 1,
+            fontGrowth: 1,
+            maxScale: double.infinity,
+            maxFontScale: double.infinity,
+          ),
+          7.68, 7.68, 9.6, 6.144, //
+        ),
+      ]) {
+        await harness.setConfig(settings);
+        final reason = 'UI $ui, text $font, axes $width and $height';
+        expect(data().config, settings, reason: reason);
+        expect(data().scaleFactor, closeTo(ui, 0.001), reason: reason);
+        expect(data().scaleFont, closeTo(font, 0.001), reason: reason);
+        expect(data().scaleWidth, closeTo(width, 0.001), reason: reason);
+        expect(data().scaleHeight, closeTo(height, 0.001), reason: reason);
+      }
+
+      // Without a last breakpoint, there is no large desktop.
+      expect(data().screenType, ScreenType.largeDesktop);
+      await harness.setConfig(
+        const ScalifyConfig(desktopBreakpoint: double.infinity),
+      );
+      expect(data().screenType, ScreenType.desktop);
+
+      // Text without a largest and without a smallest size.
+      expect(400.fz, 256);
+      await harness.setConfig(
+        const ScalifyConfig(maxFontSize: double.infinity),
+      );
+      expect(400.fz, closeTo(556.8, 0.1));
+      await harness.resize(const Size(240, 427));
+      expect([12.fz, 5.fz], [11, 5]);
+      await harness.setConfig(const ScalifyConfig(minFontSize: 0));
+      expect([12.fz, 5.fz], [closeTo(9.6, 0.001), 4]);
+
+      // Equal breakpoints leave out the class between them.
+      for (final (settings, width, below, from) in const [
+        (
+          ScalifyConfig(mobileBreakpoint: 900),
+          900.0, ScreenType.mobile, ScreenType.smallDesktop, //
+        ),
+        (
+          ScalifyConfig(tabletBreakpoint: 1200),
+          1200.0, ScreenType.tablet, ScreenType.desktop, //
+        ),
+        (
+          ScalifyConfig(smallDesktopBreakpoint: 1800),
+          1800.0, ScreenType.smallDesktop, ScreenType.largeDesktop, //
+        ),
+      ]) {
+        await harness.setConfig(settings);
+        await harness.resize(Size(width - 1, 800));
+        expect(data().screenType, below, reason: 'below $width');
+        await harness.resize(Size(width, 800));
+        expect(data().screenType, from, reason: 'from $width');
+      }
+      harness.expectNoLayoutErrors();
     });
 
     test('removed settings are not accepted any more', () {

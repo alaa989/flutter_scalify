@@ -52,7 +52,8 @@ void main() {
         tapped.clear();
         await harness.pumpWidget(const SizedBox());
         await harness.pumpApp(page, app: materialApp());
-        expect(dataTables, isTable && page is! Row ? findsOneWidget : anything);
+        // The section beside the sidebar is wide enough for a table in the same windows.
+        expect(dataTables, isTable ? findsOneWidget : findsNothing);
 
         for (final row in const [100, 200, 1]) {
           final text = find.text('Order $row');
@@ -140,10 +141,15 @@ void main() {
 
         await _dragTo(tester, find.text('Order 200'));
         built.clear();
+        final top = tester.getTopLeft(find.text('Order 200')).dy;
         await tester.drag(find.text('Order 200'), const Offset(0, 300));
         await tester.pump();
-        // Only what came near, and none of the 180 rows before that.
-        expect(built.length, lessThan(8), reason: name);
+        expect(
+          tester.getTopLeft(find.text('Order 200', skipOffstage: false)).dy,
+          closeTo(top + 300, 0.001),
+        );
+        // Only the cards of 108 that came near, about three, and none of the rows before that.
+        expect(built.length, inInclusiveRange(2, 4), reason: name);
         harness.expectNoLayoutErrors();
       }
     }
@@ -175,10 +181,21 @@ void main() {
       setState(() {});
       await tester.pump();
       expect(builds, inInclusiveRange(8, 12));
-      // The keyboard and a longer window with the same scales are no reason to build.
+      // A keyboard that opens is no reason to build, and neither is the dark theme.
       builds = 0;
-      await harness.setKeyboard(1);
+      for (var height = 0.0; height <= 300; height += 20) {
+        await harness.setKeyboard(height);
+      }
+      expect(tester.getSize(find.byType(ResponsiveTable)).height, 812 - 300);
       await harness.setBrightness(Brightness.dark);
+      expect(builds, 0);
+      await harness.setKeyboard(0);
+      // A lower window with the same scales isn't one either: from 1015 pixels on, the height
+      // doesn't count any more.
+      await harness.resize(const Size(375, 1200));
+      builds = 0;
+      await harness.resize(const Size(375, 1020));
+      expect(tester.getSize(find.byType(ResponsiveTable)).height, 1020);
       expect(builds, 0);
     },
   );

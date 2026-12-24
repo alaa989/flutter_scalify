@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_scalify/flutter_scalify.dart';
@@ -249,8 +250,8 @@ void main() {
         ),
       );
       await showPictures(tester);
-      // The box around it reports what sticks out of the window, so only read the size.
-      tester.takeException();
+      // The box around it cuts off what sticks out of the window, and reports nothing.
+      harness.expectNoLayoutErrors();
       expect(
         tester.renderObject<RenderImage>(find.byType(RawImage)).size,
         seen,
@@ -329,6 +330,62 @@ void main() {
         reason: 'quarter $i',
       );
     }
+  });
+
+  testWidgets('T18 the alignment decides which part of it is cut off', (
+    tester,
+  ) async {
+    final harness = Harness(tester, size: _window, pixelRatio: 2);
+    final picture = MemoryImage(testPicture(1200, 600));
+    // The picture is twice as wide as its space, so half of it is cut off.
+    final [red, green, blue, yellow] = pictureColors;
+    for (final (alignment, isRtl, left, right) in [
+      (Alignment.centerLeft, false, [red, blue], [red, blue]),
+      (Alignment.centerRight, false, [green, yellow], [green, yellow]),
+      (Alignment.center, false, [red, blue], [green, yellow]),
+      (AlignmentDirectional.centerStart, false, [red, blue], [red, blue]),
+      (
+        AlignmentDirectional.centerStart,
+        true,
+        [green, yellow],
+        [green, yellow],
+      ),
+    ]) {
+      await harness.setDirection(isRtl ? TextDirection.rtl : TextDirection.ltr);
+      for (final autoOptimize in const [false, true]) {
+        await harness.pumpApp(
+          Center(
+            key: ValueKey((alignment, isRtl, autoOptimize)),
+            child: RepaintBoundary(
+              child: ResponsiveImage(
+                mobile: picture,
+                width: 100,
+                height: 100,
+                alignment: alignment,
+                autoOptimize: autoOptimize,
+              ),
+            ),
+          ),
+        );
+        await showPictures(tester);
+        final corner = tester.getTopLeft(find.byType(RawImage));
+        final drawn = [
+          for (final position in const [
+            Offset(5, 10), Offset(5, 90), Offset(95, 10), Offset(95, 90), //
+          ])
+            await colorAt(
+              tester,
+              corner + position,
+              within: find.byType(RawImage),
+            ),
+        ];
+        expect(drawn, [
+          ...left,
+          ...right,
+        ], reason: '$alignment, rtl: $isRtl, autoOptimize: $autoOptimize');
+      }
+    }
+    harness.expectNoLayoutErrors();
   });
 
   testWidgets('T18 a new size is decoded once it stands still, and rarely', (
@@ -642,12 +699,16 @@ void main() {
     final cacheSize = imageCache.maximumSizeBytes;
     imageCache.maximumSizeBytes = 1;
     var open = 0;
-    ui.Image.onCreate = (_) => open++;
-    ui.Image.onDispose = (_) => open--;
+    void count(ObjectEvent event) {
+      if (event.object is! ui.Image) return;
+      if (event is ObjectCreated) open++;
+      if (event is ObjectDisposed) open--;
+    }
+
+    FlutterMemoryAllocations.instance.addListener(count);
     addTearDown(() {
+      FlutterMemoryAllocations.instance.removeListener(count);
       imageCache.maximumSizeBytes = cacheSize;
-      ui.Image.onCreate = null;
-      ui.Image.onDispose = null;
     });
     for (final bytes in [testPicture(1200, 600), movingPicture(200, 100)]) {
       for (final autoOptimize in const [false, true]) {

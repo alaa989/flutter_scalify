@@ -10,15 +10,15 @@ import '../support/material_app.dart';
 import '../support/test_images.dart';
 
 // Random pictures in random places, once as they are and once with autoOptimize. Both have
-// to look the same: the same size, the same part of the picture. And the decoded picture
-// has as many pixels as the screen shows, and not more.
+// to be equally large. And the decoded picture has as many pixels as the screen shows, and not
+// more. T18 looks at which part of a picture is drawn.
 //
 // `flutter test --dart-define=FIRST=1000 --dart-define=PAGES=5000` plays other ones.
 const _first = int.fromEnvironment('FIRST');
 const _pages = int.fromEnvironment('PAGES', defaultValue: 150);
 
 void main() {
-  testWidgets('autoOptimize changes nothing that can be seen', (tester) async {
+  testWidgets('autoOptimize changes no size on the page', (tester) async {
     final harness = Harness(tester, size: const Size(400, 800));
     for (var seed = _first; seed < _first + _pages; seed++) {
       final random = math.Random(seed);

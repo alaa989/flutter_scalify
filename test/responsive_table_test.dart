@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_scalify/flutter_scalify.dart';
@@ -10,6 +12,9 @@ import 'support/material_app.dart';
 const _phone = Size(390, 844);
 const _tablet = Size(768, 1024);
 const _desktop = Size(1280, 720);
+
+/// The scale of text in a window of 1280×720.
+final _fontScale = 1.2 * math.pow(720 / 375 / 1.2, 0.08);
 
 void main() {
   group('ResponsiveTable', () {
@@ -31,6 +36,72 @@ void main() {
       harness.expectNoLayoutErrors();
       return harness;
     }
+
+    testWidgets('a default card and its chips have the sizes of the design', (
+      tester,
+    ) async {
+      // At its own size, a design of 390 pixels is drawn as it is.
+      final harness = Harness(tester, size: _phone);
+      for (final (design, scale) in const [(390.0, 1.0), (260.0, 1.5)]) {
+        await harness.pumpApp(
+          ResponsiveTable(
+            columns: const ['Name', 'Price', 'A long state'],
+            rows: const [
+              ['Pan', 12, 'on its way'],
+              ['Pot', 9, 'there'],
+            ],
+            onSort: (column, ascending) {},
+          ),
+          config: ScalifyConfig(
+            designWidth: design,
+            designHeight: design * 2,
+            exactScaleLimit: 2,
+          ),
+          app: materialApp(),
+        );
+        Rect at(String text) => tester.getRect(find.text(text));
+        final card = tester.getRect(find.byType(Card).first);
+        final next = tester.getRect(find.byType(Card).last);
+        expect(card.left, 8);
+        expect(next.top - card.bottom, 8 * scale);
+        expect(at('Pan').topLeft - card.topLeft, const Offset(14, 14) * scale);
+        for (final (text, size) in const [
+          ('Pan', 15.0),
+          ('12', 13.0),
+          ('on its way', 13.0),
+          ('there', 13.0),
+        ]) {
+          expect(
+            harness.fontSizeOf(find.text(text)),
+            closeTo(size * scale, 1e-6),
+          );
+        }
+        // The names in a chip have the size of the values, those in a card are smaller.
+        expect(
+          [
+            for (final element in find.text('Price').evaluate())
+              harness.fontSizeOf(find.byWidget(element.widget)),
+          ],
+          [
+            for (final size in const [13, 12, 12]) closeTo(size * scale, 1e-6),
+          ],
+        );
+        // The first value has more space above it than the others.
+        final line = tester.getRect(
+          find.ancestor(of: find.text('12'), matching: find.byType(Wrap)),
+        );
+        final second = tester.getRect(
+          find.ancestor(
+            of: find.text('on its way'),
+            matching: find.byType(Wrap),
+          ),
+        );
+        expect(line.top - at('Pan').bottom, closeTo(8 * scale, 1e-6));
+        expect(second.top - line.bottom, closeTo(4 * scale, 1e-6));
+        expect(card.bottom - second.bottom, closeTo(14 * scale, 1e-6));
+      }
+      harness.expectNoLayoutErrors();
+    });
 
     testWidgets('renders DataTable on desktop', (tester) async {
       await show(tester, const ResponsiveTable(columns: columns, rows: rows));
@@ -335,10 +406,14 @@ void main() {
             [for (var i = 0; i < 12; i++) 'Cell $row-$i'],
         ],
       );
+      final harness = Harness(tester, size: _tablet);
       for (final direction in TextDirection.values) {
-        final harness = Harness(tester, size: _tablet);
         await harness.setDirection(direction);
-        await harness.pumpApp(wide, app: materialApp());
+        await harness.pumpApp(
+          // A new one each time, which starts at the first row and column.
+          KeyedSubtree(key: ValueKey(direction), child: wide),
+          app: materialApp(),
+        );
         final isRtl = direction == TextDirection.rtl;
         // It starts where a line of text starts.
         final first = tester.getRect(find.text('Column 0'));
@@ -452,11 +527,13 @@ void main() {
             tester.element(find.byType(ResponsiveTable)),
           );
           final bytes = (await image.toByteData())!;
-          // The last line of the page but one, which only shows the thumb.
-          final top = (image.height - 4) * image.width * 4;
-          final background = bytes.getUint32(top);
+          final width = image.width;
+          // Four pixels above the lower edge of the page, there is nothing but the thumb.
+          final top = (image.height - 4) * width * 4;
+          image.dispose();
+          final background = bytes.getUint32(top + (width - 1) * 4);
           return {
-            for (var x = 0; x < image.width; x++)
+            for (var x = 0; x < width; x++)
               if (bytes.getUint32(top + x * 4) != background) x,
           };
         });
@@ -464,9 +541,14 @@ void main() {
       }
 
       final before = await thumb();
+      expect(before, contains(100));
       heading.jumpTo(5000);
       await tester.pumpAndSettle();
       expect(await thumb(), before);
+      // The control: here it moves.
+      await tester.drag(find.text('Column 3'), const Offset(-400, 0));
+      await tester.pumpAndSettle();
+      expect(await thumb(), isNot(contains(100)));
       // A finger needs none.
       await harness.pumpApp(
         KeyedSubtree(key: UniqueKey(), child: table(12)),
@@ -553,6 +635,44 @@ void main() {
       expect(second.top, greaterThanOrEqualTo(first.bottom));
     });
 
+    testWidgets('the row of names is as high as its names need', (
+      tester,
+    ) async {
+      final harness = Harness(tester, size: const Size(1280, 720));
+      // The names have 16.2 pixels in this window, and a line is one and a half times as high.
+      final fontSize = 13 * _fontScale;
+      for (final (textSize, name, canScroll, lines) in const [
+        (1.0, 'Name', true, 0), // Flutter's own 56 pixels are more than enough.
+        (3.0, 'Name', true, 1),
+        (3.0, 'Name\nand more', true, 2),
+        // Where nobody can scroll sideways, a long name can take one line more.
+        (3.0, 'Name', false, 2),
+      ]) {
+        await harness.setTextScale(textSize);
+        await harness.pumpApp(
+          ResponsiveTable(
+            key: UniqueKey(),
+            columns: [name],
+            rows: const [
+              ['Lina'],
+            ],
+            horizontalScroll: canScroll,
+          ),
+          app: materialApp(),
+        );
+        final row = tester.getRect(find.text('Lina'));
+        final heading = lines == 0 ? 56.0 : fontSize * textSize * 1.5 * lines;
+        // A row is as high as its text, but at least 48 pixels.
+        final height = math.max(row.height, 48.0);
+        expect(
+          row.center.dy - height / 2 - heading,
+          closeTo(0, 1.01),
+          reason: '$textSize, $name, $canScroll',
+        );
+      }
+      harness.expectNoLayoutErrors();
+    });
+
     testWidgets('the heading stands above the table and scrolls with it', (
       tester,
     ) async {
@@ -572,6 +692,60 @@ void main() {
       await tester.drag(find.text('Row 5'), const Offset(0, -9000));
       await tester.pumpAndSettle();
       expect(find.text('Row 99').hitTestable(), findsOneWidget);
+      harness.expectNoLayoutErrors();
+    });
+
+    testWidgets('a table has the decoration that it is given, and cards none', (
+      tester,
+    ) async {
+      const decoration = BoxDecoration(color: Color(0xFF336699));
+      final decorated = find.byWidgetPredicate(
+        (widget) => widget is DecoratedBox && widget.decoration == decoration,
+      );
+      final harness = await show(
+        tester,
+        const ResponsiveTable(
+          columns: columns,
+          rows: rows,
+          tableDecoration: decoration,
+        ),
+      );
+      expect(tester.getRect(decorated), tester.getRect(find.byType(DataTable)));
+      await harness.resize(_phone);
+      expect(find.byType(Card), findsNWidgets(3));
+      expect(decorated, findsNothing);
+    });
+
+    testWidgets('a theme for tables decides about the height of its rows', (
+      tester,
+    ) async {
+      final harness = Harness(tester, size: _desktop);
+      for (final (theme, heading, row) in const [
+        (DataTableThemeData(), 56, 48),
+        (DataTableThemeData(headingRowHeight: 80), 80, 48),
+        (
+          DataTableThemeData(dataRowMinHeight: 70, dataRowMaxHeight: 70),
+          56,
+          70,
+        ),
+      ]) {
+        await harness.pumpApp(
+          DataTableTheme(
+            data: theme,
+            child: const ResponsiveTable(columns: columns, rows: rows),
+          ),
+          app: materialApp(),
+        );
+        final centers = [
+          for (final name in ['Name', 'iPhone', 'MacBook'])
+            tester.getCenter(find.text(name)).dy,
+        ];
+        expect(centers, [
+          heading / 2,
+          heading + row / 2,
+          heading + row * 1.5,
+        ], reason: '$theme');
+      }
       harness.expectNoLayoutErrors();
     });
 
@@ -605,8 +779,12 @@ void main() {
             if (count == 100) {
               expect(footer.bottom, window.height);
             } else {
-              final last = tester.getRect(find.text('Row 2'));
-              expect(footer.top - last.bottom, inInclusiveRange(10, 90));
+              final isTable = window == _tablet;
+              final last = tester.getRect(
+                isTable ? find.byType(DataTable) : find.byType(Card).last,
+              );
+              // Cards have 8 pixels around them.
+              expect(footer.top - last.bottom, isTable ? 0 : 8);
             }
           }
         }
@@ -797,6 +975,33 @@ void main() {
         await tester.fling(find.text('Row 1'), const Offset(0, 400), 1000);
         await tester.pumpAndSettle();
         expect(refreshes, 1, reason: '$window');
+      }
+    });
+
+    testWidgets('a few cards can be pulled down with the right physics', (
+      tester,
+    ) async {
+      final harness = Harness(tester, size: _phone);
+      for (final (physics, expected) in const [
+        (null, 0),
+        (AlwaysScrollableScrollPhysics(), 1),
+      ]) {
+        var refreshes = 0;
+        await harness.pumpApp(
+          RefreshIndicator(
+            key: ValueKey(expected),
+            onRefresh: () async => refreshes++,
+            child: ResponsiveTable(
+              columns: columns,
+              rows: rows,
+              cardPhysics: physics,
+            ),
+          ),
+          app: materialApp(),
+        );
+        await tester.fling(find.text('iPhone'), const Offset(0, 400), 1000);
+        await tester.pumpAndSettle();
+        expect(refreshes, expected, reason: '$physics');
       }
     });
   });

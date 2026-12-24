@@ -78,6 +78,39 @@ void main() {
       }
     });
 
+    testWidgets('gets the data of a watch, but only with watch support', (
+      tester,
+    ) async {
+      final harness = Harness(tester, size: const Size(200, 200));
+      late ResponsiveData data;
+      await harness.pumpApp(
+        ResponsiveBuilder(
+          builder: (context, innerData) {
+            data = innerData;
+            return const SizedBox();
+          },
+        ),
+      );
+      expect((data.screenType, data.size.width), (ScreenType.mobile, 200));
+      expect(data.scaleFactor, closeTo(200 / 375, 0.001));
+
+      await harness.setConfig(const ScalifyConfig(watch: ScalifyWatchConfig()));
+      for (final (window, type, scale) in const [
+        (Size(180, 180), ScreenType.watch, 0.9),
+        (Size(192, 192), ScreenType.watch, 0.96),
+        (Size(200, 200), ScreenType.watch, 1.0),
+        (Size(213, 213), ScreenType.watch, 1.065),
+        (Size(225, 225), ScreenType.watch, 1.125),
+        (Size(240, 240), ScreenType.watch, 1.2),
+        // Too long for a watch.
+        (Size(240, 390), ScreenType.mobile, 0.64),
+      ]) {
+        await harness.resize(window);
+        expect((data.screenType, data.size), (type, window));
+        expect(data.scaleFactor, closeTo(scale, 0.001), reason: '$harness');
+      }
+    });
+
     testWidgets('builds once for every change, and only itself', (
       tester,
     ) async {

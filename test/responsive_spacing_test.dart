@@ -107,13 +107,15 @@ void main() {
 
   group('Spacing enum', () {
     test('has all 6 tiers', () {
-      expect(Spacing.values.length, 6);
-      expect(Spacing.values, contains(Spacing.xs));
-      expect(Spacing.values, contains(Spacing.sm));
-      expect(Spacing.values, contains(Spacing.md));
-      expect(Spacing.values, contains(Spacing.lg));
-      expect(Spacing.values, contains(Spacing.xl));
-      expect(Spacing.values, contains(Spacing.xxl));
+      // From the smallest to the largest.
+      expect(Spacing.values, const [
+        Spacing.xs,
+        Spacing.sm,
+        Spacing.md,
+        Spacing.lg,
+        Spacing.xl,
+        Spacing.xxl,
+      ]);
     });
   });
 
@@ -293,6 +295,30 @@ void main() {
       }
     });
 
+    testWidgets('a watch has the tokens in its own scale', (tester) async {
+      final harness = Harness(tester, size: const Size(200, 200));
+      await harness.pumpApp(const _Gap());
+      final context = tester.element(find.byType(_Gap));
+      const phone = 16 * 200 / 375;
+      expect(Spacing.md.value, closeTo(phone, 0.001));
+
+      await harness.setConfig(const ScalifyConfig(watch: ScalifyWatchConfig()));
+      for (final (window, size) in const [
+        (Size(180, 180), 14.4),
+        (Size(192, 192), 15.36),
+        (Size(200, 200), 16.0),
+        (Size(213, 213), 17.04),
+        (Size(225, 225), 18.0),
+        (Size(240, 240), 19.2),
+        // Too long for a watch.
+        (Size(240, 390), 10.24),
+      ]) {
+        await harness.resize(window);
+        expect(Spacing.md.value, closeTo(size, 0.001), reason: '$harness');
+        expect(context.spacing(Spacing.md), Spacing.md.value);
+      }
+    });
+
     testWidgets('in a section, the context has the tokens of the section', (
       tester,
     ) async {
@@ -316,7 +342,7 @@ void main() {
       expect(context.insets(Spacing.md), const EdgeInsets.all(8));
       expect(Spacing.md.value, md);
 
-      // New tokens apply to both at once.
+      // New tokens of the window apply at once, and the section keeps its own.
       await harness.setConfig(
         const ScalifyConfig(spacing: SpacingScale(md: 20)),
       );

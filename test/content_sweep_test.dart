@@ -297,16 +297,24 @@ void main() {
       for (final window in const [
         Size(375, 812), Size.zero, Size(0, 812), Size(375, 0), //
         Size(1, 1), Size(1, 5000), Size(5000, 1), Size(10000, 10000),
-        Size(375, 812),
+        Size(390, 844),
       ]) {
         await harness.resize(window);
         await tester.pump();
         expect(tester.takeException(), isNull, reason: '$window');
       }
       await showPictures(tester);
+      // And it goes on: the title of a card has the size of this window, not of the design.
+      // The test font has no Arabic letters, so their width doesn't tell the size.
+      final title = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.text(texts.row.first).first,
+          matching: find.byType(RichText),
+        ),
+      );
       expect(
-        harness.fontSizeOf(find.text(texts.row.first).first),
-        closeTo(15, 0.3),
+        title.textScaler.scale(title.text.style!.fontSize!),
+        closeTo(15 * 390 / 375, 0.001),
       );
     });
   }

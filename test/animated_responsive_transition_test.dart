@@ -84,12 +84,28 @@ void main() {
     );
 
     testWidgets('a watch shows the widget for phones', (tester) async {
-      final harness = Harness(tester, size: const Size(200, 200));
+      final harness = Harness(tester, size: _mobile);
       await harness.pumpApp(
         _all,
         config: const ScalifyConfig(watch: ScalifyWatchConfig()),
       );
-      expect(_shown(tester), ['Mobile']);
+      ScreenType typeNow() =>
+          ScalifyProvider.of(tester.element(find.text('Mobile'))).screenType;
+      expect(typeNow(), ScreenType.mobile);
+      for (final side in const [180.0, 192.0, 200.0, 213.0, 225.0, 240.0]) {
+        await harness.resize(Size.square(side));
+        expect(typeNow(), ScreenType.watch, reason: '$side');
+        expect(_shown(tester), ['Mobile'], reason: '$side');
+        expect(tester.hasRunningAnimations, isFalse, reason: '$side');
+        // Without support for watches, it is a phone.
+        await harness.setConfig(const ScalifyConfig());
+        expect(typeNow(), ScreenType.mobile, reason: '$side');
+        expect(_shown(tester), ['Mobile'], reason: '$side');
+        await harness.setConfig(
+          const ScalifyConfig(watch: ScalifyWatchConfig()),
+        );
+      }
+      harness.expectNoLayoutErrors();
     });
 
     testWidgets('shows only the new widget once the transition is over', (

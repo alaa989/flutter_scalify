@@ -115,6 +115,37 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
+    testWidgets('on a watch, its own width decides as well', (tester) async {
+      final harness = Harness(tester, size: const Size(200, 200));
+      for (final config in const [
+        ScalifyConfig(),
+        ScalifyConfig(watch: ScalifyWatchConfig()),
+      ]) {
+        await harness.pumpApp(
+          const AdaptiveContainer(
+            breakpoints: [200, 225],
+            xs: Text('XS'),
+            sm: Text('SM'),
+            md: Text('MD'),
+          ),
+          config: config,
+        );
+        for (final (window, text) in const [
+          (Size(180, 180), 'XS'),
+          (Size(192, 192), 'XS'),
+          (Size(200, 200), 'SM'),
+          (Size(213, 213), 'SM'),
+          (Size(225, 225), 'MD'),
+          (Size(240, 240), 'MD'),
+          (Size(240, 390), 'MD'),
+        ]) {
+          await harness.resize(window);
+          expect(_shown(tester), text, reason: '$harness, $config');
+        }
+      }
+      harness.expectNoLayoutErrors();
+    });
+
     testWidgets('xs is always the fallback', (tester) async {
       final harness = Harness(tester, size: _window);
       for (final breakpoints in const [null, <double>[], _breakpoints]) {

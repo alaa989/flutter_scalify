@@ -56,7 +56,16 @@ void main() {
     });
 
     test('assert fails with neither child nor builder', () {
-      expect(() => ScalifyProvider(), throwsA(isA<AssertionError>()));
+      expect(
+        () => ScalifyProvider(),
+        throwsA(
+          isA<AssertionError>().having(
+            (error) => error.message,
+            'message',
+            'Either child or builder must be provided',
+          ),
+        ),
+      );
     });
 
     testWidgets('adds nothing to the page in a debug build', (tester) async {

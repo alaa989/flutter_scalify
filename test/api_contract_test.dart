@@ -447,6 +447,8 @@ void main() {
         ),
       ),
     );
+    // The panel of the overlay shows the size of the window.
+    expect(find.text('390 × 844'), findsOneWidget);
     expect(find.text('Shop'), findsOneWidget);
     expect(find.text('small header'), findsOneWidget);
     expect(find.text('large header'), findsNothing);

@@ -333,6 +333,39 @@ void main() {
       expect(query.data.tier, QueryTier.md);
     });
 
+    testWidgets('on a watch, its own width decides as well', (tester) async {
+      final harness = Harness(tester, size: const Size(200, 200));
+      final query = _Query();
+      final page = query.build();
+      for (final config in const [
+        ScalifyConfig(),
+        ScalifyConfig(watch: ScalifyWatchConfig()),
+      ]) {
+        await harness.pumpApp(page, config: config);
+        for (final (window, tier) in const [
+          (Size(180, 180), QueryTier.xs),
+          (Size(192, 192), QueryTier.xs),
+          (Size(200, 200), QueryTier.xs),
+          (Size(213, 213), QueryTier.xs),
+          (Size(225, 225), QueryTier.xs),
+          (Size(240, 240), QueryTier.sm),
+          (Size(240, 390), QueryTier.sm),
+        ]) {
+          await harness.resize(window);
+          expect(
+            query.data,
+            ContainerQueryData(
+              width: window.width,
+              height: window.height,
+              tier: tier,
+            ),
+            reason: '$harness, $config',
+          );
+        }
+      }
+      harness.expectNoLayoutErrors();
+    });
+
     testWidgets('where nothing limits it, the window takes its place', (
       tester,
     ) async {

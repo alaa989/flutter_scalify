@@ -1,8 +1,8 @@
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_scalify/flutter_scalify.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../support/harness.dart';
 import '../support/material_app.dart';
@@ -85,7 +85,7 @@ void main() {
           );
           await tester.sendKeyEvent(LogicalKeyboardKey.tab);
           await tester.pump();
-          expect(_focused(tester), isNull);
+          expect(_focused(), isNull);
           semantics.dispose();
         },
       );
@@ -130,10 +130,43 @@ void main() {
           ),
           app: materialApp(),
         );
+        // The focus marks a whole card, and only the one that has it.
+        final cards = [
+          for (final name in ['Order 1', 'Order 2'])
+            tester.getRect(
+              find
+                  .ancestor(
+                    of: find.text(name),
+                    matching: find.byType(builder == null ? Card : ColoredBox),
+                  )
+                  .first,
+            ),
+        ];
         final before = await _drawn(tester);
-        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-        await tester.pumpAndSettle();
-        expect(await _drawn(tester), isNot(before));
+        for (final card in cards) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pumpAndSettle();
+          final focused = await _drawn(tester);
+          expect(
+            _whatDiffers(before, focused, width: 375),
+            // A card can end in the middle of a pixel.
+            Rect.fromLTRB(
+              card.left.floorToDouble(),
+              card.top.floorToDouble(),
+              card.right.ceilToDouble(),
+              card.bottom.ceilToDouble(),
+            ),
+          );
+          if (builder != null) {
+            // The frame of a card with content of its own, one pixel inside its corner.
+            final corner = card.topLeft + const Offset(1, 1);
+            final context = tester.element(find.byType(ResponsiveTable));
+            expect(
+              _pixelAt(focused, corner, width: 375),
+              colorsAt(context).primary,
+            );
+          }
+        }
         // It is gone once the focus goes on.
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
@@ -179,35 +212,78 @@ void main() {
         semantics.dispose();
       });
 
-      testWidgets('its text can be read in light and dark, and in Arabic', (
-        tester,
-      ) async {
-        final semantics = tester.ensureSemantics();
-        final harness = Harness(tester, size: _phone);
-        for (final useMaterial3 in const [true, false]) {
-          for (final brightness in Brightness.values) {
-            await harness.setBrightness(brightness);
-            await harness.pumpApp(
-              ResponsiveTable(
-                key: ValueKey((useMaterial3, brightness)),
-                columns: _headers,
-                rows: _rows(3),
-                mobileCardBuilder: builder,
-                onRowTap: (index, row) {},
-                onSort: (column, ascending) {},
-                showSortIndicator: true,
-                sortColumnIndex: 1,
-              ),
-              app: materialApp(useMaterial3: useMaterial3),
-            );
-            await tester.pumpAndSettle();
-            await expectLater(tester, meetsGuideline(textContrastGuideline));
+      testWidgets(
+        'its text can be read in light and dark, in both directions',
+        (tester) async {
+          final semantics = tester.ensureSemantics();
+          final harness = Harness(tester, size: _phone);
+          for (final useMaterial3 in const [true, false]) {
+            for (final brightness in Brightness.values) {
+              await harness.setBrightness(brightness);
+              for (final direction in TextDirection.values) {
+                await harness.setDirection(direction);
+                await harness.pumpApp(
+                  ResponsiveTable(
+                    key: ValueKey((useMaterial3, brightness, direction)),
+                    columns: _headers,
+                    rows: _rows(3),
+                    mobileCardBuilder: builder,
+                    onRowTap: (index, row) {},
+                    onSort: (column, ascending) {},
+                    showSortIndicator: true,
+                    sortColumnIndex: 1,
+                  ),
+                  app: materialApp(useMaterial3: useMaterial3),
+                );
+                await tester.pumpAndSettle();
+                await _expectReadable(tester);
+              }
+            }
           }
-        }
-        semantics.dispose();
-      });
+          semantics.dispose();
+        },
+      );
     });
   }
+
+  testWidgets(
+    'T26 the text of a table can be read in light and dark, in both directions',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      final harness = Harness(tester, size: const Size(1280, 720));
+      for (final useMaterial3 in const [true, false]) {
+        for (final brightness in Brightness.values) {
+          await harness.setBrightness(brightness);
+          for (final direction in TextDirection.values) {
+            await harness.setDirection(direction);
+            for (final isTappable in const [true, false]) {
+              await harness.pumpApp(
+                ResponsiveTable(
+                  key: ValueKey((
+                    useMaterial3,
+                    brightness,
+                    direction,
+                    isTappable,
+                  )),
+                  columns: _headers,
+                  rows: _rows(3),
+                  onRowTap: isTappable ? (index, row) {} : null,
+                  onSort: (column, ascending) {},
+                  showSortIndicator: true,
+                  sortColumnIndex: 1,
+                ),
+                app: materialApp(useMaterial3: useMaterial3),
+              );
+              await tester.pumpAndSettle();
+              expect(dataTables, findsOneWidget);
+              await _expectReadable(tester);
+            }
+          }
+        }
+      }
+      semantics.dispose();
+    },
+  );
 
   testWidgets(
     'T26 every cell of a tappable table has a name, also an empty one',
@@ -459,14 +535,47 @@ void main() {
             await tester.pumpAndSettle();
           }
 
+          /// Only the sorted column has an arrow, up from the smallest value to the largest.
+          void expectArrow(int? column, {bool isUp = true}) {
+            if (window != _phone) {
+              // Flutter draws the arrow from these two.
+              final table = tester.widget<DataTable>(dataTables);
+              expect(table.sortColumnIndex, showSortIndicator ? column : null);
+              expect(table.sortAscending, isUp);
+              return;
+            }
+            for (var i = 0; i < 3; i++) {
+              final isSorted = showSortIndicator && i == column;
+              for (final (icon, isShown) in [
+                (Icons.arrow_upward, isSorted && isUp),
+                (Icons.arrow_downward, isSorted && !isUp),
+              ]) {
+                expect(
+                  find.descendant(
+                    of: sortChips.at(i),
+                    matching: find.byIcon(icon),
+                  ),
+                  isShown ? findsOneWidget : findsNothing,
+                  reason: 'chip $i, sorted by $column, up: $isUp',
+                );
+              }
+            }
+          }
+
+          expectArrow(null);
           await sortBy('Name');
+          expectArrow(0);
           expect(top(tester, 'Order 1'), lessThan(top(tester, 'Order 3')));
           await sortBy('Name');
+          expectArrow(0, isUp: false);
           expect(top(tester, 'Order 1'), greaterThan(top(tester, 'Order 3')));
           await sortBy('Price');
+          expectArrow(1);
           expect(top(tester, 'Order 1'), lessThan(top(tester, 'Order 3')));
           await sortBy('Price');
+          expectArrow(1, isUp: false);
           await sortBy('Price');
+          expectArrow(1);
           expect(calls, [
             (0, true), (0, false), (1, true), (1, false), (1, true), //
           ]);
@@ -514,6 +623,34 @@ void main() {
           semantics.dispose();
         },
       );
+
+      testWidgets('a screen reader can say it in another language, $name', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        final harness = Harness(tester, size: window);
+        for (final (isAscending, label) in const [
+          (true, 'Price, aufsteigend'),
+          (false, 'Price, absteigend'),
+        ]) {
+          await harness.pumpApp(
+            ResponsiveTable(
+              columns: _headers,
+              rows: _rows(3),
+              showSortIndicator: true,
+              sortColumnIndex: 1,
+              sortAscending: isAscending,
+              onSort: (column, ascending) {},
+              sortSemanticLabel: (isAscending) =>
+                  isAscending ? 'aufsteigend' : 'absteigend',
+            ),
+            app: materialApp(),
+          );
+          expect(find.semantics.byLabel(label), findsOne);
+          expect(find.semantics.byLabel(RegExp('cending')), findsNothing);
+        }
+        semantics.dispose();
+      });
     }
 
     testWidgets('the chips are selectable buttons of 48 pixels', (
@@ -628,11 +765,77 @@ void main() {
       }
     });
   });
+
+  testWidgets('T26 a custom card with new values gets a new name', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final harness = Harness(tester, size: _phone);
+    Widget table(String order) => ResponsiveTable(
+      columns: _headers,
+      rows: [
+        [order, 1, 'open'],
+      ],
+      onRowTap: (index, row) {},
+      // A picture says nothing itself, so the button is called like the first value.
+      mobileCardBuilder: (context, row, headers) => const SizedBox(height: 60),
+    );
+    for (final order in const ['Order 1', 'Order 2', 'طلب 3']) {
+      await harness.pumpApp(table(order), app: materialApp());
+      expect(
+        find.semantics.byLabel(order),
+        isSemantics(label: order, isButton: true, hasTapAction: true),
+      );
+      expect(find.semantics.byLabel(RegExp('Order|طلب')), findsOne);
+    }
+    await harness.setDirection(TextDirection.rtl);
+    expect(
+      find.semantics.byLabel('طلب 3').evaluate().single.textDirection,
+      TextDirection.rtl,
+    );
+    semantics.dispose();
+  });
 }
 
-FocusNode? _focused(WidgetTester tester) {
+/// Every text of the table stands out from what is behind it. Flutter's own guideline only
+/// looks at a text that is the whole name of something, and so at none of those on a card.
+Future<void> _expectReadable(WidgetTester tester) async {
+  await expectLater(tester, meetsGuideline(textContrastGuideline));
+  final texts = find.descendant(
+    of: find.byType(ResponsiveTable),
+    matching: find.byType(Text),
+  );
+  await expectLater(
+    tester,
+    meetsGuideline(CustomMinimumContrastGuideline(finder: texts)),
+  );
+}
+
+FocusNode? _focused() {
   final focus = FocusManager.instance.primaryFocus;
   return focus is FocusScopeNode ? null : focus;
+}
+
+/// The space around all pixels that differ between two pictures of the screen, or null.
+Rect? _whatDiffers(List<int> before, List<int> after, {required int width}) {
+  Rect? space;
+  for (var i = 0; i < before.length; i++) {
+    if (before[i] == after[i]) continue;
+    final pixel = i ~/ 4;
+    final position = Offset(
+      (pixel % width).toDouble(),
+      (pixel ~/ width).toDouble(),
+    );
+    final rect = position & const Size(1, 1);
+    space = space?.expandToInclude(rect) ?? rect;
+  }
+  return space;
+}
+
+Color _pixelAt(List<int> picture, Offset position, {required int width}) {
+  final i = (position.dy.floor() * width + position.dx.floor()) * 4;
+  final [red, green, blue, alpha] = picture.sublist(i, i + 4);
+  return Color.fromARGB(alpha, red, green, blue);
 }
 
 /// Everything that is on the screen, as pixels.

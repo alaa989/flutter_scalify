@@ -42,14 +42,20 @@ void main() {
         }
       }
       // A watch is even smaller.
-      await harness.resize(const Size(200, 200));
       await harness.setConfig(const ScalifyConfig(watch: ScalifyWatchConfig()));
-      final type = tester
-          .element(find.byType(ResponsiveText))
-          .responsiveData
-          .screenType;
-      expect(type, ScreenType.watch);
-      expect(_paragraph(tester).text.toPlainText(), _short);
+      for (final side in const <double>[180, 192, 200, 213, 225, 240]) {
+        await harness.resize(Size.square(side));
+        final type = tester
+            .element(find.byType(ResponsiveText))
+            .responsiveData
+            .screenType;
+        expect(type, ScreenType.watch, reason: '$harness');
+        expect(
+          _paragraph(tester).text.toPlainText(),
+          _short,
+          reason: '$harness',
+        );
+      }
       harness.expectNoLayoutErrors();
     });
 
@@ -343,6 +349,8 @@ void main() {
       final harness = Harness(tester, size: _phone);
       for (final (height, maxLines, overflow, lines) in const [
         (45.0, null, TextOverflow.ellipsis, 4), // Four lines of 10, and a half.
+        (40.0, null, TextOverflow.ellipsis, 4), // Exactly four.
+        (39.0, null, TextOverflow.ellipsis, 3),
         (45.0, 7, TextOverflow.ellipsis, 4),
         (45.0, 2, TextOverflow.ellipsis, 2),
         (4.0, null, TextOverflow.ellipsis, 1), // At least one.
@@ -373,6 +381,37 @@ void main() {
       }
       harness.expectNoLayoutErrors();
     });
+
+    testWidgets(
+      'a text that is exactly as high as its space keeps every line',
+      (tester) async {
+        final harness = Harness(tester, size: const Size(390, 844));
+        for (final (height, lines) in const [(20.0, 2), (19.0, 1), (45.0, 2)]) {
+          await harness.pumpApp(
+            Center(
+              child: SizedBox(
+                width: 50,
+                height: height,
+                child: const ResponsiveText(
+                  // Ten letters of 10 pixels, so it breaks in the middle at the smallest size.
+                  'abcdefghij',
+                  autoResize: true,
+                  minFontSize: 10,
+                  style: TextStyle(fontSize: 14, height: 1),
+                ),
+              ),
+            ),
+          );
+          final paragraph = tester.renderObject<RenderParagraph>(
+            find.byType(RichText),
+          );
+          expect(harness.fontSizeOf(find.byType(ResponsiveText)), 10);
+          expect(paragraph.textSize.height, lines * 10, reason: '$height');
+          expect(paragraph.didExceedMaxLines, lines == 1, reason: '$height');
+        }
+        harness.expectNoLayoutErrors();
+      },
+    );
 
     testWidgets('it does not wrap where the text around it does not', (
       tester,
