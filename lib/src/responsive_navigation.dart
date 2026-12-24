@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'page_with_navigation.dart';
@@ -315,7 +316,7 @@ class _Rail extends StatelessWidget {
                   NavigationRailDestination(
                     icon: _Icon(destination, look, isSelected: false),
                     selectedIcon: _Icon(destination, look, isSelected: true),
-                    // Flutter only says that it is selected, and not that it is a button.
+                    // Flutter makes it a tab, but only in the bar also a button.
                     label: Semantics(
                       button: true,
                       child: Text(destination.label),
@@ -367,22 +368,29 @@ class _Sidebar extends StatelessWidget {
                 children: [
                   ?sidebarHeader,
                   Expanded(
-                    child: ListView.builder(
+                    child: SingleChildScrollView(
                       padding: const EdgeInsets.all(8),
-                      itemCount: shown.length,
-                      itemBuilder: (context, position) {
-                        final (index, destination) = shown[position];
-                        return _SidebarItem(
-                          destination: destination,
-                          position: MaterialLocalizations.of(context).tabLabel(
-                            tabIndex: position + 1,
-                            tabCount: shown.length,
-                          ),
-                          look: look,
-                          isSelected: index == settings.selectedIndex,
-                          onTap: () => onChanged(index),
-                        );
-                      },
+                      child: Semantics(
+                        // Like Flutter's bar and rail.
+                        role: SemanticsRole.tabBar,
+                        container: true,
+                        explicitChildNodes: true,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final (position, (index, destination))
+                                in shown.indexed)
+                              _SidebarItem(
+                                destination: destination,
+                                tabIndex: position + 1,
+                                tabCount: shown.length,
+                                look: look,
+                                isSelected: index == settings.selectedIndex,
+                                onTap: () => onChanged(index),
+                              ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                   if (sidebarFooter != null)
@@ -405,7 +413,8 @@ class _Sidebar extends StatelessWidget {
 class _SidebarItem extends StatelessWidget {
   const _SidebarItem({
     required this.destination,
-    required this.position,
+    required this.tabIndex,
+    required this.tabCount,
     required this.look,
     required this.isSelected,
     required this.onTap,
@@ -414,7 +423,7 @@ class _SidebarItem extends StatelessWidget {
   final NavDestination destination;
 
   /// For screen readers, like "Tab 1 of 3". Flutter's bar and rail say it too.
-  final String position;
+  final int tabIndex, tabCount;
 
   final _Look look;
   final bool isSelected;
@@ -424,11 +433,14 @@ class _SidebarItem extends StatelessWidget {
   Widget build(BuildContext context) {
     const shape = BorderRadius.all(Radius.circular(12));
     final label = destination.label;
+    final position = MaterialLocalizations.of(context)
+        .tabLabel(tabIndex: tabIndex, tabCount: tabCount);
     final number = destination._number;
     final color = look.of(isSelected: isSelected);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Semantics(
+        role: SemanticsRole.tab,
         button: true,
         selected: isSelected,
         child: Material(

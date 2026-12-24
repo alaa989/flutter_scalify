@@ -60,8 +60,15 @@ void main() {
                 isFocusable: true,
                 hasTapAction: true,
                 hasFocusAction: true,
+                role: SemanticsRole.tab,
               ),
               reason: '$label while $selected is selected',
+            );
+            // All of them together are one list of tabs, like in Flutter's bar and rail.
+            expect(
+              button.evaluate().single.parent!.role,
+              SemanticsRole.tabBar,
+              reason: label,
             );
             expect(
               button.evaluate().single.label.split('\n'),
@@ -207,6 +214,40 @@ void main() {
       });
     });
   }
+
+  testWidgets(
+    'T26 a sidebar without room or destinations is no error for screen '
+    'readers',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      final harness = Harness(tester, size: _sidebar);
+      final tabBars = find.semantics.byPredicate(
+        (node) => node.role == SemanticsRole.tabBar,
+      );
+      await harness.pumpApp(const _App(), app: materialApp());
+      expect(tabBars, findsOne);
+      // Flutter checks every frame whether a list of tabs has tabs and nothing else.
+      for (final height in const [400.0, 120.0, 60.0, 20.0, 9.0, 1.0, 700.0]) {
+        await harness.resize(Size(_sidebar.width, height));
+        expect(tester.takeException(), isNull, reason: '$height');
+      }
+      expect(tabBars, findsOne);
+
+      await harness.pumpApp(
+        _App(
+          items: [
+            for (final NavDestination(:icon, :label) in destinations)
+              NavDestination(icon: icon, label: label, showInSidebar: false),
+          ],
+        ),
+        app: materialApp(),
+      );
+      expect(tester.takeException(), isNull);
+      expect(tabBars, findsNothing);
+      harness.expectNoLayoutErrors();
+      semantics.dispose();
+    },
+  );
 
   for (final (name, railFrom, sidebarFrom, labels, isExtended) in const [
     ('bar', null, null, true, false),

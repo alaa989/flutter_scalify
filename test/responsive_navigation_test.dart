@@ -728,7 +728,7 @@ void main() {
             if (sidebarFrom != null) {
               // Nothing is left free for the cutout on the other side.
               expect(
-                tester.getSize(find.byType(ListView)).width,
+                tester.getSize(find.byType(SingleChildScrollView)).width,
                 280 - (isLtr ? 47 : 40),
               );
             }

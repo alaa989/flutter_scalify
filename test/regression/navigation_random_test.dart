@@ -165,7 +165,7 @@ void main() {
             edge,
           );
           final navigation = tester.getRect(
-            hasRail ? navigationRails : find.byType(ListView),
+            hasRail ? navigationRails : find.byType(SingleChildScrollView),
           );
           expect(
             navigation.bottom,
