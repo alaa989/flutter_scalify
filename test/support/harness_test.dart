@@ -55,8 +55,9 @@ void main() {
       (Size(3840, 2160), 2.0),
       (Size(5120, 2880), 1.0),
     ]) {
-      testWidgets('a new window opens at $size with ratio $pixelRatio',
-          (tester) async {
+      testWidgets('a new window opens at $size with ratio $pixelRatio', (
+        tester,
+      ) async {
         final harness = Harness(tester, size: size, pixelRatio: pixelRatio);
         await harness.pumpWidget(const _Probe());
 
@@ -67,8 +68,9 @@ void main() {
       });
     }
 
-    testWidgets('every size and pixel ratio reaches the widgets',
-        (tester) async {
+    testWidgets('every size and pixel ratio reaches the widgets', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(100, 100));
       await harness.pumpWidget(const _Probe());
 
@@ -97,16 +99,16 @@ void main() {
       }
     });
 
-    testWidgets('rotating swaps the sides and the safe areas in one build',
-        (tester) async {
+    testWidgets('rotating swaps the sides and the safe areas in one build', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(390, 844));
       await harness.setSafeArea(const EdgeInsets.only(top: 47, bottom: 34));
       await harness.pumpWidget(const _Probe());
 
       final builds = await RebuildCounter.during(
-        () => harness.rotate(
-          safeArea: const EdgeInsets.fromLTRB(47, 0, 47, 21),
-        ),
+        () =>
+            harness.rotate(safeArea: const EdgeInsets.fromLTRB(47, 0, 47, 21)),
       );
 
       expect(tester.getSize(find.byType(_Probe)), const Size(844, 390));
@@ -147,8 +149,9 @@ void main() {
       );
     });
 
-    testWidgets('an open keyboard replaces the bottom safe area',
-        (tester) async {
+    testWidgets('an open keyboard replaces the bottom safe area', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(390, 844));
       await harness.pumpWidget(const _Probe());
       await harness.setSafeArea(const EdgeInsets.only(top: 47, bottom: 34));
@@ -168,8 +171,9 @@ void main() {
   });
 
   group('text size', () {
-    testWidgets('a linear text size is drawn at exactly that scale',
-        (tester) async {
+    testWidgets('a linear text size is drawn at exactly that scale', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(390, 844));
       await harness.pumpWidget(const _Probe());
 
@@ -187,8 +191,9 @@ void main() {
       }
     });
 
-    testWidgets('the measured font size leaves out spacing and line height',
-        (tester) async {
+    testWidgets('the measured font size leaves out spacing and line height', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(390, 844));
       await harness.setTextScale(1.5);
       await harness.pumpWidget(
@@ -234,8 +239,9 @@ void main() {
       );
     });
 
-    testWidgets('a change that Flutter would ignore is refused',
-        (tester) async {
+    testWidgets('a change that Flutter would ignore is refused', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(390, 844));
       await harness.pumpWidget(const _Probe());
 
@@ -290,8 +296,9 @@ void main() {
   });
 
   group('direction and brightness', () {
-    testWidgets('the direction reaches the widgets below an app',
-        (tester) async {
+    testWidgets('the direction reaches the widgets below an app', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(390, 844));
       await harness.pumpWidget(
         TestWidgetsApp(
@@ -329,8 +336,9 @@ void main() {
   });
 
   group('the app', () {
-    testWidgets('no change disposes it, and each one draws one frame',
-        (tester) async {
+    testWidgets('no change disposes it, and each one draws one frame', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(390, 844));
       await harness.pumpApp(const _Probe());
       final state = _probe(tester);
@@ -378,8 +386,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('has one provider, inside its builder, with a live config',
-        (tester) async {
+    testWidgets('has one provider, inside its builder, with a live config', (
+      tester,
+    ) async {
       const first = ScalifyConfig(designWidth: 400);
       const second = ScalifyConfig(designWidth: 414);
       ScalifyConfig configInTree() => tester
@@ -499,16 +508,15 @@ void main() {
   });
 
   group('after a test', () {
-    testWidgets('widgets that are still mounted never see the reset',
-        (tester) async {
+    testWidgets('widgets that are still mounted never see the reset', (
+      tester,
+    ) async {
       // Tear-downs run last to first: mount a widget, as a failed test leaves
       // one behind, then reset the harness, then check.
       var changes = 0;
       addTearDown(() => expect(changes, 0));
       final harness = Harness(tester, size: const Size(390, 844));
-      addTearDown(
-        () => harness.pumpWidget(_MetricsListener(() => changes++)),
-      );
+      addTearDown(() => harness.pumpWidget(_MetricsListener(() => changes++)));
     });
 
     // These two run in either order: the check is the tearDown at the top.
@@ -516,8 +524,11 @@ void main() {
       testWidgets('nothing stays changed (${brightness.name})', (tester) async {
         expect(_settingsOf(tester.view), defaults);
 
-        final harness =
-            Harness(tester, size: const Size(5120, 2880), pixelRatio: 1);
+        final harness = Harness(
+          tester,
+          size: const Size(5120, 2880),
+          pixelRatio: 1,
+        );
         await harness.pumpApp(const _Probe());
         await harness.setSafeArea(const EdgeInsets.all(20));
         await harness.setKeyboard(300);
@@ -534,14 +545,14 @@ void main() {
 
 /// Everything the harness can change on the test view and platform.
 Object _settingsOf(TestFlutterView view) => (
-      size: view.physicalSize,
-      pixelRatio: view.devicePixelRatio,
-      padding: EdgeInsets.fromViewPadding(view.padding, 1),
-      viewPadding: EdgeInsets.fromViewPadding(view.viewPadding, 1),
-      viewInsets: EdgeInsets.fromViewPadding(view.viewInsets, 1),
-      textScale: view.platformDispatcher.textScaleFactor,
-      brightness: view.platformDispatcher.platformBrightness,
-    );
+  size: view.physicalSize,
+  pixelRatio: view.devicePixelRatio,
+  padding: EdgeInsets.fromViewPadding(view.padding, 1),
+  viewPadding: EdgeInsets.fromViewPadding(view.viewPadding, 1),
+  viewInsets: EdgeInsets.fromViewPadding(view.viewInsets, 1),
+  textScale: view.platformDispatcher.textScaleFactor,
+  brightness: view.platformDispatcher.platformBrightness,
+);
 
 /// Fills the window and remembers what its last build saw.
 class _Probe extends StatefulWidget {

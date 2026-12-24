@@ -11,14 +11,14 @@ void main() {
   group('T20 numbers', () {
     /// Everything that turns a number into a font size, and a whole number.
     Map<String, double Function(num)> fontSizes(BuildContext context) => {
-          '.fz': (number) => number.fz,
-          'context.fz': context.fz,
-          'context.sp': context.sp,
-        };
+      '.fz': (number) => number.fz,
+      'context.fz': context.fz,
+      'context.sp': context.sp,
+    };
     Map<String, int Function(num)> wholeNumbers(BuildContext context) => {
-          '.si': (number) => number.si,
-          'context.si': context.si,
-        };
+      '.si': (number) => number.si,
+      'context.si': context.si,
+    };
 
     testWidgets('0 is 0 for every size, in every window', (tester) async {
       final harness = Harness(tester, size: const Size(240, 427));
@@ -45,8 +45,9 @@ void main() {
       }
     });
 
-    testWidgets('a font size that text can not have is an error',
-        (tester) async {
+    testWidgets('a font size that text can not have is an error', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(1280, 720));
       await harness.pumpApp(const _Page());
       fontSizes(tester.element(find.byType(_Page))).forEach((name, size) {
@@ -69,8 +70,9 @@ void main() {
       });
     });
 
-    testWidgets('a whole number of an endless size is an error',
-        (tester) async {
+    testWidgets('a whole number of an endless size is an error', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(1280, 720));
       await harness.pumpApp(const _Page());
       final context = tester.element(find.byType(_Page));
@@ -171,8 +173,9 @@ void main() {
     expect(16.s, 16 * _dataOf(const Size(800, 600)).scaleFactor);
   });
 
-  testWidgets('T20 every widget works in parents without a limit',
-      (tester) async {
+  testWidgets('T20 every widget works in parents without a limit', (
+    tester,
+  ) async {
     const window = Size(800, 600);
     final harness = Harness(tester, size: window);
     late BuildContext inside;
@@ -230,13 +233,12 @@ ResponsiveData _dataOf(Size window) =>
     ResponsiveData.maybeFromSize(window, const ScalifyConfig())!;
 
 Matcher _throwsArgumentError(List<String> parts) => throwsA(
-      isA<ArgumentError>().having(
-        (error) => '$error',
-        'text',
-        allOf(
-            [contains('flutter_scalify'), for (final p in parts) contains(p)]),
-      ),
-    );
+  isA<ArgumentError>().having(
+    (error) => '$error',
+    'text',
+    allOf([contains('flutter_scalify'), for (final p in parts) contains(p)]),
+  ),
+);
 
 class _Page extends StatelessWidget {
   const _Page();
@@ -252,30 +254,27 @@ class _Everything extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppWidthLimiter(
-        minWidth: 200,
-        backgroundColor: const Color(0xFFE2E8F0),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: [16, 8].pd,
-                child: ResponsiveWrap(
-                  children: [
-                    for (var i = 0; i < 3; i++)
-                      Text('Chip $i', style: TextStyle(fontSize: 14.fz)),
-                  ],
-                ),
-              ),
-              const SizedBox(
-                height: 200,
-                child: ScalifySection(child: _Counter()),
-              ),
-              Spacing.md.gap,
-            ],
+    minWidth: 200,
+    backgroundColor: const Color(0xFFE2E8F0),
+    child: SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: [16, 8].pd,
+            child: ResponsiveWrap(
+              children: [
+                for (var i = 0; i < 3; i++)
+                  Text('Chip $i', style: TextStyle(fontSize: 14.fz)),
+              ],
+            ),
           ),
-        ),
-      );
+          const SizedBox(height: 200, child: ScalifySection(child: _Counter())),
+          Spacing.md.gap,
+        ],
+      ),
+    ),
+  );
 }
 
 class _Counter extends StatefulWidget {
@@ -288,8 +287,8 @@ class _Counter extends StatefulWidget {
 class _CounterState extends State<_Counter> {
   @override
   Widget build(BuildContext context) => SafeArea(
-        child: Align(
-          child: SizedBox(width: context.w(40), height: context.h(20)),
-        ),
-      );
+    child: Align(
+      child: SizedBox(width: context.w(40), height: context.h(20)),
+    ),
+  );
 }

@@ -190,8 +190,7 @@ void main() {
   group('Font sizes', () {
     // Flutter applies the system's text size later, so it changes nothing here.
     for (final systemSize in const [1.0, 2.0]) {
-      testWidgets(
-          'every design size has its target in every window, '
+      testWidgets('every design size has its target in every window, '
           'with system text at $systemSize×', (tester) async {
         final harness = Harness(tester, size: _windows.first);
         await harness.setTextScale(systemSize);
@@ -238,7 +237,7 @@ void main() {
       for (final (factor, drawn) in const [
         (1.0, 20.0),
         (1.5, 30.0),
-        (2.0, 40.0)
+        (2.0, 40.0),
       ]) {
         await harness.setTextScale(factor);
         for (final text in ['number', 'context']) {
@@ -271,8 +270,9 @@ void main() {
 }
 
 void _realWindowTests(ScalifyConfig config, List<Size> windows) {
-  testWidgets('rotating changes neither the UI nor the font scale',
-      (tester) async {
+  testWidgets('rotating changes neither the UI nor the font scale', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: windows.first);
     await harness.pumpApp(const _Page(), config: config);
 
@@ -286,8 +286,9 @@ void _realWindowTests(ScalifyConfig config, List<Size> windows) {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('width and height stay within 1.25× of the UI scale',
-      (tester) async {
+  testWidgets('width and height stay within 1.25× of the UI scale', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: windows.first);
     await harness.pumpApp(const _Page(), config: config);
 
@@ -304,8 +305,9 @@ void _realWindowTests(ScalifyConfig config, List<Size> windows) {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('portrait phones from 188 to 450px follow the design exactly',
-      (tester) async {
+  testWidgets('portrait phones from 188 to 450px follow the design exactly', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: windows.first);
     await harness.pumpApp(const _Page(), config: config);
 
@@ -340,8 +342,9 @@ void _realWindowTests(ScalifyConfig config, List<Size> windows) {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('one more pixel changes a scale by 0.0034 at most',
-      (tester) async {
+  testWidgets('one more pixel changes a scale by 0.0034 at most', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: windows.first);
     await harness.pumpApp(const _Page(), config: config);
 
@@ -359,8 +362,9 @@ void _realWindowTests(ScalifyConfig config, List<Size> windows) {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('widening a landscape window from 600px high changes no scale',
-      (tester) async {
+  testWidgets('widening a landscape window from 600px high changes no scale', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: windows.first);
     await harness.pumpApp(const _Page(), config: config);
 
@@ -382,19 +386,16 @@ ResponsiveData _compute(Size window, ScalifyConfig config) =>
     ResponsiveData.maybeFromSize(window, config)!;
 
 _Scales _read(ResponsiveData data) => (
-      w: data.scaleWidth,
-      h: data.scaleHeight,
-      s: data.scaleFactor,
-      fz: data.scaleFont,
-    );
+  w: data.scaleWidth,
+  h: data.scaleHeight,
+  s: data.scaleFactor,
+  fz: data.scaleFont,
+);
 
 /// Goes through 98,820 windows, up to 5200px on both sides, and describes every
 /// one that breaks a rule: rotation, the distance from the UI scale, shrinking,
 /// and steps of more than [largestStep] per pixel.
-List<String> _brokenRules(
-  ScalifyConfig config, {
-  required double largestStep,
-}) {
+List<String> _brokenRules(ScalifyConfig config, {required double largestStep}) {
   const rounding = 1e-9;
   final broken = <String>[];
   for (final other in const <double>[
@@ -457,8 +458,12 @@ Future<_Scales> _scalesIn(Harness harness, Size window) async {
   return scales;
 }
 
-Iterable<(double, double)> _pairs(_Scales a, _Scales b) =>
-    [(a.w, b.w), (a.h, b.h), (a.s, b.s), (a.fz, b.fz)];
+Iterable<(double, double)> _pairs(_Scales a, _Scales b) => [
+  (a.w, b.w),
+  (a.h, b.h),
+  (a.s, b.s),
+  (a.fz, b.fz),
+];
 
 class _Page extends StatelessWidget {
   const _Page();

@@ -39,8 +39,9 @@ void main() {
     final isExtended = mode == 'extended rail';
 
     group('T26 $mode', () {
-      testWidgets('screen readers hear buttons, and which one is selected',
-          (tester) async {
+      testWidgets('screen readers hear buttons, and which one is selected', (
+        tester,
+      ) async {
         final semantics = tester.ensureSemantics();
         final harness = Harness(tester, size: window);
         await harness.pumpApp(
@@ -72,19 +73,22 @@ void main() {
             );
           }
           if (selected + 1 < shown.length) {
-            tester.semantics
-                .tap(find.semantics.byLabel(RegExp(shown[selected + 1])));
+            tester.semantics.tap(
+              find.semantics.byLabel(RegExp(shown[selected + 1])),
+            );
             await tester.pumpAndSettle();
           }
         }
         semantics.dispose();
       });
 
-      testWidgets('the keyboard reaches and opens every destination',
-          (tester) async {
+      testWidgets('the keyboard reaches and opens every destination', (
+        tester,
+      ) async {
         final harness = Harness(tester, size: window);
-        final direction =
-            mode.length.isEven ? TextDirection.ltr : TextDirection.rtl;
+        final direction = mode.length.isEven
+            ? TextDirection.ltr
+            : TextDirection.rtl;
         await harness.setDirection(direction);
         await harness.pumpApp(
           _App(showLabels: showLabels, railExtended: isExtended),
@@ -127,8 +131,9 @@ void main() {
       });
 
       for (final brightness in Brightness.values) {
-        testWidgets('its colors can be told apart, ${brightness.name}',
-            (tester) async {
+        testWidgets('its colors can be told apart, ${brightness.name}', (
+          tester,
+        ) async {
           final harness = Harness(tester, size: window);
           await harness.setBrightness(brightness);
           await harness.pumpApp(const _App(selected: 2), app: materialApp());
@@ -143,8 +148,10 @@ void main() {
           final number = find.descendant(of: badges, matching: find.text('5'));
           expect(_colorOf(tester, number), colors.onError);
           expect(_badgeColorOf(tester), colors.error);
-          expect(_contrast(colors.onError, colors.error),
-              greaterThanOrEqualTo(4.5));
+          expect(
+            _contrast(colors.onError, colors.error),
+            greaterThanOrEqualTo(4.5),
+          );
 
           // Texts on the surface and on the mark of the selected one.
           for (final label in shown) {
@@ -152,8 +159,11 @@ void main() {
             final behind = label == 'Alerts'
                 ? Color.alphaBlend(colors.primary.withAlpha(30), colors.surface)
                 : colors.surface;
-            expect(_contrast(color, behind), greaterThanOrEqualTo(4.5),
-                reason: label);
+            expect(
+              _contrast(color, behind),
+              greaterThanOrEqualTo(4.5),
+              reason: label,
+            );
           }
           expect(_colorOf(tester, find.text('Alerts')), colors.primary);
         });
@@ -205,8 +215,9 @@ void main() {
     ('extended rail', ScreenType.watch, null, true, true),
     ('sidebar', null, ScreenType.watch, true, false),
   ]) {
-    testWidgets('T26 every target in the $name is at least 48 by 48',
-        (tester) async {
+    testWidgets('T26 every target in the $name is at least 48 by 48', (
+      tester,
+    ) async {
       final semantics = tester.ensureSemantics();
       final harness = Harness(tester, size: _bar);
       final many = [
@@ -249,10 +260,16 @@ void main() {
           for (final node in buttons.evaluate()) {
             if (_topOf(tester, node) > lastTop) continue;
             checked++;
-            expect(node.rect.width, greaterThanOrEqualTo(48 - 1e-9),
-                reason: '$harness, ${node.label}');
-            expect(node.rect.height, greaterThanOrEqualTo(48 - 1e-9),
-                reason: '$harness, ${node.label}');
+            expect(
+              node.rect.width,
+              greaterThanOrEqualTo(48 - 1e-9),
+              reason: '$harness, ${node.label}',
+            );
+            expect(
+              node.rect.height,
+              greaterThanOrEqualTo(48 - 1e-9),
+              reason: '$harness, ${node.label}',
+            );
           }
           expect(checked, greaterThanOrEqualTo(2), reason: '$harness');
           if (sidebarFrom != null) {
@@ -390,29 +407,29 @@ class _AppState extends State<_App> {
 
   @override
   Widget build(BuildContext context) => ResponsiveNavigation(
-        destinations: widget.items,
-        selectedIndex: selected,
-        onChanged: (index) => setState(() => selected = index),
-        railFrom: widget.railFrom,
-        sidebarFrom: widget.sidebarFrom,
-        showLabels: widget.showLabels,
-        railExtended: widget.railExtended,
-        drawerWidth: widget.drawerWidth,
-        selectedColor: widget.selectedColor,
-        unselectedColor: widget.unselectedColor,
-        backgroundColor: widget.backgroundColor,
-        body: widget.hasFields
-            ? Column(
-                children: [
-                  for (final name in ['first', 'second', 'third'])
-                    Expanded(
-                      child: Focus(
-                        key: ValueKey('$name field'),
-                        child: const SizedBox.expand(),
-                      ),
-                    ),
-                ],
-              )
-            : const SizedBox.expand(),
-      );
+    destinations: widget.items,
+    selectedIndex: selected,
+    onChanged: (index) => setState(() => selected = index),
+    railFrom: widget.railFrom,
+    sidebarFrom: widget.sidebarFrom,
+    showLabels: widget.showLabels,
+    railExtended: widget.railExtended,
+    drawerWidth: widget.drawerWidth,
+    selectedColor: widget.selectedColor,
+    unselectedColor: widget.unselectedColor,
+    backgroundColor: widget.backgroundColor,
+    body: widget.hasFields
+        ? Column(
+            children: [
+              for (final name in ['first', 'second', 'third'])
+                Expanded(
+                  child: Focus(
+                    key: ValueKey('$name field'),
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+            ],
+          )
+        : const SizedBox.expand(),
+  );
 }

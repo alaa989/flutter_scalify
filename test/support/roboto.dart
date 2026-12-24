@@ -13,8 +13,8 @@ Future<void> loadRoboto(String family) {
   final loader = FontLoader(family);
   for (final name in ['roboto-regular.ttf', 'roboto-bold.ttf']) {
     final file = files.whereType<File>().singleWhere(
-          (file) => file.uri.pathSegments.last.toLowerCase() == name,
-        );
+      (file) => file.uri.pathSegments.last.toLowerCase() == name,
+    );
     loader.addFont(
       file.readAsBytes().then((bytes) => ByteData.sublistView(bytes)),
     );

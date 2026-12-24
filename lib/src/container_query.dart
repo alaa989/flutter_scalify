@@ -61,7 +61,7 @@ class ContainerQuery extends StatefulWidget {
   /// `previous` is what was last reported, or the first size, which is not reported itself.
   /// So a slow change adds up until it counts, and `previous` and `current` always differ.
   final void Function(ContainerQueryData previous, ContainerQueryData current)?
-      onChanged;
+  onChanged;
 
   /// The breakpoints of a container without its own: 240, 600, 900, 1200 and 1800.
   ///

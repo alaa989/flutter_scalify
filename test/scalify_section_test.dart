@@ -11,8 +11,9 @@ const _window = Size(1200, 800);
 
 void main() {
   group('ScalifySection', () {
-    testWidgets('scales based on section width, not screen width',
-        (tester) async {
+    testWidgets('scales based on section width, not screen width', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _window);
       await harness.pumpApp(
         const Align(
@@ -129,8 +130,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('context extensions use section width inside ScalifySection',
-        (tester) async {
+    testWidgets('context extensions use section width inside ScalifySection', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _window);
       await harness.pumpApp(
         const Align(
@@ -201,8 +203,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('a keyboard, a notch or another text size rebuilds nothing',
-        (tester) async {
+    testWidgets('a keyboard, a notch or another text size rebuilds nothing', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _window);
       await harness.pumpApp(
         const Row(
@@ -270,8 +273,7 @@ void main() {
 ResponsiveData _dataOf(
   Size window, [
   ScalifyConfig config = const ScalifyConfig(),
-]) =>
-    ResponsiveData.maybeFromSize(window, config)!;
+]) => ResponsiveData.maybeFromSize(window, config)!;
 
 class _Page extends StatelessWidget {
   const _Page({super.key});
@@ -286,17 +288,17 @@ class _Sizes extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        children: [
-          SizedBox(
-            key: const Key('context'),
-            width: context.w(100),
-            height: context.h(50),
-          ),
-          Text('context', style: TextStyle(fontSize: context.fz(20))),
-          SizedBox(key: const Key('number'), width: 100.w, height: 50.h),
-          Text('number', style: TextStyle(fontSize: 20.fz)),
-        ],
-      );
+    children: [
+      SizedBox(
+        key: const Key('context'),
+        width: context.w(100),
+        height: context.h(50),
+      ),
+      Text('context', style: TextStyle(fontSize: context.fz(20))),
+      SizedBox(key: const Key('number'), width: 100.w, height: 50.h),
+      Text('number', style: TextStyle(fontSize: 20.fz)),
+    ],
+  );
 }
 
 class _Insets extends StatelessWidget {

@@ -30,19 +30,16 @@ void main() {
       final pixelRatio = any(const [0.75, 1.0, 1.5, 2.0, 2.75, 3.0, 4.0]);
       await harness.setPixelRatio(pixelRatio);
       await harness.resize(any(const [Size(400, 800), Size(800, 360)]));
-      final natural = Size(
-        random.nextInt(900) + 1,
-        random.nextInt(900) + 1,
-      );
+      final natural = Size(random.nextInt(900) + 1, random.nextInt(900) + 1);
       final picture = CountedImage(
         testPicture(natural.width.toInt(), natural.height.toInt()),
         scale: any(const [1.0, 1.0, 2.0, 3.0]),
       );
       double? side() => switch (random.nextInt(4)) {
-            0 => null,
-            1 => double.infinity,
-            _ => random.nextInt(300) + 1,
-          };
+        0 => null,
+        1 => double.infinity,
+        _ => random.nextInt(300) + 1,
+      };
       final (width, height) = (side(), side());
       final fit = any(BoxFit.values);
       final hasPlaceholder = random.nextBool();
@@ -52,7 +49,8 @@ void main() {
       // autoOptimize it can.
       final isEndless =
           !hasLimit && (width == double.infinity || height == double.infinity);
-      final reason = 'page $seed: ${natural.width}×${natural.height} '
+      final reason =
+          'page $seed: ${natural.width}×${natural.height} '
           '@${picture.scale} as $width×$height, $fit, $place, $harness';
 
       final sizes = <Size>[];
@@ -107,16 +105,19 @@ void main() {
     }
   }, timeout: Timeout.none);
 
-  testWidgets('it has the pixels that the screen shows, also after changes',
-      (tester) async {
+  testWidgets('it has the pixels that the screen shows, also after changes', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(400, 800));
     for (var seed = _first; seed < _first + _pages ~/ 5; seed++) {
       final random = math.Random(seed);
       imageCache
         ..clear()
         ..clearLiveImages();
-      final natural =
-          Size(random.nextInt(900) + 100, random.nextInt(900) + 100);
+      final natural = Size(
+        random.nextInt(900) + 100,
+        random.nextInt(900) + 100,
+      );
       final picture = CountedImage(
         testPicture(natural.width.toInt(), natural.height.toInt()),
       );
@@ -161,8 +162,11 @@ void main() {
           within<Size>(distance: 1, from: size),
           reason: reason,
         );
-        final FittedSizes(:source, :destination) =
-            applyBoxFit(fit, natural, size);
+        final FittedSizes(:source, :destination) = applyBoxFit(
+          fit,
+          natural,
+          size,
+        );
         // Pixels of the screen for each pixel of the picture. 3 is the pixel ratio.
         final share = math.min(
           1,
@@ -181,7 +185,9 @@ void main() {
           expect(
             decoded,
             inInclusiveRange(
-                needed - 0.51, needed * (step == 0 ? 1 : 2) + 0.51),
+              needed - 0.51,
+              needed * (step == 0 ? 1 : 2) + 0.51,
+            ),
             reason: reason,
           );
           expect(decoded, lessThanOrEqualTo(natural), reason: reason);
@@ -225,39 +231,36 @@ final List<(String, bool, Widget Function(Widget))> _places = [
     'in a list from left to right',
     false,
     (image) => Center(
-          child: SizedBox(
-            height: 200,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              children: [image],
-            ),
-          ),
-        ),
+      child: SizedBox(
+        height: 200,
+        child: ListView(scrollDirection: Axis.horizontal, children: [image]),
+      ),
+    ),
   ),
   (
     'in a small box',
     true,
     (image) => Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 120, maxHeight: 90),
-            child: image,
-          ),
-        ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 120, maxHeight: 90),
+        child: image,
+      ),
+    ),
   ),
   (
     'in a box with a lower limit',
     true,
     (image) => Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minWidth: 200,
-              minHeight: 150,
-              maxWidth: 300,
-              maxHeight: 280,
-            ),
-            child: image,
-          ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          minWidth: 200,
+          minHeight: 150,
+          maxWidth: 300,
+          maxHeight: 280,
         ),
+        child: image,
+      ),
+    ),
   ),
   (
     'as wide as it wants to be',
@@ -273,42 +276,45 @@ final List<(String, bool, Widget Function(Widget))> _places = [
     'beside a text of the same height',
     false,
     (image) => Center(
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Flexible(child: image),
-                const SizedBox(width: 30, height: 70),
-              ],
-            ),
-          ),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Flexible(child: image),
+            const SizedBox(width: 30, height: 70),
+          ],
         ),
+      ),
+    ),
   ),
   ('in a dialog', false, dialogAround),
   (
     'in a table',
     false,
     (image) => Center(
-          child: SingleChildScrollView(
-            child: Table(
-              defaultColumnWidth: const IntrinsicColumnWidth(),
-              children: [
-                TableRow(children: [image, const SizedBox(width: 20)]),
-              ],
-            ),
-          ),
+      child: SingleChildScrollView(
+        child: Table(
+          defaultColumnWidth: const IntrinsicColumnWidth(),
+          children: [
+            TableRow(children: [image, const SizedBox(width: 20)]),
+          ],
         ),
+      ),
+    ),
   ),
   ('without any limit', false, (image) => UnconstrainedBox(child: image)),
   (
     'with a baseline',
     true,
     (image) => Center(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [Flexible(child: image), const SizedBox(width: 10)],
-          ),
-        )
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          Flexible(child: image),
+          const SizedBox(width: 10),
+        ],
+      ),
+    ),
   ),
 ];

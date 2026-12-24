@@ -27,49 +27,56 @@ const _windows = <(Size, _Mode)>[
 
 void main() {
   for (final direction in TextDirection.values) {
-    testWidgets('T11 a half-filled form survives every mode, ${direction.name}',
-        (tester) async {
-      final harness = Harness(tester, size: const Size(375, 812));
-      await harness.setDirection(direction);
-      await harness.pumpApp(const _App(), app: materialApp());
-      await tester.enterText(find.byKey(_field), 'Half of a sent');
-      final form = tester.state<_FormState>(find.byType(_Form));
-      form.field.selection =
-          const TextSelection(baseOffset: 2, extentOffset: 7);
-      await tester.pump();
-      final place = _placeOf(tester);
+    testWidgets(
+      'T11 a half-filled form survives every mode, ${direction.name}',
+      (tester) async {
+        final harness = Harness(tester, size: const Size(375, 812));
+        await harness.setDirection(direction);
+        await harness.pumpApp(const _App(), app: materialApp());
+        await tester.enterText(find.byKey(_field), 'Half of a sent');
+        final form = tester.state<_FormState>(find.byType(_Form));
+        form.field.selection = const TextSelection(
+          baseOffset: 2,
+          extentOffset: 7,
+        );
+        await tester.pump();
+        final place = _placeOf(tester);
 
-      for (final (window, mode) in _windows) {
-        await harness.resize(window);
-        expect(_modeOf(tester), mode, reason: '$harness');
-        expect(tester.state(find.byType(_Form)), same(form),
-            reason: '$harness');
-        expect(form.field.text, 'Half of a sent');
-        expect(form.field.selection.baseOffset, 2);
-        expect(form.field.selection.extentOffset, 7);
-        expect(form.focus.hasPrimaryFocus, isTrue, reason: '$harness');
-        expect(tester.testTextInput.isVisible, isTrue, reason: '$harness');
-        expect(_placeOf(tester), place, reason: '$harness');
-        await tester.pumpAndSettle();
-        harness.expectNoLayoutErrors();
-      }
-      expect(form.timesCreated, 1);
+        for (final (window, mode) in _windows) {
+          await harness.resize(window);
+          expect(_modeOf(tester), mode, reason: '$harness');
+          expect(
+            tester.state(find.byType(_Form)),
+            same(form),
+            reason: '$harness',
+          );
+          expect(form.field.text, 'Half of a sent');
+          expect(form.field.selection.baseOffset, 2);
+          expect(form.field.selection.extentOffset, 7);
+          expect(form.focus.hasPrimaryFocus, isTrue, reason: '$harness');
+          expect(tester.testTextInput.isVisible, isTrue, reason: '$harness');
+          expect(_placeOf(tester), place, reason: '$harness');
+          await tester.pumpAndSettle();
+          harness.expectNoLayoutErrors();
+        }
+        expect(form.timesCreated, 1);
 
-      // The place in a list, without the focus: Flutter always scrolls to a field with it.
-      form.focus.unfocus();
-      form.scroll.jumpTo(140);
-      await tester.pump();
-      for (final (window, _) in _windows) {
-        await harness.resize(window);
-        expect(form.scroll.offset, 140, reason: '$harness');
-      }
-      form.scroll.jumpTo(0);
-      await tester.pump();
+        // The place in a list, without the focus: Flutter always scrolls to a field with it.
+        form.focus.unfocus();
+        form.scroll.jumpTo(140);
+        await tester.pump();
+        for (final (window, _) in _windows) {
+          await harness.resize(window);
+          expect(form.scroll.offset, 140, reason: '$harness');
+        }
+        form.scroll.jumpTo(0);
+        await tester.pump();
 
-      // Typing goes on where it was.
-      await tester.enterText(find.byKey(_field), 'Half of a sentence');
-      expect(form.field.text, 'Half of a sentence');
-    });
+        // Typing goes on where it was.
+        await tester.enterText(find.byKey(_field), 'Half of a sentence');
+        expect(form.field.text, 'Half of a sentence');
+      },
+    );
   }
 
   testWidgets('T11 no global key holds the page in place', (tester) async {
@@ -90,9 +97,7 @@ void main() {
     await harness.setKeyboard(336);
     final form = tester.state(find.byType(_Form));
     for (var i = 0; i < 2; i++) {
-      await harness.rotate(
-        safeArea: const EdgeInsets.fromLTRB(47, 0, 47, 21),
-      );
+      await harness.rotate(safeArea: const EdgeInsets.fromLTRB(47, 0, 47, 21));
       expect(tester.state(find.byType(_Form)), same(form));
       await harness.rotate(
         safeArea: const EdgeInsets.only(top: 47, bottom: 34),
@@ -109,29 +114,30 @@ void main() {
     await harness.pumpApp(
       _App(
         body: Navigator(
-          onGenerateRoute: (_) => PageRouteBuilder<void>(
-            pageBuilder: (_, _, _) => const _Form(),
-          ),
+          onGenerateRoute: (_) =>
+              PageRouteBuilder<void>(pageBuilder: (_, _, _) => const _Form()),
         ),
       ),
       app: materialApp(),
     );
     Navigator.of(tester.element(find.byType(_Form))).push(
-      PageRouteBuilder<void>(
-        pageBuilder: (_, _, _) => const Text('Order 7'),
-      ),
+      PageRouteBuilder<void>(pageBuilder: (_, _, _) => const Text('Order 7')),
     );
     await tester.pumpAndSettle();
     for (final (window, _) in _windows) {
       await harness.resize(window);
-      expect(find.text('Order 7').hitTestable(), findsOneWidget,
-          reason: '$harness');
+      expect(
+        find.text('Order 7').hitTestable(),
+        findsOneWidget,
+        reason: '$harness',
+      );
     }
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T11 other settings and another direction keep it too',
-      (tester) async {
+  testWidgets('T11 other settings and another direction keep it too', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(768, 1024));
     final settings = ValueNotifier<_Settings>((rail: null, sidebar: null));
     addTearDown(settings.dispose);
@@ -238,14 +244,14 @@ class _AppState extends State<_App> {
 
   @override
   Widget build(BuildContext context) => ResponsiveNavigation(
-        destinations: destinations,
-        selectedIndex: _selected,
-        onChanged: (index) => setState(() => _selected = index),
-        railFrom: widget.railFrom,
-        sidebarFrom: widget.sidebarFrom,
-        sidebarHeader: const Text('Kitchen shop'),
-        body: widget.body,
-      );
+    destinations: destinations,
+    selectedIndex: _selected,
+    onChanged: (index) => setState(() => _selected = index),
+    railFrom: widget.railFrom,
+    sidebarFrom: widget.sidebarFrom,
+    sidebarHeader: const Text('Kitchen shop'),
+    body: widget.body,
+  );
 }
 
 /// Everything in it belongs to its state, as in an ordinary page.
@@ -283,17 +289,17 @@ class _FormState extends State<_Form> {
 
   @override
   Widget build(BuildContext context) => ListView(
-        controller: scroll,
-        children: [
-          EditableText(
-            key: _field,
-            controller: field,
-            focusNode: focus,
-            style: const TextStyle(fontSize: 16, color: Color(0xFF000000)),
-            cursorColor: const Color(0xFF000000),
-            backgroundCursorColor: const Color(0xFF000000),
-          ),
-          for (var i = 0; i < 60; i++) SizedBox(height: 60, child: Text('$i')),
-        ],
-      );
+    controller: scroll,
+    children: [
+      EditableText(
+        key: _field,
+        controller: field,
+        focusNode: focus,
+        style: const TextStyle(fontSize: 16, color: Color(0xFF000000)),
+        cursorColor: const Color(0xFF000000),
+        backgroundCursorColor: const Color(0xFF000000),
+      ),
+      for (var i = 0; i < 60; i++) SizedBox(height: 60, child: Text('$i')),
+    ],
+  );
 }

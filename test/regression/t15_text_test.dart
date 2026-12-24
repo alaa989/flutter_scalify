@@ -24,8 +24,9 @@ const _textSizes = <TextScaler>[
 void main() {
   setUpAll(() => loadRoboto('Real'));
 
-  testWidgets('T15 a long line shrinks until it fits, at every text size',
-      (tester) async {
+  testWidgets('T15 a long line shrinks until it fits, at every text size', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(800, 600));
     for (final scaler in _textSizes) {
       await _setText(harness, scaler);
@@ -42,10 +43,9 @@ void main() {
             ),
           ),
         );
-        final expected = _firstOf(
-          [for (var size = 24.0; size >= 2; size -= 0.5) size],
-          (size) => _title.length * scaler.scale(size) <= width,
-        );
+        final expected = _firstOf([
+          for (var size = 24.0; size >= 2; size -= 0.5) size,
+        ], (size) => _title.length * scaler.scale(size) <= width);
         final reason = '$harness, $width wide';
         expect(
           harness.fontSizeOf(find.byType(ResponsiveText)),
@@ -60,9 +60,7 @@ void main() {
 
   testWidgets('T15 bold text is measured in bold', (tester) async {
     final harness = Harness(tester, size: const Size(800, 600));
-    addTearDown(
-      tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
-    );
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     const text = ResponsiveText(
       'Willkommen in unserem Geschäft',
       style: TextStyle(fontFamily: 'Real', fontSize: 40),
@@ -116,8 +114,9 @@ void main() {
     }
   });
 
-  testWidgets('T15 it measures with everything that the text is drawn with',
-      (tester) async {
+  testWidgets('T15 it measures with everything that the text is drawn with', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(800, 600));
     final painters = <TextPainter>[];
     void listener(ObjectEvent event) {
@@ -128,16 +127,16 @@ void main() {
     await harness.setTextScaler(AndroidTextScaler.at150);
     const heights = TextHeightBehavior(applyHeightToFirstAscent: false);
     Widget page(Widget text) => Builder(
-          builder: (context) => Localizations.override(
-            context: context,
-            locale: const Locale('ar'),
-            child: DefaultTextStyle(
-              style: const TextStyle(height: 2, letterSpacing: 1),
-              textHeightBehavior: heights,
-              child: _inBox(width: 200, text),
-            ),
-          ),
-        );
+      builder: (context) => Localizations.override(
+        context: context,
+        locale: const Locale('ar'),
+        child: DefaultTextStyle(
+          style: const TextStyle(height: 2, letterSpacing: 1),
+          textHeightBehavior: heights,
+          child: _inBox(width: 200, text),
+        ),
+      ),
+    );
     await harness.pumpApp(page(const SizedBox()));
     FlutterMemoryAllocations.instance.addListener(listener);
     try {
@@ -168,8 +167,9 @@ void main() {
     }
   });
 
-  testWidgets('T15 stepGranularity is the distance between two sizes',
-      (tester) async {
+  testWidgets('T15 stepGranularity is the distance between two sizes', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(800, 600));
     for (final step in const <double>[0.1, 0.5, 1, 3, 7, 100]) {
       for (final width in const <double>[130, 200, 301, 410, 479]) {
@@ -187,10 +187,10 @@ void main() {
           ),
         );
         // From 24 down in steps, and the minimum last.
-        final expected = _firstOf(
-          [for (var i = 0; 24 - i * step > 6; i++) 24 - i * step, 6],
-          (size) => _title.length * size <= width,
-        );
+        final expected = _firstOf([
+          for (var i = 0; 24 - i * step > 6; i++) 24 - i * step,
+          6,
+        ], (size) => _title.length * size <= width);
         expect(
           harness.fontSizeOf(find.byType(ResponsiveText)),
           closeTo(expected, 0.01),
@@ -276,19 +276,18 @@ void main() {
     }
   });
 
-  testWidgets('T15 a new value of anything that counts is measured again',
-      (tester) async {
+  testWidgets('T15 a new value of anything that counts is measured again', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(800, 600));
-    addTearDown(
-      tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
-    );
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     const start = _Setup();
     final setup = ValueNotifier(start);
     addTearDown(setup.dispose);
     Widget page(Key key) => ValueListenableBuilder(
-          valueListenable: setup,
-          builder: (context, setup, child) => setup.build(key),
-        );
+      valueListenable: setup,
+      builder: (context, setup, child) => setup.build(key),
+    );
     await harness.pumpApp(page(const Key('kept')));
     final before = _drawnSize(tester);
 
@@ -333,8 +332,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T15 a font that is loaded later is measured again',
-      (tester) async {
+  testWidgets('T15 a font that is loaded later is measured again', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(800, 600));
     const text = ResponsiveText(
       _title,
@@ -355,8 +355,9 @@ void main() {
     expect(_drawnSize(tester), size);
   });
 
-  testWidgets('T15 the same text in the same space is measured only once',
-      (tester) async {
+  testWidgets('T15 the same text in the same space is measured only once', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(800, 600));
     var calls = 0;
     final scaler = _CountingScaler(() => calls++);
@@ -443,13 +444,13 @@ void main() {
 
 Future<void> _setText(Harness harness, TextScaler scaler) =>
     scaler is AndroidTextScaler
-        ? harness.setTextScaler(scaler)
-        : harness.setTextScale(scaler.scale(1));
+    ? harness.setTextScaler(scaler)
+    : harness.setTextScale(scaler.scale(1));
 
 Widget _inBox(Widget child, {double? width, double? height}) => Align(
-      alignment: AlignmentDirectional.topStart,
-      child: SizedBox(width: width, height: height, child: child),
-    );
+  alignment: AlignmentDirectional.topStart,
+  child: SizedBox(width: width, height: height, child: child),
+);
 
 /// The first of these [sizes] that [fits], or the last one.
 double _firstOf(List<double> sizes, bool Function(double size) fits) =>
@@ -485,21 +486,21 @@ class _Setup {
   final double step;
 
   Widget build(Key key) => DefaultTextStyle(
-        style: ambient,
-        child: _inBox(
-          width: width,
-          height: height,
-          ResponsiveText(
-            text,
-            key: key,
-            style: style,
-            autoResize: true,
-            maxLines: maxLines,
-            minFontSize: minFontSize,
-            stepGranularity: step,
-          ),
-        ),
-      );
+    style: ambient,
+    child: _inBox(
+      width: width,
+      height: height,
+      ResponsiveText(
+        text,
+        key: key,
+        style: style,
+        autoResize: true,
+        maxLines: maxLines,
+        minFontSize: minFontSize,
+        stepGranularity: step,
+      ),
+    ),
+  );
 }
 
 /// Scales nothing and tells how often a text asks for its size.

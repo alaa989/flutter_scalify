@@ -22,21 +22,23 @@ const _runs = 30;
 const _steps = 30;
 
 void main() {
-  testWidgets('F22 one page, whatever happens to the providers above it',
-      (tester) => _play(tester, (random) => _Screen(random)));
+  testWidgets(
+    'F22 one page, whatever happens to the providers above it',
+    (tester) => _play(tester, (random) => _Screen(random)),
+  );
 
   testWidgets(
-      'F21 the same beside other providers',
-      (tester) =>
-          _play(tester, (random) => _Screen(random, hasNeighbours: true)));
+    'F21 the same beside other providers',
+    (tester) => _play(tester, (random) => _Screen(random, hasNeighbours: true)),
+  );
 
   testWidgets(
-      'F9 the same with a second window',
-      (tester) => _play(
-            tester,
-            (random) =>
-                _Screen(random, hasNeighbours: true, hasSecondWindow: true),
-          ));
+    'F9 the same with a second window',
+    (tester) => _play(
+      tester,
+      (random) => _Screen(random, hasNeighbours: true, hasSecondWindow: true),
+    ),
+  );
 }
 
 Future<void> _play(
@@ -153,9 +155,12 @@ class _Screen {
         () => window = _any(_windows),
         () => inner = _any([..._designs, null]),
         () => outer = _any([..._designs, null, null, null]),
-        () => innerKey = _any(
-              [null, const Key('a'), const Key('b'), _innerGlobalKey],
-            ),
+        () => innerKey = _any([
+          null,
+          const Key('a'),
+          const Key('b'),
+          _innerGlobalKey,
+        ]),
         () => isWrapped = !isWrapped,
         () => isInLayout = !isInLayout,
         () => isPageInLayout = !isPageInLayout,
@@ -195,11 +200,11 @@ class _Screen {
   /// The design width and the window of each provider without one above it, in the
   /// order of the tree.
   List<(double, Size)> get _providers => [
-        if (before case final design?) (design, window),
-        if (outer ?? inner case final design?) (design, window),
-        if (after case final design?) (design, window),
-        if (second case final design?) (design, secondWindow),
-      ];
+    if (before case final design?) (design, window),
+    if (outer ?? inner case final design?) (design, window),
+    if (after case final design?) (design, window),
+    if (second case final design?) (design, secondWindow),
+  ];
 
   Widget build(TestFlutterView view, SecondWindow secondView) {
     Widget pageAt(_Place at) => place == at ? _page : _others[at]!;
@@ -286,19 +291,19 @@ class _Screen {
 
   @override
   String toString() => {
-        'page uses': _page.uses.value.name,
-        'window': window,
-        if (before != null) 'before': before,
-        if (outer != null) 'outer': outer,
-        'inner': inner,
-        'key': innerKey,
-        if (isWrapped) 'wrapped': true,
-        if (isInLayout) 'in layout': true,
-        if (isPageInLayout) 'page in layout': true,
-        if (after != null) 'after': after,
-        if (second != null) 'second window': '$second in $secondWindow',
-        'page': place.name,
-      }.toString();
+    'page uses': _page.uses.value.name,
+    'window': window,
+    if (before != null) 'before': before,
+    if (outer != null) 'outer': outer,
+    'inner': inner,
+    'key': innerKey,
+    if (isWrapped) 'wrapped': true,
+    if (isInLayout) 'in layout': true,
+    if (isPageInLayout) 'page in layout': true,
+    if (after != null) 'after': after,
+    if (second != null) 'second window': '$second in $secondWindow',
+    'page': place.name,
+  }.toString();
 }
 
 /// Listens to nothing but [uses], and has no state.
@@ -309,15 +314,15 @@ class _Page extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => OverflowBox(
-        minWidth: 0,
-        maxWidth: double.infinity,
-        minHeight: 0,
-        maxHeight: double.infinity,
-        child: ValueListenableBuilder(
-          valueListenable: uses,
-          builder: (context, uses, child) => _Box.all[uses]!,
-        ),
-      );
+    minWidth: 0,
+    maxWidth: double.infinity,
+    minHeight: 0,
+    maxHeight: double.infinity,
+    child: ValueListenableBuilder(
+      valueListenable: uses,
+      builder: (context, uses, child) => _Box.all[uses]!,
+    ),
+  );
 }
 
 class _Box extends StatelessWidget {
@@ -336,9 +341,9 @@ class _Box extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (uses) {
-        _Uses.width => SizedBox(width: 10.w, height: 5),
-        _Uses.height => SizedBox(width: 5, height: 1.hp),
-        _Uses.both => SizedBox(width: 10.w, height: 1.hp),
-        _Uses.nothing => const SizedBox(width: 5, height: 5),
-      };
+    _Uses.width => SizedBox(width: 10.w, height: 5),
+    _Uses.height => SizedBox(width: 5, height: 1.hp),
+    _Uses.both => SizedBox(width: 10.w, height: 1.hp),
+    _Uses.nothing => const SizedBox(width: 5, height: 5),
+  };
 }

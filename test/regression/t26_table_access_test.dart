@@ -11,20 +11,22 @@ const _phone = Size(375, 812);
 const _headers = ['Name', 'Price', 'State'];
 
 List<List<Object?>> _rows(int count) => [
-      for (var i = 1; i <= count; i++) ['Order $i', i * 10, 'open'],
-    ];
+  for (var i = 1; i <= count; i++) ['Order $i', i * 10, 'open'],
+];
 
 /// A card with content of its own, small and with a background that hides everything
 /// behind it.
 Widget _customCard(
-        BuildContext context, List<dynamic> row, List<String> headers) =>
-    ColoredBox(
-      color: const Color(0xFFE0E0E0),
-      child: Text(
-        '${row[0]}',
-        style: const TextStyle(fontSize: 12, color: Color(0xFF000000)),
-      ),
-    );
+  BuildContext context,
+  List<dynamic> row,
+  List<String> headers,
+) => ColoredBox(
+  color: const Color(0xFFE0E0E0),
+  child: Text(
+    '${row[0]}',
+    style: const TextStyle(fontSize: 12, color: Color(0xFF000000)),
+  ),
+);
 
 void main() {
   for (final (name, builder) in [
@@ -61,27 +63,32 @@ void main() {
       });
 
       testWidgets(
-          'without onRowTap, it is no button and no stop for the keyboard',
-          (tester) async {
-        final semantics = tester.ensureSemantics();
-        final harness = Harness(tester, size: _phone);
-        await harness.pumpApp(
-          ResponsiveTable(
-            columns: _headers,
-            rows: _rows(3),
-            mobileCardBuilder: builder,
-          ),
-          app: materialApp(),
-        );
-        expect(
-          find.semantics.byLabel(RegExp('^Order 2')),
-          isSemantics(isButton: false, isFocusable: false, hasTapAction: false),
-        );
-        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-        await tester.pump();
-        expect(_focused(tester), isNull);
-        semantics.dispose();
-      });
+        'without onRowTap, it is no button and no stop for the keyboard',
+        (tester) async {
+          final semantics = tester.ensureSemantics();
+          final harness = Harness(tester, size: _phone);
+          await harness.pumpApp(
+            ResponsiveTable(
+              columns: _headers,
+              rows: _rows(3),
+              mobileCardBuilder: builder,
+            ),
+            app: materialApp(),
+          );
+          expect(
+            find.semantics.byLabel(RegExp('^Order 2')),
+            isSemantics(
+              isButton: false,
+              isFocusable: false,
+              hasTapAction: false,
+            ),
+          );
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pump();
+          expect(_focused(tester), isNull);
+          semantics.dispose();
+        },
+      );
 
       testWidgets('the keyboard reaches and opens every row', (tester) async {
         final harness = Harness(tester, size: const Size(375, 400));
@@ -135,8 +142,9 @@ void main() {
         expect(await _drawn(tester), before);
       });
 
-      testWidgets('is at least 48 pixels high for a finger, also at 240px',
-          (tester) async {
+      testWidgets('is at least 48 pixels high for a finger, also at 240px', (
+        tester,
+      ) async {
         final semantics = tester.ensureSemantics();
         final harness = Harness(tester, size: _phone);
         for (final window in const [Size(240, 390), _phone]) {
@@ -171,8 +179,9 @@ void main() {
         semantics.dispose();
       });
 
-      testWidgets('its text can be read in light and dark, and in Arabic',
-          (tester) async {
+      testWidgets('its text can be read in light and dark, and in Arabic', (
+        tester,
+      ) async {
         final semantics = tester.ensureSemantics();
         final harness = Harness(tester, size: _phone);
         for (final useMaterial3 in const [true, false]) {
@@ -201,81 +210,84 @@ void main() {
   }
 
   testWidgets(
-      'T26 every cell of a tappable table has a name, also an empty one',
-      (tester) async {
-    final semantics = tester.ensureSemantics();
-    final harness = Harness(tester, size: const Size(1280, 720));
-    for (final isTappable in const [true, false]) {
+    'T26 every cell of a tappable table has a name, also an empty one',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      final harness = Harness(tester, size: const Size(1280, 720));
+      for (final isTappable in const [true, false]) {
+        await harness.pumpApp(
+          ResponsiveTable(
+            columns: _headers,
+            rows: const [
+              ['Ada', 36, 'open'],
+              ['Bob', null],
+            ],
+            onRowTap: isTappable ? (index, row) {} : null,
+            onSort: (column, ascending) {},
+          ),
+          app: materialApp(),
+        );
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        // An empty cell is called like its column. The name isn't on the screen twice.
+        expect(find.text('State'), findsOneWidget);
+        expect(
+          find.semantics.byLabel('State'),
+          isTappable ? findsNWidgets(2) : findsOne,
+        );
+      }
+      semantics.dispose();
+    },
+  );
+
+  testWidgets(
+    'T26 keys that belong to something inside a card do not open it',
+    (tester) async {
+      final harness = Harness(tester, size: _phone);
+      final node = FocusNode();
+      addTearDown(node.dispose);
+      final tapped = <int>[];
       await harness.pumpApp(
         ResponsiveTable(
           columns: _headers,
-          rows: const [
-            ['Ada', 36, 'open'],
-            ['Bob', null],
-          ],
-          onRowTap: isTappable ? (index, row) {} : null,
-          onSort: (column, ascending) {},
+          rows: _rows(2),
+          onRowTap: (index, row) => tapped.add(index),
+          mobileCardBuilder: (context, row, headers) => Focus(
+            focusNode: row[1] == 10 ? node : null,
+            canRequestFocus: row[1] == 10,
+            child: const SizedBox(height: 60),
+          ),
         ),
         app: materialApp(),
       );
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
-      // An empty cell is called like its column. The name isn't on the screen twice.
-      expect(find.text('State'), findsOneWidget);
-      expect(
-        find.semantics.byLabel('State'),
-        isTappable ? findsNWidgets(2) : findsOne,
-      );
-    }
-    semantics.dispose();
-  });
-
-  testWidgets('T26 keys that belong to something inside a card do not open it',
-      (tester) async {
-    final harness = Harness(tester, size: _phone);
-    final node = FocusNode();
-    addTearDown(node.dispose);
-    final tapped = <int>[];
-    await harness.pumpApp(
-      ResponsiveTable(
-        columns: _headers,
-        rows: _rows(2),
-        onRowTap: (index, row) => tapped.add(index),
-        mobileCardBuilder: (context, row, headers) => Focus(
-          focusNode: row[1] == 10 ? node : null,
-          canRequestFocus: row[1] == 10,
-          child: const SizedBox(height: 60),
-        ),
-      ),
-      app: materialApp(),
-    );
-    const keys = [
-      LogicalKeyboardKey.enter, LogicalKeyboardKey.numpadEnter, //
-      LogicalKeyboardKey.space, LogicalKeyboardKey.select,
-      LogicalKeyboardKey.gameButtonA,
-    ];
-    node.requestFocus();
-    await tester.pump();
-    for (final key in keys) {
-      await tester.sendKeyEvent(key, platform: 'android');
-    }
-    expect(tapped, isEmpty);
-    // On the card itself they all do.
-    node.focusInDirection(TraversalDirection.down);
-    await tester.pump();
-    for (final key in keys) {
-      await tester.sendKeyEvent(key, platform: 'android');
-    }
-    expect(tapped, [1, 1, 1, 1, 1]);
-  });
+      const keys = [
+        LogicalKeyboardKey.enter, LogicalKeyboardKey.numpadEnter, //
+        LogicalKeyboardKey.space, LogicalKeyboardKey.select,
+        LogicalKeyboardKey.gameButtonA,
+      ];
+      node.requestFocus();
+      await tester.pump();
+      for (final key in keys) {
+        await tester.sendKeyEvent(key, platform: 'android');
+      }
+      expect(tapped, isEmpty);
+      // On the card itself they all do.
+      node.focusInDirection(TraversalDirection.down);
+      await tester.pump();
+      for (final key in keys) {
+        await tester.sendKeyEvent(key, platform: 'android');
+      }
+      expect(tapped, [1, 1, 1, 1, 1]);
+    },
+  );
 
   testWidgets('T26 a card without any value still has a name', (tester) async {
     final semantics = tester.ensureSemantics();
     final harness = Harness(tester, size: _phone);
     for (final row in const <List<Object?>>[
       [],
-      [null, '', '']
+      [null, '', ''],
     ]) {
       for (final builder in [
         null,
@@ -297,8 +309,9 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('T26 a custom card is called like what stands on it',
-      (tester) async {
+  testWidgets('T26 a custom card is called like what stands on it', (
+    tester,
+  ) async {
     final semantics = tester.ensureSemantics();
     final harness = Harness(tester, size: _phone);
     await harness.pumpApp(
@@ -306,9 +319,8 @@ void main() {
         columns: _headers,
         rows: _rows(2),
         onRowTap: (index, row) {},
-        mobileCardBuilder: (context, row, headers) => Column(
-          children: [Text('No. ${row[1]}'), Text('${row[0]}')],
-        ),
+        mobileCardBuilder: (context, row, headers) =>
+            Column(children: [Text('No. ${row[1]}'), Text('${row[0]}')]),
       ),
       app: materialApp(),
     );
@@ -319,44 +331,47 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('T26 a custom card made of a Card has a name for screen readers',
-      (tester) async {
-    // Card and ListTile are a node of their own, so their text doesn't reach the button.
-    final semantics = tester.ensureSemantics();
-    final harness = Harness(tester, size: _phone);
-    var deleted = 0;
-    await harness.pumpApp(
-      ResponsiveTable(
-        columns: _headers,
-        rows: _rows(1),
-        onRowTap: (index, row) {},
-        mobileCardBuilder: (context, row, headers) => Semantics(
-          container: true,
-          child: Row(
-            children: [
-              Text('${row[0]}'),
-              Semantics(
-                button: true,
-                label: 'Delete',
-                onTap: () => deleted++,
-                container: true,
-                child: const SizedBox.square(dimension: 48),
-              ),
-            ],
+  testWidgets(
+    'T26 a custom card made of a Card has a name for screen readers',
+    (tester) async {
+      // Card and ListTile are a node of their own, so their text doesn't reach the button.
+      final semantics = tester.ensureSemantics();
+      final harness = Harness(tester, size: _phone);
+      var deleted = 0;
+      await harness.pumpApp(
+        ResponsiveTable(
+          columns: _headers,
+          rows: _rows(1),
+          onRowTap: (index, row) {},
+          mobileCardBuilder: (context, row, headers) => Semantics(
+            container: true,
+            child: Row(
+              children: [
+                Text('${row[0]}'),
+                Semantics(
+                  button: true,
+                  label: 'Delete',
+                  onTap: () => deleted++,
+                  container: true,
+                  child: const SizedBox.square(dimension: 48),
+                ),
+              ],
+            ),
           ),
         ),
-      ),
-      app: materialApp(),
-    );
-    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-    // A button inside the card stays one of its own.
-    tester.semantics.tap(find.semantics.byLabel('Delete'));
-    expect(deleted, 1);
-    semantics.dispose();
-  });
+        app: materialApp(),
+      );
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      // A button inside the card stays one of its own.
+      tester.semantics.tap(find.semantics.byLabel('Delete'));
+      expect(deleted, 1);
+      semantics.dispose();
+    },
+  );
 
-  testWidgets('T26 a button inside a custom card gets its own taps',
-      (tester) async {
+  testWidgets('T26 a button inside a custom card gets its own taps', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: _phone);
     final taps = <String>[];
     await harness.pumpApp(
@@ -425,8 +440,9 @@ void main() {
       ('cards', _phone),
       ('a table', Size(1280, 720)),
     ]) {
-      testWidgets('works by finger and keeps its direction, $name',
-          (tester) async {
+      testWidgets('works by finger and keeps its direction, $name', (
+        tester,
+      ) async {
         final harness = Harness(tester, size: window);
         for (final showSortIndicator in const [true, false]) {
           final calls = <(int, bool)>[];
@@ -472,35 +488,37 @@ void main() {
       });
 
       testWidgets(
-          'a screen reader hears the sorted column and its direction, $name',
-          (tester) async {
-        final semantics = tester.ensureSemantics();
-        final harness = Harness(tester, size: window);
-        final calls = <(int, bool)>[];
-        await harness.pumpApp(sortedPage(calls), app: materialApp());
-        FinderBase<SemanticsNode> control(Pattern label) =>
-            find.semantics.byPredicate((node) {
-              final data = node.getSemanticsData();
-              return label.matchAsPrefix(data.label)?.end ==
-                      data.label.length &&
-                  data.hasAction(SemanticsAction.tap);
-            });
+        'a screen reader hears the sorted column and its direction, $name',
+        (tester) async {
+          final semantics = tester.ensureSemantics();
+          final harness = Harness(tester, size: window);
+          final calls = <(int, bool)>[];
+          await harness.pumpApp(sortedPage(calls), app: materialApp());
+          FinderBase<SemanticsNode> control(Pattern label) =>
+              find.semantics.byPredicate((node) {
+                final data = node.getSemanticsData();
+                return label.matchAsPrefix(data.label)?.end ==
+                        data.label.length &&
+                    data.hasAction(SemanticsAction.tap);
+              });
 
-        expect(control('State'), findsOne);
-        tester.semantics.tap(control('State'));
-        await tester.pumpAndSettle();
-        expect(control('State, ascending'), findsOne);
-        tester.semantics.tap(control('State, ascending'));
-        await tester.pumpAndSettle();
-        expect(control('State, descending'), findsOne);
-        // Only one at a time.
-        expect(control(RegExp('.*cending')), findsOne);
-        semantics.dispose();
-      });
+          expect(control('State'), findsOne);
+          tester.semantics.tap(control('State'));
+          await tester.pumpAndSettle();
+          expect(control('State, ascending'), findsOne);
+          tester.semantics.tap(control('State, ascending'));
+          await tester.pumpAndSettle();
+          expect(control('State, descending'), findsOne);
+          // Only one at a time.
+          expect(control(RegExp('.*cending')), findsOne);
+          semantics.dispose();
+        },
+      );
     }
 
-    testWidgets('the chips are selectable buttons of 48 pixels',
-        (tester) async {
+    testWidgets('the chips are selectable buttons of 48 pixels', (
+      tester,
+    ) async {
       final semantics = tester.ensureSemantics();
       final harness = Harness(tester, size: const Size(240, 390));
       for (final platform in const [
@@ -528,8 +546,9 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('without showSortIndicator, nothing says what is sorted',
-        (tester) async {
+    testWidgets('without showSortIndicator, nothing says what is sorted', (
+      tester,
+    ) async {
       final semantics = tester.ensureSemantics();
       final harness = Harness(tester, size: _phone);
       for (final window in const [_phone, Size(1280, 720)]) {
@@ -550,8 +569,9 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('there is one chip for each column that the cards show',
-        (tester) async {
+    testWidgets('there is one chip for each column that the cards show', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _phone);
       final calls = <(int, bool)>[];
       await harness.pumpApp(
@@ -571,8 +591,9 @@ void main() {
       expect(sortChips, findsNothing);
     });
 
-    testWidgets('many long columns stay inside the smallest window',
-        (tester) async {
+    testWidgets('many long columns stay inside the smallest window', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(240, 390));
       final columns = [
         for (var i = 0; i < 8; i++) 'A long name for the column number $i',
@@ -617,8 +638,9 @@ FocusNode? _focused(WidgetTester tester) {
 /// Everything that is on the screen, as pixels.
 Future<List<int>> _drawn(WidgetTester tester) async {
   final bytes = await tester.runAsync(() async {
-    final image =
-        await captureImage(tester.element(find.byType(ResponsiveTable)));
+    final image = await captureImage(
+      tester.element(find.byType(ResponsiveTable)),
+    );
     final data = await image.toByteData();
     image.dispose();
     return data!.buffer.asUint8List();

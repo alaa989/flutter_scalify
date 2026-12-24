@@ -44,15 +44,18 @@ void main() {
       // A watch is even smaller.
       await harness.resize(const Size(200, 200));
       await harness.setConfig(const ScalifyConfig(watch: ScalifyWatchConfig()));
-      final type =
-          tester.element(find.byType(ResponsiveText)).responsiveData.screenType;
+      final type = tester
+          .element(find.byType(ResponsiveText))
+          .responsiveData
+          .screenType;
       expect(type, ScreenType.watch);
       expect(_paragraph(tester).text.toPlainText(), _short);
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('renders full text on tablet when shortText provided',
-        (tester) async {
+    testWidgets('renders full text on tablet when shortText provided', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(768, 1024));
       await harness.pumpApp(const ResponsiveText(_long, shortText: _short));
       expect(_paragraph(tester).text.toPlainText(), _long);
@@ -182,8 +185,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('renders full text when no shortText on mobile',
-        (tester) async {
+    testWidgets('renders full text when no shortText on mobile', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _phone);
       for (final autoResize in [false, true]) {
         await harness.pumpApp(
@@ -195,8 +199,9 @@ void main() {
       }
     });
 
-    testWidgets('a word is not broken into two lines while it can shrink',
-        (tester) async {
+    testWidgets('a word is not broken into two lines while it can shrink', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _phone);
       for (final (text, maxLines, size) in const [
         ('Einstellungen und mehr', null, 16.0), // The longest word has 13.
@@ -223,77 +228,83 @@ void main() {
       }
     });
 
-    testWidgets('a word that is wider than its line shrinks, in every language',
-        (tester) async {
-      final harness = Harness(tester, size: _phone);
-      // Letters that a new line may begin with in the middle of a word, and others.
-      for (final (text, letters, wraps) in const [
-        ('internationalization', 20, false),
-        ('1,299.00', 8, false),
-        ('soft\u00ADhyphen', 6, true), // Its longer half.
-        ('well-known', 5, true),
-        ('テキスト', 1, true),
-        ('한국어입니다', 1, true),
-        ('日本語', 1, true),
-      ]) {
-        for (var width = 23.0; width <= 400; width += 13) {
+    testWidgets(
+      'a word that is wider than its line shrinks, in every language',
+      (tester) async {
+        final harness = Harness(tester, size: _phone);
+        // Letters that a new line may begin with in the middle of a word, and others.
+        for (final (text, letters, wraps) in const [
+          ('internationalization', 20, false),
+          ('1,299.00', 8, false),
+          ('soft\u00ADhyphen', 6, true), // Its longer half.
+          ('well-known', 5, true),
+          ('テキスト', 1, true),
+          ('한국어입니다', 1, true),
+          ('日本語', 1, true),
+        ]) {
+          for (var width = 23.0; width <= 400; width += 13) {
+            await harness.pumpApp(
+              Align(
+                child: OverflowBox(
+                  maxWidth: width,
+                  child: ResponsiveText(
+                    text,
+                    style: const TextStyle(fontSize: 20),
+                    autoResize: true,
+                    minFontSize: 1,
+                    stepGranularity: 0.1,
+                  ),
+                ),
+              ),
+            );
+            final drawn = _paragraph(tester);
+            final size = drawn.text.style!.fontSize!;
+            final reason = '$text, $width wide, drawn at $size';
+            // As large as the part that has to stay together allows.
+            expect(
+              size * letters,
+              lessThanOrEqualTo(width + 0.001),
+              reason: reason,
+            );
+            expect(
+              size == 20 || (size + 0.1) * letters > width,
+              true,
+              reason: reason,
+            );
+            if (!wraps) {
+              expect(drawn.size.height, closeTo(size, 1), reason: reason);
+            }
+          }
+        }
+      },
+    );
+
+    testWidgets(
+      'where nothing limits the width, it is no wider than the window',
+      (tester) async {
+        final harness = Harness(tester, size: _phone);
+        for (final (maxLines, height) in const [(null, 200.0), (3, 24.0)]) {
           await harness.pumpApp(
             Align(
-              child: OverflowBox(
-                maxWidth: width,
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
                 child: ResponsiveText(
-                  text,
+                  'word ' * 30,
                   style: const TextStyle(fontSize: 20),
                   autoResize: true,
-                  minFontSize: 1,
-                  stepGranularity: 0.1,
+                  maxLines: maxLines,
                 ),
               ),
             ),
           );
+          // It wraps there, although the scroll view would let it go on.
           final drawn = _paragraph(tester);
-          final size = drawn.text.style!.fontSize!;
-          final reason = '$text, $width wide, drawn at $size';
-          // As large as the part that has to stay together allows.
-          expect(size * letters, lessThanOrEqualTo(width + 0.001),
-              reason: reason);
-          expect(
-            size == 20 || (size + 0.1) * letters > width,
-            true,
-            reason: reason,
-          );
-          if (!wraps) {
-            expect(drawn.size.height, closeTo(size, 1), reason: reason);
-          }
+          expect(drawn.size.width, lessThanOrEqualTo(300), reason: '$maxLines');
+          expect(drawn.size.height, height, reason: '$maxLines');
         }
-      }
-    });
-
-    testWidgets(
-        'where nothing limits the width, it is no wider than the window',
-        (tester) async {
-      final harness = Harness(tester, size: _phone);
-      for (final (maxLines, height) in const [(null, 200.0), (3, 24.0)]) {
-        await harness.pumpApp(
-          Align(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: ResponsiveText(
-                'word ' * 30,
-                style: const TextStyle(fontSize: 20),
-                autoResize: true,
-                maxLines: maxLines,
-              ),
-            ),
-          ),
-        );
-        // It wraps there, although the scroll view would let it go on.
-        final drawn = _paragraph(tester);
-        expect(drawn.size.width, lessThanOrEqualTo(300), reason: '$maxLines');
-        expect(drawn.size.height, height, reason: '$maxLines');
-      }
-      harness.expectNoLayoutErrors();
-    });
+        harness.expectNoLayoutErrors();
+      },
+    );
 
     testWidgets('text also shrinks to fit a limited height', (tester) async {
       final harness = Harness(tester, size: _phone);
@@ -326,8 +337,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('where the height ends, the dots are on the last whole line',
-        (tester) async {
+    testWidgets('where the height ends, the dots are on the last whole line', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _phone);
       for (final (height, maxLines, overflow, lines) in const [
         (45.0, null, TextOverflow.ellipsis, 4), // Four lines of 10, and a half.
@@ -362,8 +374,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('it does not wrap where the text around it does not',
-        (tester) async {
+    testWidgets('it does not wrap where the text around it does not', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _phone);
       for (final autoResize in [false, true]) {
         // Like the title of an app bar.
@@ -402,13 +415,12 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('a screen reader hears the label, or else the text',
-        (tester) async {
+    testWidgets('a screen reader hears the label, or else the text', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _phone);
       for (final autoResize in [false, true]) {
-        await harness.pumpApp(
-          ResponsiveText('5 km', autoResize: autoResize),
-        );
+        await harness.pumpApp(ResponsiveText('5 km', autoResize: autoResize));
         expect(tester.getSemantics(find.byType(RichText)).label, '5 km');
         await harness.pumpApp(
           ResponsiveText(
@@ -469,8 +481,11 @@ void main() {
           expect(
             () => create(value),
             throwsA(
-              isA<AssertionError>()
-                  .having((error) => error.message, 'message', message),
+              isA<AssertionError>().having(
+                (error) => error.message,
+                'message',
+                message,
+              ),
             ),
             reason: '$value',
           );

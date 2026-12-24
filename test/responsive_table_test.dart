@@ -82,10 +82,7 @@ void main() {
       ];
       expect(cards.first.topLeft, const Offset(8, 8));
       expect(cards.first.right, 390 - 8);
-      expect(
-        cards[1].top - cards[0].bottom,
-        closeTo(8 * 390 / 375, 0.001),
-      );
+      expect(cards[1].top - cards[0].bottom, closeTo(8 * 390 / 375, 0.001));
       // The first value is the title, the others stand beside the name of the column.
       final title = tester.getRect(find.text('iPhone'));
       final name = tester.getRect(find.text('Price').first);
@@ -97,8 +94,9 @@ void main() {
       expect(cards.first.right - price.right, closeTo(14 * 390 / 375, 0.001));
     });
 
-    testWidgets('hides columns on mobile via hiddenColumnsOnMobile',
-        (tester) async {
+    testWidgets('hides columns on mobile via hiddenColumnsOnMobile', (
+      tester,
+    ) async {
       const table = ResponsiveTable(
         columns: ['Name', 'Price', 'Status', 'Category'],
         rows: [
@@ -230,38 +228,40 @@ void main() {
     });
 
     testWidgets(
-        'a small custom card keeps its height, and a finger has 48 pixels',
-        (tester) async {
-      var taps = 0;
-      await show(
-        tester,
-        ResponsiveTable(
-          columns: columns,
-          rows: rows,
-          cardListPadding: EdgeInsets.zero,
-          cardSpacing: 0,
-          onRowTap: (index, row) => taps++,
-          mobileCardBuilder: (context, row, headers) => SizedBox(
-            height: 20,
-            child: Text('${row[0]}'),
+      'a small custom card keeps its height, and a finger has 48 pixels',
+      (tester) async {
+        var taps = 0;
+        await show(
+          tester,
+          ResponsiveTable(
+            columns: columns,
+            rows: rows,
+            cardListPadding: EdgeInsets.zero,
+            cardSpacing: 0,
+            onRowTap: (index, row) => taps++,
+            mobileCardBuilder: (context, row, headers) =>
+                SizedBox(height: 20, child: Text('${row[0]}')),
           ),
-        ),
-        window: _phone,
-      );
-      final [first, second] = [
-        for (final name in ['iPhone', 'MacBook'])
-          tester.getRect(
-            find
-                .ancestor(of: find.text(name), matching: find.byType(SizedBox))
-                .first,
-          ),
-      ];
-      expect(first, const Rect.fromLTWH(0, 14, 390, 20));
-      expect(second.top - first.top, 48);
-      await tester.tapAt(const Offset(200, 3));
-      await tester.tapAt(const Offset(200, 45));
-      expect(taps, 2);
-    });
+          window: _phone,
+        );
+        final [first, second] = [
+          for (final name in ['iPhone', 'MacBook'])
+            tester.getRect(
+              find
+                  .ancestor(
+                    of: find.text(name),
+                    matching: find.byType(SizedBox),
+                  )
+                  .first,
+            ),
+        ];
+        expect(first, const Rect.fromLTWH(0, 14, 390, 20));
+        expect(second.top - first.top, 48);
+        await tester.tapAt(const Offset(200, 3));
+        await tester.tapAt(const Offset(200, 45));
+        expect(taps, 2);
+      },
+    );
 
     testWidgets('sizes follow the window and the section', (tester) async {
       final harness = await show(
@@ -295,8 +295,10 @@ void main() {
           app: materialApp(),
         );
         final space = Size(section ?? window.width, window.height);
-        final font = ResponsiveData.maybeFromSize(space, const ScalifyConfig())!
-            .scaleFont;
+        final font = ResponsiveData.maybeFromSize(
+          space,
+          const ScalifyConfig(),
+        )!.scaleFont;
         double floored(double size) => size * font < 11 ? 11 : size * font;
         final reason = '$harness, section: $section';
         expect(
@@ -323,8 +325,9 @@ void main() {
       }
     });
 
-    testWidgets('a wide table scrolls sideways, and keeps its place',
-        (tester) async {
+    testWidgets('a wide table scrolls sideways, and keeps its place', (
+      tester,
+    ) async {
       final wide = ResponsiveTable(
         columns: [for (var i = 0; i < 12; i++) 'Column $i'],
         rows: [
@@ -363,53 +366,58 @@ void main() {
     });
 
     testWidgets(
-        'a narrow table starts where a line starts, and all of its page scrolls',
-        (tester) async {
-      final harness = Harness(tester, size: _desktop);
-      final table = ResponsiveTable(
-        columns: const ['A', 'B'],
+      'a narrow table starts where a line starts, and all of its page scrolls',
+      (tester) async {
+        final harness = Harness(tester, size: _desktop);
+        final table = ResponsiveTable(
+          columns: const ['A', 'B'],
+          rows: [
+            for (var i = 0; i < 40; i++) ['Row $i', i],
+          ],
+        );
+        for (final direction in TextDirection.values) {
+          await harness.setDirection(direction);
+          await harness.pumpApp(
+            KeyedSubtree(key: ValueKey(direction), child: table),
+            app: materialApp(platform: TargetPlatform.windows),
+          );
+          final rect = tester.getRect(find.byType(DataTable));
+          expect(rect.width, lessThan(600));
+          expect(
+            direction == TextDirection.ltr ? rect.left : 1280 - rect.right,
+            0,
+          );
+          // The wheel also works beside the table, and the scroll bar is at the edge.
+          await tester.sendEventToBinding(
+            const PointerScrollEvent(
+              position: Offset(640, 400),
+              scrollDelta: Offset(0, 300),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(tester.getRect(find.byType(DataTable)).top, -300);
+          expect(tester.getSize(find.byType(Scrollable).first).width, 1280);
+        }
+        // In a dialog it only takes what it needs.
+        await harness.pumpApp(dialogAround(table), app: materialApp());
+        harness.expectNoLayoutErrors();
+        expect(
+          tester.getSize(find.byType(ResponsiveTable)).width,
+          lessThan(600),
+        );
+      },
+    );
+
+    testWidgets('with a mouse, a bar at the bottom shows that there is more', (
+      tester,
+    ) async {
+      Widget table(int columns) => ResponsiveTable(
+        columns: [for (var i = 0; i < columns; i++) 'Column $i'],
         rows: [
-          for (var i = 0; i < 40; i++) ['Row $i', i],
+          for (var row = 0; row < 40; row++)
+            [for (var i = 0; i < columns; i++) 'Cell $row-$i'],
         ],
       );
-      for (final direction in TextDirection.values) {
-        await harness.setDirection(direction);
-        await harness.pumpApp(
-          KeyedSubtree(key: ValueKey(direction), child: table),
-          app: materialApp(platform: TargetPlatform.windows),
-        );
-        final rect = tester.getRect(find.byType(DataTable));
-        expect(rect.width, lessThan(600));
-        expect(
-          direction == TextDirection.ltr ? rect.left : 1280 - rect.right,
-          0,
-        );
-        // The wheel also works beside the table, and the scroll bar is at the edge.
-        await tester.sendEventToBinding(
-          const PointerScrollEvent(
-            position: Offset(640, 400),
-            scrollDelta: Offset(0, 300),
-          ),
-        );
-        await tester.pumpAndSettle();
-        expect(tester.getRect(find.byType(DataTable)).top, -300);
-        expect(tester.getSize(find.byType(Scrollable).first).width, 1280);
-      }
-      // In a dialog it only takes what it needs.
-      await harness.pumpApp(dialogAround(table), app: materialApp());
-      harness.expectNoLayoutErrors();
-      expect(tester.getSize(find.byType(ResponsiveTable)).width, lessThan(600));
-    });
-
-    testWidgets('with a mouse, a bar at the bottom shows that there is more',
-        (tester) async {
-      Widget table(int columns) => ResponsiveTable(
-            columns: [for (var i = 0; i < columns; i++) 'Column $i'],
-            rows: [
-              for (var row = 0; row < 40; row++)
-                [for (var i = 0; i < columns; i++) 'Cell $row-$i'],
-            ],
-          );
       final harness = await show(
         tester,
         table(12),
@@ -468,8 +476,9 @@ void main() {
       expect(find.byType(Scrollbar), findsNothing);
     });
 
-    testWidgets('without horizontalScroll, it stays inside its space',
-        (tester) async {
+    testWidgets('without horizontalScroll, it stays inside its space', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _tablet);
       const table = ResponsiveTable(
         columns: [
@@ -517,8 +526,9 @@ void main() {
       }
     });
 
-    testWidgets('large text makes the rows higher and cuts nothing off',
-        (tester) async {
+    testWidgets('large text makes the rows higher and cuts nothing off', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(5120, 2880));
       await harness.setTextScale(2);
       await harness.pumpApp(
@@ -543,8 +553,9 @@ void main() {
       expect(second.top, greaterThanOrEqualTo(first.bottom));
     });
 
-    testWidgets('the heading stands above the table and scrolls with it',
-        (tester) async {
+    testWidgets('the heading stands above the table and scrolls with it', (
+      tester,
+    ) async {
       final harness = await show(
         tester,
         ResponsiveTable(
@@ -565,44 +576,46 @@ void main() {
     });
 
     testWidgets(
-        'the size of its own is used where the parent leaves the height open',
-        (tester) async {
-      // Three rows leave room, so what follows comes right after them, in both modes.
-      final harness = Harness(tester, size: _phone);
-      for (final window in const [_phone, _tablet]) {
-        await harness.resize(window);
-        for (final count in const [3, 100]) {
-          await harness.pumpApp(
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(
-                  child: ResponsiveTable(
-                    columns: columns,
-                    rows: [
-                      for (var i = 0; i < count; i++) ['Row $i', i, i],
-                    ],
+      'the size of its own is used where the parent leaves the height open',
+      (tester) async {
+        // Three rows leave room, so what follows comes right after them, in both modes.
+        final harness = Harness(tester, size: _phone);
+        for (final window in const [_phone, _tablet]) {
+          await harness.resize(window);
+          for (final count in const [3, 100]) {
+            await harness.pumpApp(
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: ResponsiveTable(
+                      columns: columns,
+                      rows: [
+                        for (var i = 0; i < count; i++) ['Row $i', i, i],
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 20, child: Text('footer')),
-              ],
-            ),
-            app: materialApp(),
-          );
-          harness.expectNoLayoutErrors();
-          final footer = tester.getRect(find.text('footer'));
-          if (count == 100) {
-            expect(footer.bottom, window.height);
-          } else {
-            final last = tester.getRect(find.text('Row 2'));
-            expect(footer.top - last.bottom, inInclusiveRange(10, 90));
+                  const SizedBox(height: 20, child: Text('footer')),
+                ],
+              ),
+              app: materialApp(),
+            );
+            harness.expectNoLayoutErrors();
+            final footer = tester.getRect(find.text('footer'));
+            if (count == 100) {
+              expect(footer.bottom, window.height);
+            } else {
+              final last = tester.getRect(find.text('Row 2'));
+              expect(footer.top - last.bottom, inInclusiveRange(10, 90));
+            }
           }
         }
-      }
-    });
+      },
+    );
 
-    testWidgets('cardShrinkWrap false fills the height that there is',
-        (tester) async {
+    testWidgets('cardShrinkWrap false fills the height that there is', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _phone);
       for (final (shrinkWrap, height) in const [(false, 844.0), (true, 0.0)]) {
         await harness.pumpApp(
@@ -621,8 +634,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('cardPhysics replaces the physics of the platform',
-        (tester) async {
+    testWidgets('cardPhysics replaces the physics of the platform', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(375, 300));
       for (final (physics, moves) in const [
         (null, true),
@@ -646,8 +660,9 @@ void main() {
       }
     });
 
-    testWidgets('rows that all fit leave the finger to the page around them',
-        (tester) async {
+    testWidgets('rows that all fit leave the finger to the page around them', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _phone);
       for (final window in const [_phone, _tablet]) {
         await harness.resize(window);

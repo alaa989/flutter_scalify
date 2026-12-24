@@ -89,16 +89,18 @@ class ResponsiveData {
   /// `context.responsiveData`.
   static ResponsiveData? maybeFromSize(Size size, ScalifyConfig config) =>
       size.isEmpty || !size.isFinite
-          ? null
-          : ResponsiveData._compute(size, config);
+      ? null
+      : ResponsiveData._compute(size, config);
 
   /// Computes every scale once, here, and not each time one is read. [size] has to
   /// be usable.
   factory ResponsiveData._compute(Size size, ScalifyConfig config) {
     final watch = config.watch;
     if (watch != null && _isWatch(size, watch)) {
-      final scale = (size.shortestSide / watch.designSize)
-          .clamp(watch.minScale, watch.maxScale);
+      final scale = (size.shortestSide / watch.designSize).clamp(
+        watch.minScale,
+        watch.maxScale,
+      );
       return ResponsiveData._(
         size: size,
         screenType: ScreenType.watch,
@@ -112,15 +114,21 @@ class ResponsiveData {
 
     final ratio =
         size.shortestSide / math.min(config.designWidth, config.designHeight);
-    final ui = _grow(ratio, config.exactScaleLimit, config.uiGrowth)
-        .clamp(config.minScale, config.maxScale);
-    final font = _grow(ratio, config.exactScaleLimit, config.fontGrowth)
-        .clamp(config.minFontScale, config.maxFontScale);
+    final ui = _grow(
+      ratio,
+      config.exactScaleLimit,
+      config.uiGrowth,
+    ).clamp(config.minScale, config.maxScale);
+    final font = _grow(
+      ratio,
+      config.exactScaleLimit,
+      config.fontGrowth,
+    ).clamp(config.minFontScale, config.maxFontScale);
 
     double nearUi(double axisRatio) => math.min(
-          axisRatio.clamp(ui / config.axisStretch, ui * config.axisStretch),
-          config.maxScale,
-        );
+      axisRatio.clamp(ui / config.axisStretch, ui * config.axisStretch),
+      config.maxScale,
+    );
 
     return ResponsiveData._(
       size: size,
@@ -181,8 +189,8 @@ class ResponsiveData {
   /// [ScalifyWatchConfig.isRound] turns it on.
   double get roundScreenInset =>
       screenType == ScreenType.watch && config.watch!.isRound
-          ? size.longestSide * _squareInCircle
-          : 0;
+      ? size.longestSide * _squareInCircle
+      : 0;
 
   static const double _squareInCircle = (1 - math.sqrt1_2) / 2;
 
@@ -204,12 +212,12 @@ class ResponsiveData {
 
   @override
   int get hashCode => Object.hash(
-        size,
-        screenType,
-        scaleWidth,
-        scaleHeight,
-        scaleFactor,
-        scaleFont,
-        config,
-      );
+    size,
+    screenType,
+    scaleWidth,
+    scaleHeight,
+    scaleFactor,
+    scaleFont,
+    config,
+  );
 }

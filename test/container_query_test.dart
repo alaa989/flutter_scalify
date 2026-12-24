@@ -78,24 +78,34 @@ void main() {
       await harness.pumpApp(
         query.inBox(const Size(200, 100), breakpoints: const [200, 250]),
       );
-      const small =
-          ContainerQueryData(width: 199, height: 100, tier: QueryTier.xs);
-      const larger =
-          ContainerQueryData(width: 200, height: 100, tier: QueryTier.sm);
+      const small = ContainerQueryData(
+        width: 199,
+        height: 100,
+        tier: QueryTier.xs,
+      );
+      const larger = ContainerQueryData(
+        width: 200,
+        height: 100,
+        tier: QueryTier.sm,
+      );
       expect(query.reports, const [(small, larger)]);
 
       // New breakpoints change the tier of a container that keeps its size.
       await harness.pumpApp(
         query.inBox(const Size(200, 100), breakpoints: const [100, 150]),
       );
-      const largest =
-          ContainerQueryData(width: 200, height: 100, tier: QueryTier.md);
+      const largest = ContainerQueryData(
+        width: 200,
+        height: 100,
+        tier: QueryTier.md,
+      );
       expect(query.data, largest);
       expect(query.reports, const [(small, larger), (larger, largest)]);
     });
 
-    testWidgets('onChanged can call setState, and is not needed',
-        (tester) async {
+    testWidgets('onChanged can call setState, and is not needed', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _phone);
       final width = ValueNotifier<double>(100);
       final isListening = ValueNotifier(false);
@@ -119,8 +129,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('onChanged hears only of the size at the end of a frame',
-        (tester) async {
+    testWidgets('onChanged hears only of the size at the end of a frame', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(1280, 720));
       final query = _Query();
       Widget tryOut(List<double> widths) =>
@@ -141,21 +152,21 @@ void main() {
       expect(query.reports, hasLength(1));
     });
 
-    testWidgets('onChanged is not called for a container that is gone',
-        (tester) async {
+    testWidgets('onChanged is not called for a container that is gone', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(1280, 720));
       final query = _Query();
       // It only exists where there is space for it.
       Widget tryOut(List<double> widths) => Align(
-            child: _TryOut(
-              widths,
-              child: LayoutBuilder(
-                builder: (context, constraints) => constraints.maxWidth < 500
-                    ? const Text('gone')
-                    : query.build(),
-              ),
-            ),
-          );
+        child: _TryOut(
+          widths,
+          child: LayoutBuilder(
+            builder: (context, constraints) =>
+                constraints.maxWidth < 500 ? const Text('gone') : query.build(),
+          ),
+        ),
+      );
       await harness.pumpApp(tryOut(const [600]));
       // It gets another size and disappears in the same frame.
       await harness.pumpApp(tryOut(const [900, 300]));
@@ -165,8 +176,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('onChanged reports the right things in any order of events',
-        (tester) async {
+    testWidgets('onChanged reports the right things in any order of events', (
+      tester,
+    ) async {
       // Random, but the same in every run. A failure names the run and the frame.
       final harness = Harness(tester, size: const Size(1280, 720));
       var reported = 0;
@@ -194,7 +206,7 @@ void main() {
           if (random.nextInt(8) == 0) isListening = !isListening;
           if (random.nextInt(8) == 0) {
             breakpoints = [
-              for (var i = 0; i < 4; i++) 100.0 * random.nextInt(9)
+              for (var i = 0; i < 4; i++) 100.0 * random.nextInt(9),
             ];
           }
           final before = query.reports.length;
@@ -214,20 +226,21 @@ void main() {
           final now = ContainerQueryData(
             width: width,
             height: height,
-            tier: QueryTier.values[
-                breakpoints.where((breakpoint) => breakpoint <= width).length],
+            tier:
+                QueryTier.values[breakpoints
+                    .where((breakpoint) => breakpoint <= width)
+                    .length],
           );
           expect(query.data, now, reason: reason);
           final last = known;
-          final isNews = last != null &&
+          final isNews =
+              last != null &&
               (last.tier != now.tier ||
                   (last.width - now.width).abs() >= 4 ||
                   (last.height - now.height).abs() >= 4);
-          expect(
-            query.reports.skip(before),
-            [if (isNews && isListening) (last, now)],
-            reason: reason,
-          );
+          expect(query.reports.skip(before), [
+            if (isNews && isListening) (last, now),
+          ], reason: reason);
           if (last == null || isNews || !isListening) known = now;
         }
         reported += query.reports.length;
@@ -241,10 +254,7 @@ void main() {
       final harness = Harness(tester, size: _phone);
       final query = _Query();
       await harness.pumpApp(
-        query.inBox(
-          const Size(300, 100),
-          breakpoints: const [1, 2, 3, 4, 5],
-        ),
+        query.inBox(const Size(300, 100), breakpoints: const [1, 2, 3, 4, 5]),
       );
       harness.expectNoLayoutErrors();
       expect(query.data.tier, QueryTier.xxl);
@@ -308,10 +318,13 @@ void main() {
     });
 
     testWidgets('works without custom breakpoints', (tester) async {
-      expect(
-        ContainerQuery.defaultBreakpoints,
-        const [240.0, 600.0, 900.0, 1200.0, 1800.0],
-      );
+      expect(ContainerQuery.defaultBreakpoints, const [
+        240.0,
+        600.0,
+        900.0,
+        1200.0,
+        1800.0,
+      ]);
       final harness = Harness(tester, size: const Size(1280, 720));
       final query = _Query();
       await harness.pumpApp(query.inBox(const Size(500, 300)));
@@ -320,8 +333,9 @@ void main() {
       expect(query.data.tier, QueryTier.md);
     });
 
-    testWidgets('where nothing limits it, the window takes its place',
-        (tester) async {
+    testWidgets('where nothing limits it, the window takes its place', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(700, 500));
       final query = _Query();
       await harness.pumpApp(
@@ -345,16 +359,22 @@ void main() {
 
   group('ContainerQueryData', () {
     test('isLessThan returns correct value', () {
-      const data =
-          ContainerQueryData(width: 300, height: 200, tier: QueryTier.sm);
+      const data = ContainerQueryData(
+        width: 300,
+        height: 200,
+        tier: QueryTier.sm,
+      );
       expect(data.isLessThan(300.1), true);
       expect(data.isLessThan(300), false);
       expect(data.isLessThan(200), false);
     });
 
     test('isAtLeast returns correct value', () {
-      const data =
-          ContainerQueryData(width: 300, height: 200, tier: QueryTier.sm);
+      const data = ContainerQueryData(
+        width: 300,
+        height: 200,
+        tier: QueryTier.sm,
+      );
       expect(data.isAtLeast(200), true);
       expect(data.isAtLeast(300), true);
       expect(data.isAtLeast(300.1), false);
@@ -390,8 +410,7 @@ void main() {
         double width = 300,
         double height = 200,
         QueryTier tier = QueryTier.sm,
-      }) =>
-          ContainerQueryData(width: width, height: height, tier: tier);
+      }) => ContainerQueryData(width: width, height: height, tier: tier);
 
       expect(data(), data());
       expect(data().hashCode, data().hashCode);
@@ -420,24 +439,23 @@ class _Query {
     List<double>? breakpoints,
     bool isListening = true,
     Widget child = const SizedBox(),
-  }) =>
-      ContainerQuery(
-        breakpoints: breakpoints,
-        onChanged: isListening
-            ? (previous, current) => reports.add((previous, current))
-            : null,
-        builder: (context, query) {
-          data = query;
-          return child;
-        },
-      );
+  }) => ContainerQuery(
+    breakpoints: breakpoints,
+    onChanged: isListening
+        ? (previous, current) => reports.add((previous, current))
+        : null,
+    builder: (context, query) {
+      data = query;
+      return child;
+    },
+  );
 
   Widget inBox(Size size, {List<double>? breakpoints}) => Align(
-        child: SizedBox.fromSize(
-          size: size,
-          child: build(breakpoints: breakpoints),
-        ),
-      );
+    child: SizedBox.fromSize(
+      size: size,
+      child: build(breakpoints: breakpoints),
+    ),
+  );
 }
 
 class _Square extends StatelessWidget {
@@ -474,9 +492,9 @@ class _LabelState extends State<_Label> {
             child: ContainerQuery(
               onChanged: widget.isListening.value
                   ? (previous, current) => setState(
-                        () => _text =
-                            'from ${previous.width} to ${current.width}',
-                      )
+                      () =>
+                          _text = 'from ${previous.width} to ${current.width}',
+                    )
                   : null,
               builder: (context, query) => const SizedBox(),
             ),

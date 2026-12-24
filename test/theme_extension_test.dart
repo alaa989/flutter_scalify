@@ -13,8 +13,9 @@ final _font = _dataOf(_desktop).scaleFont;
 
 void main() {
   group('ScalifyThemeExtension', () {
-    testWidgets('scale() returns same theme when scaleFactor is 1.0',
-        (tester) async {
+    testWidgets('scale() returns same theme when scaleFactor is 1.0', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(375, 812));
       await harness.pumpApp(const _Page(), app: _app(ThemeData()));
       final context = tester.element(find.byType(_Page));
@@ -36,8 +37,9 @@ void main() {
       expect(limited.iconTheme, theme.iconTheme);
     });
 
-    testWidgets('scale() scales text theme when scaleFactor != 1.0',
-        (tester) async {
+    testWidgets('scale() scales text theme when scaleFactor != 1.0', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(750, 1624));
       await harness.pumpApp(const _Page(), app: _app(ThemeData()));
       final context = tester.element(find.byType(_Page));
@@ -62,8 +64,9 @@ void main() {
     });
 
     // TextTheme itself says which styles it has, so this also notices new ones.
-    testWidgets('scale() scales every style that a TextTheme can have',
-        (tester) async {
+    testWidgets('scale() scales every style that a TextTheme can have', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _desktop);
       await harness.pumpApp(const _Page(), app: _app(ThemeData()));
       final context = tester.element(find.byType(_Page));
@@ -80,14 +83,14 @@ void main() {
           theme
               .copyWith(textTheme: typography.englishLike)
               .scale(context)
-              .textTheme
+              .textTheme,
         ),
         (
           typography.englishLike,
           theme
               .copyWith(primaryTextTheme: typography.englishLike)
               .scale(context)
-              .primaryTextTheme
+              .primaryTextTheme,
         ),
       ]) {
         final styles = _stylesOf(after);
@@ -116,7 +119,10 @@ void main() {
       final theme = ThemeData(iconTheme: icons);
       await harness.pumpApp(
         const Column(
-          children: [Icon(IconData(65), key: Key('themed')), _Page()],
+          children: [
+            Icon(IconData(65), key: Key('themed')),
+            _Page(),
+          ],
         ),
         app: _app(theme, scales: true),
       );
@@ -197,8 +203,7 @@ void main() {
     ]) {
       for (final own in const [false, true]) {
         final source = own ? 'an own theme' : "the app's theme";
-        testWidgets(
-            'keeps the measures of ${script.name} text in $source, '
+        testWidgets('keeps the measures of ${script.name} text in $source, '
             'Material ${isMaterial3 ? 3 : 2}', (tester) async {
           final theme = ThemeData(useMaterial3: isMaterial3);
           final harness = Harness(tester, size: _desktop);
@@ -229,8 +234,9 @@ void main() {
       }
     }
 
-    testWidgets('above the app, every language still has its own measures',
-        (tester) async {
+    testWidgets('above the app, every language still has its own measures', (
+      tester,
+    ) async {
       // 3.1.0 documented this setup. Here, no language is known yet.
       final harness = Harness(tester, size: _desktop);
       final design = ThemeData(useMaterial3: false);
@@ -246,8 +252,9 @@ void main() {
             child: const _Page(),
           ),
         );
-        final style =
-            Theme.of(tester.element(find.byType(_Page))).textTheme.bodyMedium!;
+        final style = Theme.of(tester.element(find.byType(_Page)))
+            .textTheme
+            .bodyMedium!;
         final geometry = design.typography.geometryThemeFor(script).bodyMedium!;
         expect(style.fontSize, closeTo(geometry.fontSize!.fz, 0.0001));
         expect(style.fontWeight, geometry.fontWeight, reason: script.name);
@@ -257,8 +264,9 @@ void main() {
   });
 
   group('ScalifyTheme', () {
-    testWidgets('gives the whole app text and icons in the right size',
-        (tester) async {
+    testWidgets('gives the whole app text and icons in the right size', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _desktop);
       await harness.pumpApp(
         const Scaffold(body: _Texts()),
@@ -287,8 +295,9 @@ void main() {
           closeTo(24.iz, 0.001),
           reason: reason,
         );
-        final title =
-            Theme.of(tester.element(find.text('title'))).textTheme.titleLarge!;
+        final title = Theme.of(tester.element(find.text('title')))
+            .textTheme
+            .titleLarge!;
         expect(title.fontFamily, 'Cairo', reason: reason);
         expect(title.fontWeight, FontWeight.w900, reason: reason);
         expect(title.color, const Color(0xFFB00020), reason: reason);
@@ -296,8 +305,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('applies a new size at once, where the app would animate it',
-        (tester) async {
+    testWidgets('applies a new size at once, where the app would animate it', (
+      tester,
+    ) async {
       final target = closeTo(14 * _font, 0.001);
       // The size of the text and the running animations, right after a resize.
       Future<(double, int)> resize(Widget page, AppShell app) async {
@@ -343,8 +353,9 @@ void main() {
       expect(size, 14);
     });
 
-    testWidgets('builds only if a size of text or icons changes',
-        (tester) async {
+    testWidgets('builds only if a size of text or icons changes', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _desktop);
       await harness.pumpApp(
         const _Texts(),
@@ -383,8 +394,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('follows the theme of the app, in light and in dark',
-        (tester) async {
+    testWidgets('follows the theme of the app, in light and in dark', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _desktop);
       final dark = ThemeData.dark();
       await harness.pumpApp(
@@ -392,10 +404,8 @@ void main() {
         app: (builder, home) => MaterialApp(
           theme: ThemeData.light(),
           darkTheme: dark,
-          builder: (context, child) => builder(
-            context,
-            ScalifyTheme(child: child!),
-          ),
+          builder: (context, child) =>
+              builder(context, ScalifyTheme(child: child!)),
           home: home,
         ),
       );
@@ -419,9 +429,9 @@ void main() {
       // Material 2, where Arabic text is larger and bolder than Latin text.
       final theme = ThemeData(useMaterial3: false);
       Future<void> pump(ScriptCategory script) => harness.pumpApp(
-            const _Texts(),
-            app: _app(theme, scales: true, script: script),
-          );
+        const _Texts(),
+        app: _app(theme, scales: true, script: script),
+      );
       await pump(ScriptCategory.englishLike);
       final state = tester.state(find.byType(_Texts));
       expect(harness.fontSizeOf(find.text('body')), closeTo(14.fz, 0.001));
@@ -439,8 +449,9 @@ void main() {
           closeTo(design.fz, 0.001),
           reason: reason,
         );
-        final style =
-            Theme.of(tester.element(find.text('body'))).textTheme.titleLarge!;
+        final style = Theme.of(tester.element(find.text('body')))
+            .textTheme
+            .titleLarge!;
         final geometry = theme.typography.geometryThemeFor(script).titleLarge!;
         expect(style.fontWeight, geometry.fontWeight, reason: reason);
         expect(style.textBaseline, geometry.textBaseline, reason: reason);
@@ -452,44 +463,48 @@ void main() {
     for (final isMaterial3 in const [false, true]) {
       final version = 'Material ${isMaterial3 ? 3 : 2}';
       testWidgets(
-          'text in another language keeps the measures of that one, $version',
-          (tester) async {
-        final harness = Harness(tester, size: _desktop);
-        final theme = ThemeData(useMaterial3: isMaterial3);
-        await harness.pumpApp(
-          Column(
-            children: [
-              for (final script in ScriptCategory.values)
-                Localizations(
-                  key: Key(script.name),
-                  locale: const Locale('en'),
-                  delegates: [
-                    _Script(script),
-                    DefaultWidgetsLocalizations.delegate,
-                  ],
-                  child: const _Page(),
-                ),
-            ],
-          ),
-          app: _app(theme, scales: true),
-        );
-        for (final script in ScriptCategory.values) {
-          final page = find.descendant(
-            of: find.byKey(Key(script.name)),
-            matching: find.byType(_Page),
+        'text in another language keeps the measures of that one, $version',
+        (tester) async {
+          final harness = Harness(tester, size: _desktop);
+          final theme = ThemeData(useMaterial3: isMaterial3);
+          await harness.pumpApp(
+            Column(
+              children: [
+                for (final script in ScriptCategory.values)
+                  Localizations(
+                    key: Key(script.name),
+                    locale: const Locale('en'),
+                    delegates: [
+                      _Script(script),
+                      DefaultWidgetsLocalizations.delegate,
+                    ],
+                    child: const _Page(),
+                  ),
+              ],
+            ),
+            app: _app(theme, scales: true),
           );
-          final style = Theme.of(tester.element(page)).textTheme.bodyLarge!;
-          final geometry = theme.typography.geometryThemeFor(script).bodyLarge!;
-          final reason = script.name;
-          expect(style.fontSize, geometry.fontSize!.fz, reason: reason);
-          expect(style.fontWeight, geometry.fontWeight, reason: reason);
-          expect(style.textBaseline, geometry.textBaseline, reason: reason);
-        }
-      });
+          for (final script in ScriptCategory.values) {
+            final page = find.descendant(
+              of: find.byKey(Key(script.name)),
+              matching: find.byType(_Page),
+            );
+            final style = Theme.of(tester.element(page)).textTheme.bodyLarge!;
+            final geometry = theme.typography
+                .geometryThemeFor(script)
+                .bodyLarge!;
+            final reason = script.name;
+            expect(style.fontSize, geometry.fontSize!.fz, reason: reason);
+            expect(style.fontWeight, geometry.fontWeight, reason: reason);
+            expect(style.textBaseline, geometry.textBaseline, reason: reason);
+          }
+        },
+      );
     }
 
-    testWidgets('a dialog from a section can have one of its own',
-        (tester) async {
+    testWidgets('a dialog from a section can have one of its own', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _desktop);
       await harness.pumpApp(
         const Align(
@@ -504,13 +519,16 @@ void main() {
       showDialog<void>(
         context: tester.element(find.byType(_Page)),
         builder: (context) => const Column(
-          children: [_Texts(key: Key('taken')), ScalifyTheme(child: _Texts())],
+          children: [
+            _Texts(key: Key('taken')),
+            ScalifyTheme(child: _Texts()),
+          ],
         ),
       );
       await tester.pumpAndSettle();
       double sizeIn(Finder texts) => harness.fontSizeOf(
-            find.descendant(of: texts, matching: find.text('body')),
-          );
+        find.descendant(of: texts, matching: find.text('body')),
+      );
       expect(sizeIn(find.byKey(const Key('taken'))), closeTo(11.2, 0.001));
       // Outside of the section, it has the size of the window, and not one that was
       // scaled twice.
@@ -525,9 +543,8 @@ void main() {
         app: _app(ThemeData(), scales: true),
       );
       final context = tester.element(find.byType(_Page));
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (context) => const _Texts()),
-      );
+      Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (context) => const _Texts()));
       await tester.pumpAndSettle();
       expect(harness.fontSizeOf(find.text('body')), closeTo(14.fz, 0.001));
 
@@ -540,8 +557,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('in a section, text has the size of the section',
-        (tester) async {
+    testWidgets('in a section, text has the size of the section', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _desktop);
       const window = Key('window'), section = Key('section');
       const inner = Key('inner');
@@ -654,14 +672,12 @@ AppShell _app(
   ScriptCategory script = ScriptCategory.englishLike,
 }) =>
     (builder, home) => MaterialApp(
-          theme: theme,
-          localizationsDelegates: [_Script(script)],
-          builder: (context, child) => builder(
-            context,
-            scales ? ScalifyTheme(child: child!) : child,
-          ),
-          home: home,
-        );
+      theme: theme,
+      localizationsDelegates: [_Script(script)],
+      builder: (context, child) =>
+          builder(context, scales ? ScalifyTheme(child: child!) : child),
+      home: home,
+    );
 
 /// Every style of a [TextTheme].
 final _styles = <TextStyle? Function(TextTheme theme)>[
@@ -727,10 +743,8 @@ class _ThemeBelow extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Theme(
-        data: (theme ?? Theme.of(context)).scale(context),
-        child: child,
-      );
+  Widget build(BuildContext context) =>
+      Theme(data: (theme ?? Theme.of(context)).scale(context), child: child);
 }
 
 class _Page extends StatelessWidget {
@@ -764,11 +778,11 @@ class _TextsState extends State<_Texts> {
 
 /// The styles of a text theme by their names.
 Map<String, TextStyle?> _stylesOf(TextTheme theme) => {
-      for (final property
-          in (DiagnosticPropertiesBuilder()..add(theme.toDiagnosticsNode()))
-              .properties
-              .single
-              .getProperties())
-        if (property case DiagnosticsProperty<TextStyle>(:final name?))
-          name: property.value,
-    };
+  for (final property
+      in (DiagnosticPropertiesBuilder()..add(theme.toDiagnosticsNode()))
+          .properties
+          .single
+          .getProperties())
+    if (property case DiagnosticsProperty<TextStyle>(:final name?))
+      name: property.value,
+};

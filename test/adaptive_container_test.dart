@@ -27,8 +27,9 @@ void main() {
       }
     });
 
-    testWidgets('shows sm widget when width >= first breakpoint',
-        (tester) async {
+    testWidgets('shows sm widget when width >= first breakpoint', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _window);
       for (final (width, text) in const [
         (200.0, 'SM'),
@@ -50,8 +51,9 @@ void main() {
       }
     });
 
-    testWidgets('falls back to lower tier when higher not specified',
-        (tester) async {
+    testWidgets('falls back to lower tier when higher not specified', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _window);
       // Every combination of widgets, in every class.
       for (var set = 0; set < 1 << 5; set++) {
@@ -173,8 +175,9 @@ void main() {
         'The widget for md can never appear.',
       ),
     ]) {
-      testWidgets('a widget that can never appear is an error, $breakpoints',
-          (tester) async {
+      testWidgets('a widget that can never appear is an error, $breakpoints', (
+        tester,
+      ) async {
         final harness = Harness(tester, size: _window);
         await harness.pumpApp(_inBox(width: 100, container));
         final error = tester.takeException();
@@ -184,8 +187,9 @@ void main() {
       });
     }
 
-    testWidgets('a widget that appears for a larger class is no error',
-        (tester) async {
+    testWidgets('a widget that appears for a larger class is no error', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _window);
       // The class sm has no width of its own, but md shows its widget.
       await harness.pumpApp(
@@ -203,8 +207,9 @@ void main() {
     });
 
     for (final direction in TextDirection.values) {
-      testWidgets('follows its own width in a section, $direction',
-          (tester) async {
+      testWidgets('follows its own width in a section, $direction', (
+        tester,
+      ) async {
         final harness = Harness(tester, size: _window);
         await harness.setDirection(direction);
         final width = ValueNotifier<double>(500);
@@ -254,8 +259,8 @@ void main() {
 }
 
 Widget _inBox(Widget child, {required double width}) => Align(
-      child: SizedBox(width: width, height: 100, child: child),
-    );
+  child: SizedBox(width: width, height: 100, child: child),
+);
 
 /// The only text on the screen.
 String _shown(WidgetTester tester) =>

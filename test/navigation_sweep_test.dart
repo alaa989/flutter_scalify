@@ -33,92 +33,103 @@ void main() {
   for (final direction in TextDirection.values) {
     for (final isInSection in [false, true]) {
       testWidgets(
-          'every window, ${direction.name}${isInSection ? ', in a section' : ''}',
-          (tester) async {
-        final harness = Harness(tester, size: _windows.first);
-        await harness.setDirection(direction);
-        final page = _Page(
-          labels: direction == TextDirection.ltr ? _english : _arabic,
-        );
-        await harness.pumpApp(
-          isInSection ? _BesideAColumn(page) : page,
-          app: materialApp(),
-        );
-        final form = tester.state<_FormState>(find.byType(_Form));
-        form.field.text = 'half a sentence';
+        'every window, ${direction.name}${isInSection ? ', in a section' : ''}',
+        (tester) async {
+          final harness = Harness(tester, size: _windows.first);
+          await harness.setDirection(direction);
+          final page = _Page(
+            labels: direction == TextDirection.ltr ? _english : _arabic,
+          );
+          await harness.pumpApp(
+            isInSection ? _BesideAColumn(page) : page,
+            app: materialApp(),
+          );
+          final form = tester.state<_FormState>(find.byType(_Form));
+          form.field.text = 'half a sentence';
 
-        final modes = <String>{};
-        var checks = 0;
-        for (final window in [..._windows, ..._windows.reversed]) {
-          final isWide = window.width > window.height;
-          await harness.resize(
-            window,
-            safeArea: isWide
-                ? const EdgeInsets.fromLTRB(47, 0, 47, 21)
-                : const EdgeInsets.only(top: 47, bottom: 34),
-          );
-          for (final scaler in _textSizes) {
-            await harness.setBrightness(Brightness.values[checks % 2]);
-            if (scaler is AndroidTextScaler) {
-              await harness.setTextScaler(scaler);
-            } else {
-              await harness.setTextScale(scaler.scale(1));
-            }
-            for (final keyboard in [0.0, window.height * 0.45, 0.0]) {
-              await harness.setKeyboard(keyboard);
-              await tester.pump(const Duration(milliseconds: 100));
-              harness.expectNoLayoutErrors();
-              checks++;
-              final (mode, navigation) = _navigationOf(tester);
-              modes.add(mode);
-              final area = tester.getRect(find.byType(ResponsiveNavigation));
-              final body = tester.getRect(find.byType(_Form));
-              final isLtr = direction == TextDirection.ltr;
-              if (mode == 'bar') {
-                expect((body.left, body.right), (area.left, area.right));
-                expect(body.top, area.top);
-                expect(body.bottom,
-                    closeTo(navigation.top.clamp(0, area.bottom), 0.01),
-                    reason: '$harness');
-                expect(navigation.bottom, closeTo(window.height, 0.01),
-                    reason: '$harness');
+          final modes = <String>{};
+          var checks = 0;
+          for (final window in [..._windows, ..._windows.reversed]) {
+            final isWide = window.width > window.height;
+            await harness.resize(
+              window,
+              safeArea: isWide
+                  ? const EdgeInsets.fromLTRB(47, 0, 47, 21)
+                  : const EdgeInsets.only(top: 47, bottom: 34),
+            );
+            for (final scaler in _textSizes) {
+              await harness.setBrightness(Brightness.values[checks % 2]);
+              if (scaler is AndroidTextScaler) {
+                await harness.setTextScaler(scaler);
               } else {
-                expect(
-                  isLtr
-                      ? body.left - navigation.right
-                      : navigation.left - body.right,
-                  closeTo(1, 0.01),
-                  reason: '$harness, $mode',
-                );
-                expect(isLtr ? navigation.left : navigation.right,
-                    isLtr ? area.left : area.right);
-                expect((body.top, body.bottom), (area.top, area.bottom));
-                expect((navigation.top, navigation.bottom), (0, window.height));
+                await harness.setTextScale(scaler.scale(1));
               }
-              expect(tester.state(find.byType(_Form)), same(form));
-              expect(find.text('half a sentence'), findsOneWidget);
+              for (final keyboard in [0.0, window.height * 0.45, 0.0]) {
+                await harness.setKeyboard(keyboard);
+                await tester.pump(const Duration(milliseconds: 100));
+                harness.expectNoLayoutErrors();
+                checks++;
+                final (mode, navigation) = _navigationOf(tester);
+                modes.add(mode);
+                final area = tester.getRect(find.byType(ResponsiveNavigation));
+                final body = tester.getRect(find.byType(_Form));
+                final isLtr = direction == TextDirection.ltr;
+                if (mode == 'bar') {
+                  expect((body.left, body.right), (area.left, area.right));
+                  expect(body.top, area.top);
+                  expect(
+                    body.bottom,
+                    closeTo(navigation.top.clamp(0, area.bottom), 0.01),
+                    reason: '$harness',
+                  );
+                  expect(
+                    navigation.bottom,
+                    closeTo(window.height, 0.01),
+                    reason: '$harness',
+                  );
+                } else {
+                  expect(
+                    isLtr
+                        ? body.left - navigation.right
+                        : navigation.left - body.right,
+                    closeTo(1, 0.01),
+                    reason: '$harness, $mode',
+                  );
+                  expect(
+                    isLtr ? navigation.left : navigation.right,
+                    isLtr ? area.left : area.right,
+                  );
+                  expect((body.top, body.bottom), (area.top, area.bottom));
+                  expect(
+                    (navigation.top, navigation.bottom),
+                    (0, window.height),
+                  );
+                }
+                expect(tester.state(find.byType(_Form)), same(form));
+                expect(find.text('half a sentence'), findsOneWidget);
+              }
             }
-          }
-          await tester.pumpAndSettle();
-          // One layout is left of the transition, and the panel is in the window.
-          final layouts = find.textContaining('layout');
-          expect(layouts, findsOneWidget, reason: '$harness');
-          final panel = tester.getRect(
-            find.ancestor(
-              of: find.text('Updates'),
-              matching: find.byWidgetPredicate(
-                (widget) =>
-                    widget is GestureDetector && widget.onPanUpdate != null,
+            await tester.pumpAndSettle();
+            // One layout is left of the transition, and the panel is in the window.
+            final layouts = find.textContaining('layout');
+            expect(layouts, findsOneWidget, reason: '$harness');
+            final panel = tester.getRect(
+              find.ancestor(
+                of: find.text('Updates'),
+                matching: find.byWidgetPredicate(
+                  (widget) =>
+                      widget is GestureDetector && widget.onPanUpdate != null,
+                ),
               ),
-            ),
-          );
-          final overlay = tester.getRect(find.byType(ScalifyDebugOverlay));
-          expect(overlay.expandToInclude(panel), overlay, reason: '$harness');
-        }
-        expect(checks, 2 * 14 * 4 * 3);
-        expect(modes, {'bar', 'rail', 'sidebar'});
-        harness.expectNoLayoutErrors();
-      });
+            );
+            final overlay = tester.getRect(find.byType(ScalifyDebugOverlay));
+            expect(overlay.expandToInclude(panel), overlay, reason: '$harness');
+          }
+          expect(checks, 2 * 14 * 4 * 3);
+          expect(modes, {'bar', 'rail', 'sidebar'});
+          harness.expectNoLayoutErrors();
+        },
+      );
     }
   }
 }
@@ -133,7 +144,9 @@ void main() {
   }
   return (
     'sidebar',
-    tester.getRect(find.byKey(_header)).expandToInclude(
+    tester
+        .getRect(find.byKey(_header))
+        .expandToInclude(
           tester.getRect(
             find.ancestor(
               of: find.byKey(_header),
@@ -142,7 +155,7 @@ void main() {
               ),
             ),
           ),
-        )
+        ),
   );
 }
 
@@ -155,12 +168,12 @@ class _BesideAColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(width: MediaQuery.sizeOf(context).width / 10),
-          Expanded(child: ScalifySection(child: page)),
-        ],
-      );
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      SizedBox(width: MediaQuery.sizeOf(context).width / 10),
+      Expanded(child: ScalifySection(child: page)),
+    ],
+  );
 }
 
 class _Page extends StatefulWidget {
@@ -177,26 +190,26 @@ class _PageState extends State<_Page> {
 
   @override
   Widget build(BuildContext context) => ScalifyDebugOverlay(
-        child: ResponsiveNavigation(
-          destinations: [
-            for (final (i, label) in widget.labels.indexed)
-              NavDestination(
-                icon: destinations[i].icon,
-                label: label,
-                badge: i == 2 ? 120 : null,
-              ),
-          ],
-          selectedIndex: _selected,
-          onChanged: (index) => setState(() => _selected = index),
-          sidebarHeader: const SizedBox(
-            key: _header,
-            height: 56,
-            child: Text('Kitchen shop'),
+    child: ResponsiveNavigation(
+      destinations: [
+        for (final (i, label) in widget.labels.indexed)
+          NavDestination(
+            icon: destinations[i].icon,
+            label: label,
+            badge: i == 2 ? 120 : null,
           ),
-          sidebarFooter: listTile('Alaa', onTap: () {}),
-          body: const _Form(),
-        ),
-      );
+      ],
+      selectedIndex: _selected,
+      onChanged: (index) => setState(() => _selected = index),
+      sidebarHeader: const SizedBox(
+        key: _header,
+        height: 56,
+        child: Text('Kitchen shop'),
+      ),
+      sidebarFooter: listTile('Alaa', onTap: () {}),
+      body: const _Form(),
+    ),
+  );
 }
 
 class _Form extends StatefulWidget {
@@ -219,22 +232,22 @@ class _FormState extends State<_Form> {
 
   @override
   Widget build(BuildContext context) => SafeArea(
-        child: ListView(
-          children: [
-            EditableText(
-              controller: field,
-              focusNode: focus,
-              style: const TextStyle(fontSize: 16, color: Color(0xFF000000)),
-              cursorColor: const Color(0xFF000000),
-              backgroundCursorColor: const Color(0xFF000000),
-            ),
-            const AnimatedResponsiveTransition(
-              transition: ResponsiveTransitionType.fadeSlide,
-              mobile: Text('small layout'),
-              tablet: Text('medium layout'),
-              desktop: Text('large layout'),
-            ),
-          ],
+    child: ListView(
+      children: [
+        EditableText(
+          controller: field,
+          focusNode: focus,
+          style: const TextStyle(fontSize: 16, color: Color(0xFF000000)),
+          cursorColor: const Color(0xFF000000),
+          backgroundCursorColor: const Color(0xFF000000),
         ),
-      );
+        const AnimatedResponsiveTransition(
+          transition: ResponsiveTransitionType.fadeSlide,
+          mobile: Text('small layout'),
+          tablet: Text('medium layout'),
+          desktop: Text('large layout'),
+        ),
+      ],
+    ),
+  );
 }

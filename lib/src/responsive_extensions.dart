@@ -162,10 +162,16 @@ extension ResponsiveContext on BuildContext {
     double h(num value) => value * data.scaleHeight;
     return switch (sides) {
       [final all] => EdgeInsets.all(all * data.scaleFactor),
-      [final horizontal, final vertical] =>
-        EdgeInsets.symmetric(horizontal: w(horizontal), vertical: h(vertical)),
-      [final left, final top, final right, final bottom] =>
-        EdgeInsets.fromLTRB(w(left), h(top), w(right), h(bottom)),
+      [final horizontal, final vertical] => EdgeInsets.symmetric(
+        horizontal: w(horizontal),
+        vertical: h(vertical),
+      ),
+      [final left, final top, final right, final bottom] => EdgeInsets.fromLTRB(
+        w(left),
+        h(top),
+        w(right),
+        h(bottom),
+      ),
       _ => throw _wrongLength(sides),
     };
   }
@@ -179,7 +185,9 @@ extension ResponsiveContext on BuildContext {
     return switch (sides) {
       [final all] => EdgeInsetsDirectional.all(all * data.scaleFactor),
       [final horizontal, final vertical] => EdgeInsetsDirectional.symmetric(
-          horizontal: w(horizontal), vertical: h(vertical)),
+        horizontal: w(horizontal),
+        vertical: h(vertical),
+      ),
       [final start, final top, final end, final bottom] =>
         EdgeInsetsDirectional.fromSTEB(w(start), h(top), w(end), h(bottom)),
       _ => throw _wrongLength(sides),
@@ -467,26 +475,34 @@ extension ResponsiveExtension on num {
 extension EdgeInsetsListExtension on List<num> {
   /// Padding with left and right in the same place in every language.
   EdgeInsets get p => switch (this) {
-        [final all] => EdgeInsets.all(all.s),
-        [final horizontal, final vertical] =>
-          EdgeInsets.symmetric(horizontal: horizontal.w, vertical: vertical.h),
-        [final left, final top, final right, final bottom] =>
-          EdgeInsets.fromLTRB(left.w, top.h, right.w, bottom.h),
-        _ => throw _wrongLength(this),
-      };
+    [final all] => EdgeInsets.all(all.s),
+    [final horizontal, final vertical] => EdgeInsets.symmetric(
+      horizontal: horizontal.w,
+      vertical: vertical.h,
+    ),
+    [final left, final top, final right, final bottom] => EdgeInsets.fromLTRB(
+      left.w,
+      top.h,
+      right.w,
+      bottom.h,
+    ),
+    _ => throw _wrongLength(this),
+  };
 
   /// Padding with start and end, which follow the direction of the text.
   EdgeInsetsDirectional get pd => switch (this) {
-        [final all] => EdgeInsetsDirectional.all(all.s),
-        [final horizontal, final vertical] => EdgeInsetsDirectional.symmetric(
-            horizontal: horizontal.w, vertical: vertical.h),
-        [final start, final top, final end, final bottom] =>
-          EdgeInsetsDirectional.fromSTEB(start.w, top.h, end.w, bottom.h),
-        _ => throw _wrongLength(this),
-      };
+    [final all] => EdgeInsetsDirectional.all(all.s),
+    [final horizontal, final vertical] => EdgeInsetsDirectional.symmetric(
+      horizontal: horizontal.w,
+      vertical: vertical.h,
+    ),
+    [final start, final top, final end, final bottom] =>
+      EdgeInsetsDirectional.fromSTEB(start.w, top.h, end.w, bottom.h),
+    _ => throw _wrongLength(this),
+  };
 }
 
 ArgumentError _wrongLength(List<num> sides) => ArgumentError(
-      'flutter_scalify: A list for padding needs 1, 2 or 4 numbers, but $sides has '
-      '${sides.length}.',
-    );
+  'flutter_scalify: A list for padding needs 1, 2 or 4 numbers, but $sides has '
+  '${sides.length}.',
+);

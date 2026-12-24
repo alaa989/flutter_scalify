@@ -103,8 +103,8 @@ class ResponsiveText extends StatefulWidget {
     this.overflow = TextOverflow.ellipsis,
     this.textDirection,
     this.semanticsLabel,
-  })  : assert(minFontSize > 0, 'minFontSize must be positive'),
-        assert(stepGranularity > 0, 'stepGranularity must be positive');
+  }) : assert(minFontSize > 0, 'minFontSize must be positive'),
+       assert(stepGranularity > 0, 'stepGranularity must be positive');
 
   @override
   State<ResponsiveText> createState() => _ResponsiveTextState();
@@ -205,7 +205,8 @@ class _ResponsiveTextState extends State<ResponsiveText> {
       textScaler: MediaQuery.textScalerOf(context),
       textDirection: widget.textDirection ?? Directionality.of(context),
       locale: Localizations.maybeLocaleOf(context),
-      textHeightBehavior: ambient.textHeightBehavior ??
+      textHeightBehavior:
+          ambient.textHeightBehavior ??
           DefaultTextHeightBehavior.maybeOf(context),
       softWrap: ambient.softWrap,
       maxLines: widget.maxLines ?? ambient.maxLines,
@@ -259,10 +260,9 @@ TextOverflow _drawnOverflow(
   TextOverflow overflow, {
   required int? maxLines,
   required bool softWrap,
-}) =>
-    overflow == TextOverflow.ellipsis && maxLines == null && softWrap
-        ? TextOverflow.clip
-        : overflow;
+}) => overflow == TextOverflow.ellipsis && maxLines == null && softWrap
+    ? TextOverflow.clip
+    : overflow;
 
 /// Finds the largest size at which the text fits.
 _Fit _measure(_TextInSpace text) {
@@ -270,7 +270,8 @@ _Fit _measure(_TextInSpace text) {
   final maxLines = text.maxLines;
   final softWrap = text.softWrap;
   final space = text.space;
-  final hasEllipsis = TextOverflow.ellipsis ==
+  final hasEllipsis =
+      TextOverflow.ellipsis ==
       _drawnOverflow(text.overflow, maxLines: maxLines, softWrap: softWrap);
   final painter = TextPainter(
     textScaler: text.textScaler,

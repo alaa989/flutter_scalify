@@ -59,7 +59,8 @@ class ResponsiveTable extends StatelessWidget {
     BuildContext context,
     List<dynamic> row,
     List<String> headers,
-  )? mobileCardBuilder;
+  )?
+  mobileCardBuilder;
 
   /// The columns that cards leave out. The first one is 0.
   final List<int>? hiddenColumnsOnMobile;
@@ -155,8 +156,10 @@ class ResponsiveTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     assert(_debugCheckRows());
-    final type =
-        ScalifyProvider.of(context, aspect: ScalifyAspect.type).screenType;
+    final type = ScalifyProvider.of(
+      context,
+      aspect: ScalifyAspect.type,
+    ).screenType;
     return type.index <= tableBreakpoint.index ? _Cards(this) : _Table(this);
   }
 
@@ -252,18 +255,17 @@ class _TableState extends State<_Table> {
       // all rows, where the scroll view for the columns ends, it would be hard to find.
       TargetPlatform.linux ||
       TargetPlatform.macOS ||
-      TargetPlatform.windows when table.horizontalScroll =>
-        Scrollbar(
-          controller: _sideways,
-          thumbVisibility: true,
-          // Only the columns, and nothing that scrolls in the heading.
-          notificationPredicate: (notification) =>
-              notification.context
-                  ?.findAncestorWidgetOfExactType<Scrollable>()
-                  ?.controller ==
-              _sideways,
-          child: content,
-        ),
+      TargetPlatform.windows when table.horizontalScroll => Scrollbar(
+        controller: _sideways,
+        thumbVisibility: true,
+        // Only the columns, and nothing that scrolls in the heading.
+        notificationPredicate: (notification) =>
+            notification.context
+                ?.findAncestorWidgetOfExactType<Scrollable>()
+                ?.controller ==
+            _sideways,
+        child: content,
+      ),
       _ => content,
     };
   }
@@ -275,7 +277,8 @@ class _TableState extends State<_Table> {
     final style = TextStyle(fontSize: fontSize);
     final theme = DataTableTheme.of(context);
     // Where nobody can scroll sideways, a long name gets one line more.
-    final headerLines = columns.fold(
+    final headerLines =
+        columns.fold(
           1,
           (lines, name) => math.max(lines, '\n'.allMatches(name).length + 1),
         ) +
@@ -290,8 +293,10 @@ class _TableState extends State<_Table> {
       decoration: table.tableDecoration,
       // Flutter's own heights, but higher where the text needs that. Otherwise large text
       // would be cut off.
-      headingRowHeight:
-          math.max(theme.headingRowHeight ?? 56, headerTextHeight),
+      headingRowHeight: math.max(
+        theme.headingRowHeight ?? 56,
+        headerTextHeight,
+      ),
       dataRowMaxHeight: theme.dataRowMaxHeight ?? double.infinity,
       sortColumnIndex: table.showSortIndicator ? table.sortColumnIndex : null,
       sortAscending: table.sortAscending,
@@ -315,8 +320,9 @@ class _TableState extends State<_Table> {
       rows: [
         for (var row = 0; row < rows.length; row++)
           DataRow(
-            onSelectChanged:
-                onRowTap == null ? null : (_) => onRowTap(row, rows[row]),
+            onSelectChanged: onRowTap == null
+                ? null
+                : (_) => onRowTap(row, rows[row]),
             cells: [
               for (var column = 0; column < columns.length; column++)
                 DataCell(_cell(row, column, style)),
@@ -357,8 +363,11 @@ class _Cards extends StatelessWidget {
         // a limit, it still only builds those in the visible part.
         final shrinkWrap =
             !hasLimit || table.cardShrinkWrap && !constraints.hasTightHeight;
-        return lists[(hasLimit, shrinkWrap)] ??=
-            _buildList(gap, hasLimit: hasLimit, shrinkWrap: shrinkWrap);
+        return lists[(hasLimit, shrinkWrap)] ??= _buildList(
+          gap,
+          hasLimit: hasLimit,
+          shrinkWrap: shrinkWrap,
+        );
       },
     );
   }
@@ -379,7 +388,8 @@ class _Cards extends StatelessWidget {
     return ListView.separated(
       padding: table.cardListPadding,
       shrinkWrap: shrinkWrap,
-      physics: table.cardPhysics ??
+      physics:
+          table.cardPhysics ??
           // Unlike any other list, it doesn't hold on to a finger if there is nothing to scroll.
           (hasLimit
               ? const ScrollPhysics()
@@ -413,8 +423,9 @@ class _CardOfRow extends StatelessWidget {
     final ResponsiveTable(:mobileCardBuilder, :onRowTap) = table;
     final headers = [for (final column in columns) table.columns[column]];
     final values = [for (final column in columns) table._valueAt(row, column)];
-    final onTap =
-        onRowTap == null ? null : () => onRowTap(row, table.rows[row]);
+    final onTap = onRowTap == null
+        ? null
+        : () => onRowTap(row, table.rows[row]);
 
     if (mobileCardBuilder == null) {
       return _DefaultCard(headers: headers, values: values, onTap: onTap);
@@ -423,7 +434,9 @@ class _CardOfRow extends StatelessWidget {
     if (onTap == null) return card;
     return CardButton(
       onTap: onTap,
-      label: values.map(_textOf).firstWhere(
+      label: values
+          .map(_textOf)
+          .firstWhere(
             (text) => text.isNotEmpty,
             orElse: () => headers.isEmpty ? '' : headers.first,
           ),

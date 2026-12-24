@@ -14,8 +14,9 @@ import 'support/harness.dart';
 
 void main() {
   group('GlobalResponsive', () {
-    testWidgets('without a provider it is the design, and that is said once',
-        (tester) async {
+    testWidgets('without a provider it is the design, and that is said once', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(1280, 720));
       await harness.pumpWidget(const SizedBox());
       final printed = await debugMessagesDuring(() async {
@@ -99,38 +100,41 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('ends with the root provider, and leaks nothing into the next',
-        (tester) async {
-      final harness = Harness(tester, size: const Size(390, 844));
-      const config = ScalifyConfig(designWidth: 195, designHeight: 422);
-      await harness.pumpApp(const _Follower(), config: config);
-      expect(100.w, closeTo(161.9, 0.1));
+    testWidgets(
+      'ends with the root provider, and leaks nothing into the next',
+      (tester) async {
+        final harness = Harness(tester, size: const Size(390, 844));
+        const config = ScalifyConfig(designWidth: 195, designHeight: 422);
+        await harness.pumpApp(const _Follower(), config: config);
+        expect(100.w, closeTo(161.9, 0.1));
 
-      // The next app uses no numbers. What the last one used doesn't count.
-      await harness.pumpWidget(const SizedBox());
-      final builds = await RebuildCounter.during(() async {
-        await harness.pumpApp(const _Bystander());
-        await harness.rotate();
-      });
-      expect(builds.ofType(_Bystander), 1);
-      expect(100.w, 100 * _dataOf(const Size(844, 390)).scaleWidth);
+        // The next app uses no numbers. What the last one used doesn't count.
+        await harness.pumpWidget(const SizedBox());
+        final builds = await RebuildCounter.during(() async {
+          await harness.pumpApp(const _Bystander());
+          await harness.rotate();
+        });
+        expect(builds.ofType(_Bystander), 1);
+        expect(100.w, 100 * _dataOf(const Size(844, 390)).scaleWidth);
 
-      await harness.pumpWidget(const SizedBox());
-      expect(100.w, 100);
-      expect(GlobalResponsive.data.config, const ScalifyConfig());
-      harness.expectNoLayoutErrors();
-    });
+        await harness.pumpWidget(const SizedBox());
+        expect(100.w, 100);
+        expect(GlobalResponsive.data.config, const ScalifyConfig());
+        harness.expectNoLayoutErrors();
+      },
+    );
   });
 
   group('The root provider', () {
-    testWidgets('can be replaced: the new one counts from the first build',
-        (tester) async {
+    testWidgets('can be replaced: the new one counts from the first build', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(390, 844));
       Widget app(String key, double designWidth) => ScalifyProvider(
-            key: Key(key),
-            config: ScalifyConfig(designWidth: designWidth),
-            child: _Follower(key: Key('in $key')),
-          );
+        key: Key(key),
+        config: ScalifyConfig(designWidth: designWidth),
+        child: _Follower(key: Key('in $key')),
+      );
       await harness.pumpWidget(app('first', 390));
       expect(_followers(tester).single.widths, [100]);
 
@@ -193,8 +197,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('stops counting when it moves below another one',
-        (tester) async {
+    testWidgets('stops counting when it moves below another one', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(390, 844));
       final inner = ScalifyProvider(
         key: GlobalKey(),
@@ -219,15 +224,16 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('stops counting below another one also if its config changes',
-        (tester) async {
+    testWidgets('stops counting below another one also if its config changes', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(390, 844));
       final (key, outside) = (GlobalKey(), const Key('outside'));
       Widget inner(double designWidth) => ScalifyProvider(
-            key: key,
-            config: ScalifyConfig(designWidth: designWidth),
-            child: const _Follower(),
-          );
+        key: key,
+        config: ScalifyConfig(designWidth: designWidth),
+        child: const _Follower(),
+      );
       double widthOutside() => tester.getSize(find.byKey(outside)).width;
 
       await harness.pumpWidget(inner(390));
@@ -237,7 +243,10 @@ void main() {
           ScalifyProvider(
             config: const ScalifyConfig(designWidth: 390),
             child: Column(
-              children: [_NumberUser(key: outside, _w), inner(780)],
+              children: [
+                _NumberUser(key: outside, _w),
+                inner(780),
+              ],
             ),
           ),
         ),
@@ -253,8 +262,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('is followed after another one came before it as it moved',
-        (tester) async {
+    testWidgets('is followed after another one came before it as it moved', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(390, 844));
       final app = ScalifyProvider(
         key: GlobalKey(),
@@ -266,7 +276,12 @@ void main() {
       );
       await harness.pumpWidget(app);
       await harness.pumpWidget(
-        Column(children: [const ScalifyProvider(child: SizedBox()), app]),
+        Column(
+          children: [
+            const ScalifyProvider(child: SizedBox()),
+            app,
+          ],
+        ),
       );
       await tester.pump();
       for (final window in const [Size(240, 427), Size(768, 1024)]) {
@@ -278,32 +293,38 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('keeps its place before the others when it moves',
-        (tester) async {
+    testWidgets('keeps its place before the others when it moves', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(390, 844));
       ScalifyProvider root(double designWidth) => ScalifyProvider(
-            key: GlobalKey(),
-            config: ScalifyConfig(designWidth: designWidth),
-            child: const _NumberUser(_w),
-          );
+        key: GlobalKey(),
+        config: ScalifyConfig(designWidth: designWidth),
+        child: const _NumberUser(_w),
+      );
       final (a, b) = (root(390), root(195));
       List<double> widths() => [
-            for (final root in [a, b])
-              tester
-                  .getSize(
-                    find.descendant(
-                      of: find.byWidget(root),
-                      matching: find.byType(_NumberUser),
-                    ),
-                  )
-                  .width,
-          ];
+        for (final root in [a, b])
+          tester
+              .getSize(
+                find.descendant(
+                  of: find.byWidget(root),
+                  matching: find.byType(_NumberUser),
+                ),
+              )
+              .width,
+      ];
       await harness.pumpWidget(Column(children: [a, b]));
       expect(widths(), [16, 16]);
 
       // It is out of the tree for a moment, while the other one stays.
       await harness.pumpWidget(
-        Column(children: [Padding(padding: EdgeInsets.zero, child: a), b]),
+        Column(
+          children: [
+            Padding(padding: EdgeInsets.zero, child: a),
+            b,
+          ],
+        ),
       );
       expect(widths(), [16, 16]);
       await tester.pump();
@@ -312,19 +333,20 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('is the first of several, and then the next one',
-        (tester) async {
+    testWidgets('is the first of several, and then the next one', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(390, 844));
       Widget app(List<double> designWidths) => Column(
-            children: [
-              for (final width in designWidths)
-                ScalifyProvider(
-                  key: ValueKey(width),
-                  config: ScalifyConfig(designWidth: width),
-                  child: _Follower(key: Key('design $width')),
-                ),
-            ],
-          );
+        children: [
+          for (final width in designWidths)
+            ScalifyProvider(
+              key: ValueKey(width),
+              config: ScalifyConfig(designWidth: width),
+              child: _Follower(key: Key('design $width')),
+            ),
+        ],
+      );
       _FollowerState follower(double design) =>
           tester.state(find.byKey(Key('design $design')));
 
@@ -376,25 +398,26 @@ void main() {
     // context gives for it.
     final numbers =
         <String, (double Function(), double Function(BuildContext context))>{
-      '.w': (_w, (context) => context.w(16)),
-      '.h': (_h, (context) => context.h(16)),
-      '.s': (_s, (context) => context.s(16)),
-      '.fz': (_fz, (context) => context.fz(16)),
-      '.iz': (_iz, (context) => context.iz(16)),
-      '.pw': (_pw, (context) => context.pw(5)),
-      '.hp': (_hp, (context) => context.hp(5)),
-      'Spacing': (
-        _spacing,
-        (context) => context.s(context.responsiveData.config.spacing.md),
-      ),
-      'GlobalResponsive.data': (
-        _data,
-        (context) => context.responsiveData.scaleFactor,
-      ),
-    };
+          '.w': (_w, (context) => context.w(16)),
+          '.h': (_h, (context) => context.h(16)),
+          '.s': (_s, (context) => context.s(16)),
+          '.fz': (_fz, (context) => context.fz(16)),
+          '.iz': (_iz, (context) => context.iz(16)),
+          '.pw': (_pw, (context) => context.pw(5)),
+          '.hp': (_hp, (context) => context.hp(5)),
+          'Spacing': (
+            _spacing,
+            (context) => context.s(context.responsiveData.config.spacing.md),
+          ),
+          'GlobalResponsive.data': (
+            _data,
+            (context) => context.responsiveData.scaleFactor,
+          ),
+        };
     for (final MapEntry(key: name, value: (read, wanted)) in numbers.entries) {
-      testWidgets('rebuilds a user of $name only if that changes',
-          (tester) async {
+      testWidgets('rebuilds a user of $name only if that changes', (
+        tester,
+      ) async {
         final harness = Harness(tester, size: const Size(1280, 720));
         const context = Key('context');
         await harness.pumpApp(
@@ -407,10 +430,10 @@ void main() {
           ),
         );
         void expectRightSize([String? reason]) => expect(
-              tester.getSize(find.byType(_NumberUser)).width,
-              wanted(tester.element(find.byKey(context))),
-              reason: reason,
-            );
+          tester.getSize(find.byType(_NumberUser)).width,
+          wanted(tester.element(find.byKey(context))),
+          reason: reason,
+        );
         expectRightSize();
 
         const spacing = ScalifyConfig(spacing: SpacingScale(md: 20));
@@ -426,10 +449,7 @@ void main() {
             {'.w', '.h', '.s', '.fz', '.iz', '.pw', '.hp', 'Spacing'},
           ),
           // A tall window that gets taller: every scale is at its limit.
-          (
-            () => harness.resize(const Size(375, 2400)),
-            {'.h', '.hp'},
-          ),
+          (() => harness.resize(const Size(375, 2400)), {'.h', '.hp'}),
           (() => harness.resize(const Size(375, 2500)), {'.hp'}),
           (() => harness.resize(const Size(375, 812)), {'.h', '.hp'}),
           // Rotating a phone leaves the interface and its text as they are.
@@ -440,8 +460,8 @@ void main() {
           ),
           (
             () => harness.setConfig(
-                  const ScalifyConfig(minFontSize: 17, maxFontSize: 18),
-                ),
+              const ScalifyConfig(minFontSize: 17, maxFontSize: 18),
+            ),
             {'.fz'},
           ),
           (() => harness.setConfig(const ScalifyConfig()), {'.fz'}),
@@ -477,8 +497,9 @@ void main() {
       });
     }
 
-    testWidgets('rebuilds nothing once the number is not in use any more',
-        (tester) async {
+    testWidgets('rebuilds nothing once the number is not in use any more', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(1280, 720));
       final number = ValueNotifier<double Function()>(_pw);
       addTearDown(number.dispose);
@@ -558,8 +579,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('reaches const widgets everywhere, and they keep their state',
-        (tester) async {
+    testWidgets('reaches const widgets everywhere, and they keep their state', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(375, 812));
       final page = GlobalKey<_PlacesState>();
       await harness.pumpApp(_Places(key: page));
@@ -594,8 +616,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('reaches a const widget that has no build method',
-        (tester) async {
+    testWidgets('reaches a const widget that has no build method', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(375, 812));
       await harness.pumpApp(const Center(child: _Gap()));
       expect(tester.getSize(find.byType(_Gap)).width, 100);
@@ -619,8 +642,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('reaches everything if the provider is built during layout',
-        (tester) async {
+    testWidgets('reaches everything if the provider is built during layout', (
+      tester,
+    ) async {
       // Like an app inside the frame of a simulated device.
       final harness = Harness(tester, size: const Size(800, 1000));
       final device = ValueNotifier(const Size(375, 812));
@@ -662,8 +686,7 @@ void main() {
 ResponsiveData _dataOf(
   Size window, [
   ScalifyConfig config = const ScalifyConfig(),
-]) =>
-    ResponsiveData.maybeFromSize(window, config)!;
+]) => ResponsiveData.maybeFromSize(window, config)!;
 
 double _w() => 16.w;
 double _h() => 16.h;
@@ -707,8 +730,7 @@ class _Gap extends LeafRenderObjectWidget {
   void updateRenderObject(
     BuildContext context,
     RenderConstrainedBox renderObject,
-  ) =>
-      renderObject.additionalConstraints = _size;
+  ) => renderObject.additionalConstraints = _size;
 }
 
 class _Nested extends StatelessWidget {
@@ -878,8 +900,7 @@ class _Header extends SliverPersistentHeaderDelegate {
     BuildContext context,
     double shrinkOffset,
     bool overlapsContent,
-  ) =>
-      const _Follower(place: 'in a sticky header');
+  ) => const _Follower(place: 'in a sticky header');
 
   @override
   bool shouldRebuild(_Header oldDelegate) => false;
@@ -911,20 +932,20 @@ class _NestedProvidersState extends State<_NestedProviders> {
   }
 
   Widget _probe({Widget child = const SizedBox()}) => Builder(
-        builder: (context) {
-          seen.add(GlobalResponsive.data);
-          if (contextWidths.length < 6) {
-            contextWidths.add(context.responsiveData.width);
-          }
-          return child;
-        },
-      );
+    builder: (context) {
+      seen.add(GlobalResponsive.data);
+      if (contextWidths.length < 6) {
+        contextWidths.add(context.responsiveData.width);
+      }
+      return child;
+    },
+  );
 
   Widget _section({Widget child = const SizedBox()}) => SizedBox(
-        width: _width,
-        height: 90,
-        child: ScalifySection(child: _probe(child: child)),
-      );
+    width: _width,
+    height: 90,
+    child: ScalifySection(child: _probe(child: child)),
+  );
 
   @override
   Widget build(BuildContext context) {

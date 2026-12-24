@@ -203,12 +203,12 @@ class Harness {
 
   @override
   String toString() => <String>[
-        '${_size.width}×${_size.height}',
-        'pixel ratio $_pixelRatio',
-        'text ${_androidText.value ?? tester.platformDispatcher.textScaleFactor}',
-        _direction.value.name,
-        if (_keyboard > 0) 'keyboard $_keyboard',
-      ].join(', ');
+    '${_size.width}×${_size.height}',
+    'pixel ratio $_pixelRatio',
+    'text ${_androidText.value ?? tester.platformDispatcher.textScaleFactor}',
+    _direction.value.name,
+    if (_keyboard > 0) 'keyboard $_keyboard',
+  ].join(', ');
 
   // --- How it works ---
 
@@ -267,11 +267,11 @@ class Harness {
   }
 
   FakeViewPadding _physical(EdgeInsets insets) => FakeViewPadding(
-        left: insets.left * _pixelRatio,
-        top: insets.top * _pixelRatio,
-        right: insets.right * _pixelRatio,
-        bottom: insets.bottom * _pixelRatio,
-      );
+    left: insets.left * _pixelRatio,
+    top: insets.top * _pixelRatio,
+    right: insets.right * _pixelRatio,
+    bottom: insets.bottom * _pixelRatio,
+  );
 
   Future<void> _reset() async {
     // Flutter leaves the widgets of a failed test mounted. Dispose them before

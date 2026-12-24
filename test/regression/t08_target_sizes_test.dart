@@ -32,8 +32,9 @@ window     type          width  height UI     font   16.w  16.h  16.s  48.s  16.
 ''';
 
 void main() {
-  testWidgets('T08 every window has its target type, scales and sizes',
-      (tester) async {
+  testWidgets('T08 every window has its target type, scales and sizes', (
+    tester,
+  ) async {
     final [columns, ...rows] = [
       for (final line in _targets.trim().split('\n')) line.split(RegExp(' +')),
     ];

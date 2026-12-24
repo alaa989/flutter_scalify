@@ -36,8 +36,9 @@ void main() {
 
   for (final MapEntry(key: source, value: page) in pages.entries) {
     for (final MapEntry(key: name, value: select) in textThemes.entries) {
-      testWidgets('T02 scaling $source changes only the sizes in $name',
-          (tester) async {
+      testWidgets('T02 scaling $source changes only the sizes in $name', (
+        tester,
+      ) async {
         // A phone, where the interface and the font scale are both 1.04.
         final harness = Harness(tester, size: const Size(390, 844));
         await harness.pumpApp(page, app: _app);
@@ -58,8 +59,9 @@ void main() {
     }
   }
 
-  testWidgets('T02 theme text keeps its font and is as large as .fz text',
-      (tester) async {
+  testWidgets('T02 theme text keeps its font and is as large as .fz text', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(1280, 720));
     await harness.pumpApp(const _Page(), app: _app);
 
@@ -135,28 +137,28 @@ ThemeData _scaled(WidgetTester tester) =>
 
 /// What makes a style recognisable, apart from its size.
 Map<String, Object?> _look(TextStyle style) => {
-      'family': style.fontFamily,
-      'weight': style.fontWeight,
-      'color': style.color,
-      'letter spacing': style.letterSpacing,
-      'line height': style.height,
-      'baseline': style.textBaseline,
-    };
+  'family': style.fontFamily,
+  'weight': style.fontWeight,
+  'color': style.color,
+  'letter spacing': style.letterSpacing,
+  'line height': style.height,
+  'baseline': style.textBaseline,
+};
 
 Map<String, TextStyle> _styles(TextTheme theme) => {
-      'displayLarge': theme.displayLarge!,
-      'displayMedium': theme.displayMedium!,
-      'displaySmall': theme.displaySmall!,
-      'headlineLarge': theme.headlineLarge!,
-      'headlineMedium': theme.headlineMedium!,
-      'headlineSmall': theme.headlineSmall!,
-      'titleLarge': theme.titleLarge!,
-      'titleMedium': theme.titleMedium!,
-      'titleSmall': theme.titleSmall!,
-      'bodyLarge': theme.bodyLarge!,
-      'bodyMedium': theme.bodyMedium!,
-      'bodySmall': theme.bodySmall!,
-      'labelLarge': theme.labelLarge!,
-      'labelMedium': theme.labelMedium!,
-      'labelSmall': theme.labelSmall!,
-    };
+  'displayLarge': theme.displayLarge!,
+  'displayMedium': theme.displayMedium!,
+  'displaySmall': theme.displaySmall!,
+  'headlineLarge': theme.headlineLarge!,
+  'headlineMedium': theme.headlineMedium!,
+  'headlineSmall': theme.headlineSmall!,
+  'titleLarge': theme.titleLarge!,
+  'titleMedium': theme.titleMedium!,
+  'titleSmall': theme.titleSmall!,
+  'bodyLarge': theme.bodyLarge!,
+  'bodyMedium': theme.bodyMedium!,
+  'bodySmall': theme.bodySmall!,
+  'labelLarge': theme.labelLarge!,
+  'labelMedium': theme.labelMedium!,
+  'labelSmall': theme.labelSmall!,
+};

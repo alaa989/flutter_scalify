@@ -12,11 +12,7 @@ const _english = 'Handmade bowls, pans and knives from small workshops';
 const _arabic = 'أوان ومقال وسكاكين مصنوعة يدويا في ورش صغيرة';
 
 /// A page that is long enough to scroll every header away.
-Widget _page(
-  List<Widget> slivers, {
-  Key? key,
-  ScrollController? controller,
-}) =>
+Widget _page(List<Widget> slivers, {Key? key, ScrollController? controller}) =>
     CustomScrollView(
       key: key,
       controller: controller,
@@ -81,8 +77,10 @@ void main() {
         Size(300, 812), Size(240, 390), Size(450, 900), _phone, //
       ]) {
         await harness.resize(window);
-        final data =
-            ResponsiveData.maybeFromSize(window, const ScalifyConfig())!;
+        final data = ResponsiveData.maybeFromSize(
+          window,
+          const ScalifyConfig(),
+        )!;
         expect(
           harness.fontSizeOf(find.text('scaled')),
           closeTo(16 * data.scaleFont, 0.01),
@@ -145,8 +143,11 @@ void main() {
                     );
                   }
                   expect(text.overlaps(button), isFalse, reason: reason);
-                  expect(text.left, greaterThanOrEqualTo(-0.01),
-                      reason: reason);
+                  expect(
+                    text.left,
+                    greaterThanOrEqualTo(-0.01),
+                    reason: reason,
+                  );
                   expect(text.right, lessThanOrEqualTo(width + 0.01));
                 }
               }
@@ -156,8 +157,9 @@ void main() {
       }
     }
 
-    testWidgets('large text is never cut off, and what is left out has dots',
-        (tester) async {
+    testWidgets('large text is never cut off, and what is left out has dots', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _phone);
       await harness.setSafeArea(const EdgeInsets.only(top: 40));
       final controller = ScrollController();
@@ -170,18 +172,15 @@ void main() {
           for (final scale in const [1.0, 1.4, 2.0, 3.0]) {
             await harness.setTextScale(scale);
             await harness.pumpApp(
-              _page(
-                [
-                  ScalifySliverAppBar(
-                    title: title,
-                    // A low one too, which leaves no room for a larger title.
-                    mobileExpandedHeight: 200,
-                    tabletExpandedHeight: 80,
-                    largeDesktopExpandedHeight: 160,
-                  ),
-                ],
-                controller: controller,
-              ),
+              _page([
+                ScalifySliverAppBar(
+                  title: title,
+                  // A low one too, which leaves no room for a larger title.
+                  mobileExpandedHeight: 200,
+                  tabletExpandedHeight: 80,
+                  largeDesktopExpandedHeight: 160,
+                ),
+              ], controller: controller),
               app: materialApp(hasPageBelow: true),
             );
             for (var offset = 0.0; offset <= 200; offset += 10) {
@@ -206,7 +205,8 @@ void main() {
               expect(text.top, greaterThanOrEqualTo(39.99), reason: reason);
               expect(text.bottom, closeTo(bar.bottom - 16, 0.01));
               // No line is missing that would still fit.
-              final line = paragraph.getMaxIntrinsicHeight(double.infinity) *
+              final line =
+                  paragraph.getMaxIntrinsicHeight(double.infinity) *
                   paragraph.getTransformTo(null).entry(0, 0);
               if (paragraph.didExceedMaxLines) {
                 expect(text.top - 40, lessThan(line + 0.01), reason: reason);
@@ -228,12 +228,13 @@ void main() {
       }
     });
 
-    testWidgets('a short title is exactly where Flutter puts it',
-        (tester) async {
+    testWidgets('a short title is exactly where Flutter puts it', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _phone);
       for (final platform in const [
         TargetPlatform.android,
-        TargetPlatform.iOS
+        TargetPlatform.iOS,
       ]) {
         for (final direction in TextDirection.values) {
           await harness.setDirection(direction);
@@ -253,8 +254,9 @@ void main() {
       }
     });
 
-    testWidgets('without a button, a title in the middle has the whole width',
-        (tester) async {
+    testWidgets('without a button, a title in the middle has the whole width', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _phone);
       for (final (name, below, drawer, endDrawer, leading, isFree) in const [
         ('the first page', false, false, false, null, true),
@@ -290,8 +292,9 @@ void main() {
       }
     });
 
-    testWidgets('a padding of your own follows the text direction',
-        (tester) async {
+    testWidgets('a padding of your own follows the text direction', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _phone);
       for (final direction in TextDirection.values) {
         await harness.setDirection(direction);
@@ -305,8 +308,9 @@ void main() {
           app: materialApp(hasPageBelow: true),
         );
         final text = _drawnRect(tester, find.text('Shop'));
-        final start =
-            direction == TextDirection.ltr ? text.left : 375 - text.right;
+        final start = direction == TextDirection.ltr
+            ? text.left
+            : 375 - text.right;
         expect(start, closeTo(100, 0.01));
         expect(text.bottom, closeTo(170, 0.01));
       }
@@ -324,14 +328,16 @@ Rect _drawnRect(WidgetTester tester, Finder finder) {
 }
 
 Widget _scaledContent(
-        BuildContext context, double shrinkOffset, bool overlaps) =>
-    Text('scaled', style: TextStyle(fontSize: context.fz(16)));
+  BuildContext context,
+  double shrinkOffset,
+  bool overlaps,
+) => Text('scaled', style: TextStyle(fontSize: context.fz(16)));
 
 /// A new widget each time, but always with the same builder.
 Widget _scaledHeader({double height = 80}) => ScalifySliverPersistentHeader(
-      mobileMaxHeight: height,
-      builder: _scaledContent,
-    );
+  mobileMaxHeight: height,
+  builder: _scaledContent,
+);
 
 class _Orders extends StatefulWidget {
   const _Orders();
@@ -350,6 +356,6 @@ class _OrdersState extends State<_Orders> {
 
   @override
   Widget build(BuildContext context) => _page([
-        ScalifySliverPersistentHeader(mobileMaxHeight: 80, builder: _header),
-      ]);
+    ScalifySliverPersistentHeader(mobileMaxHeight: 80, builder: _header),
+  ]);
 }

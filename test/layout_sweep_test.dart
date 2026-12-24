@@ -41,53 +41,54 @@ void main() {
     final isRtl = direction == TextDirection.rtl;
     for (final hasSidebar in [false, true]) {
       testWidgets(
-          'every layout widget in every window, ${isRtl ? 'Arabic' : 'English'}'
-          '${hasSidebar ? ', in a section' : ''}', (tester) async {
-        final harness = Harness(tester, size: _windows.first);
-        await harness.setDirection(direction);
-        final page = _Page(texts: isRtl ? _arabic : _english);
-        await harness.pumpApp(
-          hasSidebar
-              ? Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Spacer(),
-                    Expanded(flex: 3, child: ScalifySection(child: page)),
-                  ],
-                )
-              : page,
-        );
-        final check = _PageChecker(tester, harness, isRtl: isRtl);
-        await check.useStepper();
+        'every layout widget in every window, ${isRtl ? 'Arabic' : 'English'}'
+        '${hasSidebar ? ', in a section' : ''}',
+        (tester) async {
+          final harness = Harness(tester, size: _windows.first);
+          await harness.setDirection(direction);
+          final page = _Page(texts: isRtl ? _arabic : _english);
+          await harness.pumpApp(
+            hasSidebar
+                ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Spacer(),
+                      Expanded(flex: 3, child: ScalifySection(child: page)),
+                    ],
+                  )
+                : page,
+          );
+          final check = _PageChecker(tester, harness, isRtl: isRtl);
+          await check.useStepper();
 
-        var checks = 0;
-        for (final window in [..._windows, ..._windows.reversed]) {
-          await harness.resize(window);
-          for (final scaler in _textSizes) {
-            if (scaler is AndroidTextScaler) {
-              await harness.setTextScaler(scaler);
-            } else {
-              await harness.setTextScale(scaler.scale(1));
+          var checks = 0;
+          for (final window in [..._windows, ..._windows.reversed]) {
+            await harness.resize(window);
+            for (final scaler in _textSizes) {
+              if (scaler is AndroidTextScaler) {
+                await harness.setTextScaler(scaler);
+              } else {
+                await harness.setTextScale(scaler.scale(1));
+              }
+              harness.expectNoLayoutErrors();
+              final width = hasSidebar ? window.width * 3 / 4 : window.width;
+              check
+                ..expectScope(Size(width, window.height))
+                ..expectFlex()
+                ..expectText(scaler)
+                ..expectGrids()
+                ..expectConstraints()
+                ..expectChoices()
+                ..expectState();
+              checks++;
             }
-            harness.expectNoLayoutErrors();
-            final width = hasSidebar ? window.width * 3 / 4 : window.width;
-            check
-              ..expectScope(Size(width, window.height))
-              ..expectFlex()
-              ..expectText(scaler)
-              ..expectGrids()
-              ..expectConstraints()
-              ..expectChoices()
-              ..expectState();
-            checks++;
           }
-        }
-        expect(checks, 2 * 14 * 4);
-      });
+          expect(checks, 2 * 14 * 4);
+        },
+      );
     }
 
-    testWidgets(
-        'windows without a usable size break nothing, '
+    testWidgets('windows without a usable size break nothing, '
         '${isRtl ? 'Arabic' : 'English'}', (tester) async {
       // Flutter reports 0×0 when an app starts, and a closed panel has a side of 0.
       final harness = Harness(tester, size: Size.zero);
@@ -117,28 +118,29 @@ void main() {
     });
 
     testWidgets(
-        'smooth from the smallest phone to 4K, ${isRtl ? 'Arabic' : 'English'}',
-        (tester) async {
-      final harness = Harness(tester, size: const Size(240, 390));
-      await harness.setDirection(direction);
-      await harness.pumpApp(_Page(texts: isRtl ? _arabic : _english));
-      final check = _PageChecker(tester, harness, isRtl: isRtl);
-      await check.useStepper();
-      // Dragged at the corner, in steps that hit no breakpoint on purpose.
-      for (var i = 0; i <= 200; i++) {
-        final window = Size(240 + i * 18.13, 390 + i * 8.87);
-        await harness.resize(window);
-        harness.expectNoLayoutErrors();
-        check
-          ..expectScope(window)
-          ..expectFlex()
-          ..expectText(TextScaler.noScaling)
-          ..expectGrids()
-          ..expectConstraints()
-          ..expectChoices()
-          ..expectState();
-      }
-    });
+      'smooth from the smallest phone to 4K, ${isRtl ? 'Arabic' : 'English'}',
+      (tester) async {
+        final harness = Harness(tester, size: const Size(240, 390));
+        await harness.setDirection(direction);
+        await harness.pumpApp(_Page(texts: isRtl ? _arabic : _english));
+        final check = _PageChecker(tester, harness, isRtl: isRtl);
+        await check.useStepper();
+        // Dragged at the corner, in steps that hit no breakpoint on purpose.
+        for (var i = 0; i <= 200; i++) {
+          final window = Size(240 + i * 18.13, 390 + i * 8.87);
+          await harness.resize(window);
+          harness.expectNoLayoutErrors();
+          check
+            ..expectScope(window)
+            ..expectFlex()
+            ..expectText(TextScaler.noScaling)
+            ..expectGrids()
+            ..expectConstraints()
+            ..expectChoices()
+            ..expectState();
+        }
+      },
+    );
   }
 }
 
@@ -158,12 +160,12 @@ class _PageChecker {
       tester.getRect(find.byKey(Key(key), skipOffstage: false));
 
   RenderParagraph _paragraph(String key) => tester.renderObject(
-        find.descendant(
-          of: find.byKey(Key(key), skipOffstage: false),
-          matching: find.byType(RichText, skipOffstage: false),
-          skipOffstage: false,
-        ),
-      );
+    find.descendant(
+      of: find.byKey(Key(key), skipOffstage: false),
+      matching: find.byType(RichText, skipOffstage: false),
+      skipOffstage: false,
+    ),
+  );
 
   /// Whether it is on the page, also below the edge of the window.
   bool _isShown(String key) {
@@ -244,7 +246,11 @@ class _PageChecker {
   void expectGrids() {
     final gap = 12 * _data.scaleFactor;
     final width = _rect('grid').width;
-    final columns = switch (_data.width) { < 600 => 2, < 1200 => 3, _ => 6 };
+    final columns = switch (_data.width) {
+      < 600 => 2,
+      < 1200 => 3,
+      _ => 6,
+    };
     final tile = _rect('grid 0');
     expect(
       tile.width,
@@ -262,8 +268,11 @@ class _PageChecker {
   }
 
   void expectConstraints() {
-    final width =
-        switch (_data.width) { < 600 => 150, < 1200 => 260, _ => 400 };
+    final width = switch (_data.width) {
+      < 600 => 150,
+      < 1200 => 260,
+      _ => 400,
+    };
     final space = _rect('grid').width;
     final expected = width * _data.scaleFactor;
     expect(
@@ -283,11 +292,11 @@ class _PageChecker {
     expect(_isShown('high'), !isWide, reason: reason);
 
     final card = _rect('card').width;
-    expect(
-      _paragraph('tier').text.toPlainText(),
-      switch (card) { < 200 => 'xs', < 400 => 'sm', _ => 'md' },
-      reason: reason,
-    );
+    expect(_paragraph('tier').text.toPlainText(), switch (card) {
+      < 200 => 'xs',
+      < 400 => 'sm',
+      _ => 'md',
+    }, reason: reason);
     expect(
       _rect(card < 300 ? 'small' : 'large').width,
       closeTo(card, 0.001),
@@ -438,25 +447,25 @@ class _Words extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        key: const Key('words'),
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ResponsiveText(
-            key: const Key('title'),
-            texts[0],
-            shortText: texts[1],
-            style: TextStyle(fontSize: context.fz(28)),
-            autoResize: true,
-            minFontSize: 9,
-            maxLines: 1,
-          ),
-          ResponsiveText(
-            key: const Key('description'),
-            texts[2],
-            style: TextStyle(fontSize: context.fz(14)),
-          ),
-        ],
-      );
+    key: const Key('words'),
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      ResponsiveText(
+        key: const Key('title'),
+        texts[0],
+        shortText: texts[1],
+        style: TextStyle(fontSize: context.fz(28)),
+        autoResize: true,
+        minFontSize: 9,
+        maxLines: 1,
+      ),
+      ResponsiveText(
+        key: const Key('description'),
+        texts[2],
+        style: TextStyle(fontSize: context.fz(14)),
+      ),
+    ],
+  );
 }
 
 class _Card extends StatelessWidget {
@@ -464,23 +473,23 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ContainerQuery(
-            breakpoints: const [200, 400],
-            builder: (context, query) => Text(
-              query.tier.name,
-              key: const Key('tier'),
-              style: TextStyle(fontSize: context.fz(12)),
-            ),
-          ),
-          const AdaptiveContainer(
-            breakpoints: [300],
-            xs: SizedBox(key: Key('small'), height: 10),
-            sm: SizedBox(key: Key('large'), height: 20),
-          ),
-        ],
-      );
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      ContainerQuery(
+        breakpoints: const [200, 400],
+        builder: (context, query) => Text(
+          query.tier.name,
+          key: const Key('tier'),
+          style: TextStyle(fontSize: context.fz(12)),
+        ),
+      ),
+      const AdaptiveContainer(
+        breakpoints: [300],
+        xs: SizedBox(key: Key('small'), height: 10),
+        sm: SizedBox(key: Key('large'), height: 20),
+      ),
+    ],
+  );
 }
 
 class _Stepper extends StatefulWidget {
@@ -495,11 +504,11 @@ class _StepperState extends State<_Stepper> {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-        onTap: () => setState(() => _count++),
-        child: Text(
-          '$_count',
-          key: const Key('stepper'),
-          style: TextStyle(fontSize: context.fz(14)),
-        ),
-      );
+    onTap: () => setState(() => _count++),
+    child: Text(
+      '$_count',
+      key: const Key('stepper'),
+      style: TextStyle(fontSize: context.fz(14)),
+    ),
+  );
 }

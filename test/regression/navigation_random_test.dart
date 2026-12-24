@@ -50,10 +50,7 @@ void main() {
       if (inSafeArea) navigation = SafeArea(child: navigation);
       await harness.pumpApp(
         KeyedSubtree(key: ValueKey(page), child: navigation),
-        app: materialApp(
-          hasScaffold: hasScaffold,
-          resizesForKeyboard: resizes,
-        ),
+        app: materialApp(hasScaffold: hasScaffold, resizesForKeyboard: resizes),
       );
       final state = tester.state(find.byType(_Page));
 
@@ -77,7 +74,10 @@ void main() {
             window = window.flipped;
             if (window.height < lowest) window = Size(window.width, lowest);
             notch = EdgeInsets.fromLTRB(
-              notch.top, 0, notch.top, random.nextBool() ? 21 : 0, //
+              notch.top,
+              0,
+              notch.top,
+              random.nextBool() ? 21 : 0, //
             );
             await harness.resize(window, safeArea: notch);
           case 3:
@@ -110,7 +110,8 @@ void main() {
         harness.expectNoLayoutErrors();
         if (random.nextBool()) await tester.pumpAndSettle();
 
-        final reason = 'page $page, step $step: $harness, notch $notch, '
+        final reason =
+            'page $page, step $step: $harness, notch $notch, '
             '${settings.value}, scaffold $hasScaffold $resizes, $inSafeArea';
         final isLtr = direction == TextDirection.ltr;
         // What is left of the notches for the navigation.
@@ -142,8 +143,11 @@ void main() {
           final bar = tester.getRect(navigationBars);
           final icon = tester.getRect(find.byType(Icon).first);
           // The bar is where it is without a keyboard.
-          expect(bar.top, closeTo(area.bottom - inside.bottom - 80, 1e-6),
-              reason: reason);
+          expect(
+            bar.top,
+            closeTo(area.bottom - inside.bottom - 80, 1e-6),
+            reason: reason,
+          );
           expect(icon.top - bar.top, closeTo(12 + 4 + 0, 16), reason: reason);
           expected = Rect.fromLTRB(area.left, area.top, area.right, bar.top);
           if (keyboard > window.height - bar.top) covered++;
@@ -160,11 +164,14 @@ void main() {
             area.right - (isLtr ? 0 : width),
             edge,
           );
-          final navigation =
-              tester.getRect(hasRail ? navigationRails : find.byType(ListView));
-          expect(navigation.bottom,
-              closeTo(hasRail ? edge : area.bottom - inside.bottom, 1e-6),
-              reason: reason);
+          final navigation = tester.getRect(
+            hasRail ? navigationRails : find.byType(ListView),
+          );
+          expect(
+            navigation.bottom,
+            closeTo(hasRail ? edge : area.bottom - inside.bottom, 1e-6),
+            reason: reason,
+          );
         }
         expect(body.left, closeTo(expected.left, 1e-6), reason: reason);
         expect(body.right, closeTo(expected.right, 1e-6), reason: reason);
@@ -177,8 +184,11 @@ void main() {
             ? window.height
             : (inSafeArea ? edge : window.height);
         final free = body.bottom - insets.viewInsets.bottom;
-        expect(free, closeTo(min(expected.bottom, bottom - keyboard), 1e-6),
-            reason: reason);
+        expect(
+          free,
+          closeTo(min(expected.bottom, bottom - keyboard), 1e-6),
+          reason: reason,
+        );
         if (hasScaffold && resizes) {
           expect(insets.viewInsets.bottom, 0, reason: reason);
         }
@@ -200,8 +210,10 @@ void main() {
         expect(said.top, closeTo(safe.top, 1e-6), reason: reason);
         expect(said.right, closeTo(safe.right, 1e-6), reason: reason);
         expect(
-            said.bottom - insets.viewInsets.bottom, closeTo(safe.bottom, 1e-6),
-            reason: reason);
+          said.bottom - insets.viewInsets.bottom,
+          closeTo(safe.bottom, 1e-6),
+          reason: reason,
+        );
         expect(tester.state(find.byType(_Page)), same(state), reason: reason);
       }
       settings.dispose();
@@ -211,8 +223,9 @@ void main() {
     expect(covered, greaterThan(_pages));
   });
 
-  testWidgets('a keyboard covers the bar in all kinds of parents',
-      (tester) async {
+  testWidgets('a keyboard covers the bar in all kinds of parents', (
+    tester,
+  ) async {
     for (var page = _first; page < _first + _pages; page++) {
       final random = Random(page);
       final kind = _Parent.values[page % _Parent.values.length];
@@ -278,8 +291,10 @@ void main() {
               300 + random.nextInt(600).toDouble(),
               390 + random.nextInt(600).toDouble(),
             );
-            await harness.resize(window,
-                safeArea: EdgeInsets.only(bottom: systemBar));
+            await harness.resize(
+              window,
+              safeArea: EdgeInsets.only(bottom: systemBar),
+            );
             isSure = false;
           case 4:
             await tester.pumpAndSettle();
@@ -294,16 +309,19 @@ void main() {
         // hidden, the bar can't know it before the keyboard is closed.
         if (keyboard == 0) known = systemBar;
 
-        final reason = 'page $page, step $step: $kind, resizes $resizes, '
+        final reason =
+            'page $page, step $step: $kind, resizes $resizes, '
             'system bar $systemBar, $harness';
         if (kind == _Parent.safeArea && known != systemBar) {
           // It may have learned something wrong there. That is corrected in the next frame, and
           // then the keyboard covers it.
           await tester.pump();
           if (keyboard > 200) {
-            expect(tester.getRect(navigationBars).top,
-                greaterThan(window.height - keyboard),
-                reason: reason);
+            expect(
+              tester.getRect(navigationBars).top,
+              greaterThan(window.height - keyboard),
+              reason: reason,
+            );
           }
           continue;
         }
@@ -312,15 +330,13 @@ void main() {
         final insets = MediaQuery.of(tester.element(find.byType(_Page)));
         final lowered = resizes ? keyboard : 0.0;
         final (top, height) = switch (kind) {
-          _Parent.none || _Parent.safeArea => (
-              window.height - systemBar - 80,
-              null
-            ),
+          _Parent.none ||
+          _Parent.safeArea => (window.height - systemBar - 80, null),
           // Once it has moved up, there is no system bar below it any more.
           _Parent.aboveSomething => (
-              window.height - lowered - 90 - 80 - max(0, systemBar - lowered),
-              80 + max(0, systemBar - lowered),
-            ),
+            window.height - lowered - 90 - 80 - max(0, systemBar - lowered),
+            80 + max(0, systemBar - lowered),
+          ),
           _Parent.aboveAnotherBar => (window.height - 90 - 80, 80.0),
           _Parent.inAList => (380.0 - 80, 80.0),
         };
@@ -333,8 +349,11 @@ void main() {
         final isMoving =
             kind == _Parent.aboveSomething || kind == _Parent.inAList;
         if (!isMoving) {
-          expect(free, closeTo(min(top, window.height - keyboard), 1e-6),
-              reason: reason);
+          expect(
+            free,
+            closeTo(min(top, window.height - keyboard), 1e-6),
+            reason: reason,
+          );
         } else {
           expect(body.bottom, closeTo(top, 1e-6), reason: reason);
         }
@@ -343,8 +362,9 @@ void main() {
     }
   });
 
-  testWidgets('the transition shows every widget once, and the right one',
-      (tester) async {
+  testWidgets('the transition shows every widget once, and the right one', (
+    tester,
+  ) async {
     var turnedAround = 0;
     for (var page = _first; page < _first + _pages; page++) {
       final random = Random(page);
@@ -416,8 +436,11 @@ void main() {
             widgets.sublist(0, type + 1).lastWhere((w) => w != null)! as _Named;
         final states = tester.stateList<_NamedState>(find.byType(_Named));
         final names = [for (final state in states) state.widget.name];
-        expect(names.toSet(), hasLength(names.length),
-            reason: '$reason, $names');
+        expect(
+          names.toSet(),
+          hasLength(names.length),
+          reason: '$reason, $names',
+        );
         expect(names, contains(expected.name), reason: reason);
         for (final state in states) {
           final before = alive[state.widget.name];
@@ -454,48 +477,48 @@ enum _Parent {
   inAList;
 
   Widget around(Widget navigation) => switch (this) {
-        none => navigation,
-        safeArea => SafeArea(child: navigation),
-        aboveSomething => Column(
-            children: [
-              Expanded(child: navigation),
-              const SizedBox(height: 90),
-            ],
-          ),
-        // Like the bar of a Scaffold: it uses the padding, and makes room for the keyboard if
-        // that is higher.
-        aboveAnotherBar => Builder(
-            builder: (context) => Padding(
-              padding: EdgeInsets.only(
-                bottom: max(90, MediaQuery.viewInsetsOf(context).bottom),
-              ),
-              child: MediaQuery.removeViewInsets(
-                context: context,
-                removeBottom: true,
-                child: Builder(
-                  builder: (context) => MediaQuery.removePadding(
-                    context: context,
-                    removeBottom: true,
-                    child: navigation,
-                  ),
-                ),
-              ),
+    none => navigation,
+    safeArea => SafeArea(child: navigation),
+    aboveSomething => Column(
+      children: [
+        Expanded(child: navigation),
+        const SizedBox(height: 90),
+      ],
+    ),
+    // Like the bar of a Scaffold: it uses the padding, and makes room for the keyboard if
+    // that is higher.
+    aboveAnotherBar => Builder(
+      builder: (context) => Padding(
+        padding: EdgeInsets.only(
+          bottom: max(90, MediaQuery.viewInsetsOf(context).bottom),
+        ),
+        child: MediaQuery.removeViewInsets(
+          context: context,
+          removeBottom: true,
+          child: Builder(
+            builder: (context) => MediaQuery.removePadding(
+              context: context,
+              removeBottom: true,
+              child: navigation,
             ),
           ),
-        inAList => ListView(
-            padding: EdgeInsets.zero,
-            children: [
-              Builder(
-                builder: (context) => MediaQuery.removePadding(
-                  context: context,
-                  removeBottom: true,
-                  child: SizedBox(height: 380, child: navigation),
-                ),
-              ),
-              const SizedBox(height: 900),
-            ],
+        ),
+      ),
+    ),
+    inAList => ListView(
+      padding: EdgeInsets.zero,
+      children: [
+        Builder(
+          builder: (context) => MediaQuery.removePadding(
+            context: context,
+            removeBottom: true,
+            child: SizedBox(height: 380, child: navigation),
           ),
-      };
+        ),
+        const SizedBox(height: 900),
+      ],
+    ),
+  };
 }
 
 class _Page extends StatefulWidget {

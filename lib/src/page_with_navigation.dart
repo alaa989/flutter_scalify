@@ -45,8 +45,8 @@ class PageWithNavigation extends StatelessWidget {
       EdgeInsets besideNavigation(EdgeInsets insets) => isBelow
           ? insets.copyWith(bottom: rest(insets.bottom))
           : isLtr
-              ? insets.copyWith(left: rest(insets.left))
-              : insets.copyWith(right: rest(insets.right));
+          ? insets.copyWith(left: rest(insets.left))
+          : insets.copyWith(right: rest(insets.right));
       return all.copyWith(
         padding: besideNavigation(all.padding),
         viewPadding: besideNavigation(all.viewPadding),
@@ -85,8 +85,9 @@ class PageWithNavigation extends StatelessWidget {
             ),
             ConstrainedBox(
               constraints: BoxConstraints(
-                maxWidth:
-                    leavesHalf ? (space.maxWidth + notch) / 2 : double.infinity,
+                maxWidth: leavesHalf
+                    ? (space.maxWidth + notch) / 2
+                    : double.infinity,
               ),
               child: _BehindKeyboard(
                 isBelow: isBelow,
@@ -301,8 +302,9 @@ class _BehindKeyboardState extends State<_BehindKeyboard>
       // [SafeArea] below it may leave less free now. Then the space has got larger by that.
       final hidden = insets.viewPadding.bottom;
       final own = used == null ? hidden : systemBar - used;
-      final more =
-          _isAtTheBottom ? math.min(hidden, math.min(below!, _givesWay)) : 0.0;
+      final more = _isAtTheBottom
+          ? math.min(hidden, math.min(below!, _givesWay))
+          : 0.0;
       return (down: 0, free: math.max(free, math.max(own, more)));
     }
     // It has moved up with its page, and there is no system bar below it any more.
@@ -323,11 +325,11 @@ class _BehindKeyboardState extends State<_BehindKeyboard>
     final (:down, :free) = _placeIn(insets);
     final isLtr = Directionality.of(context) == TextDirection.ltr;
     EdgeInsets atEdges(EdgeInsets insets) => EdgeInsets.fromLTRB(
-          widget.isBelow || isLtr ? insets.left : 0,
-          widget.isBelow ? 0 : insets.top,
-          widget.isBelow || !isLtr ? insets.right : 0,
-          free,
-        );
+      widget.isBelow || isLtr ? insets.left : 0,
+      widget.isBelow ? 0 : insets.top,
+      widget.isBelow || !isLtr ? insets.right : 0,
+      free,
+    );
     return MediaQuery(
       data: insets.copyWith(
         padding: atEdges(insets.padding),
@@ -353,8 +355,7 @@ class _ReachingDown extends SingleChildRenderObjectWidget {
   void updateRenderObject(
     BuildContext context,
     _RenderReachingDown renderObject,
-  ) =>
-      renderObject.by = by;
+  ) => renderObject.by = by;
 }
 
 class _RenderReachingDown extends RenderShiftedBox {
@@ -379,7 +380,9 @@ class _RenderReachingDown extends RenderShiftedBox {
       Size(child.size.width, math.max(0, child.size.height - _by)),
     );
     // If there is more space than it needs, it is at the end of that.
-    (child.parentData! as BoxParentData).offset =
-        Offset(0, math.max(0, _by - child.size.height));
+    (child.parentData! as BoxParentData).offset = Offset(
+      0,
+      math.max(0, _by - child.size.height),
+    );
   }
 }

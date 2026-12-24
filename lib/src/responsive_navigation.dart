@@ -186,8 +186,10 @@ class ResponsiveNavigation extends StatelessWidget {
       'It has to be from 0 to ${destinations.length - 1}.',
     );
 
-    final type =
-        ScalifyProvider.of(context, aspect: ScalifyAspect.type).screenType;
+    final type = ScalifyProvider.of(
+      context,
+      aspect: ScalifyAspect.type,
+    ).screenType;
     bool isFrom(ScreenType? first) =>
         first != null && type.index >= first.index;
     final hasSidebar = isFrom(sidebarFrom);
@@ -205,8 +207,8 @@ class ResponsiveNavigation extends StatelessWidget {
       navigation: hasSidebar
           ? _Sidebar(this, look)
           : hasRail
-              ? _Rail(this, look)
-              : _Bar(this, look),
+          ? _Rail(this, look)
+          : _Bar(this, look),
       page: body,
     );
   }
@@ -301,7 +303,9 @@ class _Rail extends StatelessWidget {
               elevation: elevation > 0 ? elevation : null,
               backgroundColor: look.background,
               selectedLabelTextStyle: label.copyWith(
-                  color: look.selected, fontWeight: FontWeight.w600),
+                color: look.selected,
+                fontWeight: FontWeight.w600,
+              ),
               unselectedLabelTextStyle: label.copyWith(color: look.unselected),
               labelType: hasLabelsBelow
                   ? NavigationRailLabelType.all
@@ -312,8 +316,10 @@ class _Rail extends StatelessWidget {
                     icon: _Icon(destination, look, isSelected: false),
                     selectedIcon: _Icon(destination, look, isSelected: true),
                     // Flutter only says that it is selected, and not that it is a button.
-                    label:
-                        Semantics(button: true, child: Text(destination.label)),
+                    label: Semantics(
+                      button: true,
+                      child: Text(destination.label),
+                    ),
                     // Without a label below, Flutter makes it 44 pixels high.
                     padding: hasLabelsBelow
                         ? null
@@ -436,8 +442,10 @@ class _SidebarItem extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 48),
               child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 child: Row(
                   children: [
                     Icon(destination._iconIf(isSelected), color: color),
@@ -447,11 +455,11 @@ class _SidebarItem extends StatelessWidget {
                         label,
                         semanticsLabel: '$label\n$position',
                         style: Theme.of(context).textTheme.labelLarge!.copyWith(
-                              color: color,
-                              fontWeight: isSelected
-                                  ? FontWeight.w600
-                                  : FontWeight.normal,
-                            ),
+                          color: color,
+                          fontWeight: isSelected
+                              ? FontWeight.w600
+                              : FontWeight.normal,
+                        ),
                       ),
                     ),
                     // Not on the icon: it grows with the text, and would cover the label.
@@ -475,10 +483,10 @@ extension on NavDestination {
 
   /// What the badge says, or null if there is none.
   String? get _number => switch (badge) {
-        null || <= 0 => null,
-        > 99 => '99+',
-        final badge => '$badge',
-      };
+    null || <= 0 => null,
+    > 99 => '99+',
+    final badge => '$badge',
+  };
 }
 
 /// The icon of a destination, with its badge.

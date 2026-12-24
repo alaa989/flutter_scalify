@@ -23,11 +23,11 @@ import 'package:flutter_test/flutter_test.dart';
 class SecondWindow extends TestFlutterView {
   /// Opens a window of [size] logical pixels. It has the pixel ratio of the first.
   SecondWindow(WidgetTester tester, {required Size size})
-      : super(
-          view: tester.view,
-          platformDispatcher: tester.platformDispatcher,
-          display: tester.view.display,
-        ) {
+    : super(
+        view: tester.view,
+        platformDispatcher: tester.platformDispatcher,
+        display: tester.view.display,
+      ) {
     resize(size);
   }
 

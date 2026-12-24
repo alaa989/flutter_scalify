@@ -87,10 +87,10 @@ class ResponsiveFlex extends StatelessWidget {
       direction: isColumn ? Axis.vertical : Axis.horizontal,
       mainAxisAlignment:
           (isColumn ? colMainAxisAlignment : rowMainAxisAlignment) ??
-              MainAxisAlignment.start,
+          MainAxisAlignment.start,
       crossAxisAlignment:
           (isColumn ? colCrossAxisAlignment : rowCrossAxisAlignment) ??
-              CrossAxisAlignment.center,
+          CrossAxisAlignment.center,
       mainAxisSize: mainAxisSize,
       // For CrossAxisAlignment.baseline, which needs one.
       textBaseline: TextBaseline.alphabetic,

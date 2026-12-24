@@ -18,8 +18,9 @@ const _windows = <Size>[
 ];
 
 void main() {
-  testWidgets('T12 every new setting applies in a window that keeps its size',
-      (tester) async {
+  testWidgets('T12 every new setting applies in a window that keeps its size', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: _design);
     final grid = ValueNotifier<Widget>(_grid());
     addTearDown(grid.dispose);
@@ -79,16 +80,18 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T12 minItemWidth: two tiles of 182.5 in 375, not three of 118',
-      (tester) async {
+  testWidgets('T12 minItemWidth: two tiles of 182.5 in 375, not three of 118', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: _design);
     await harness.pumpApp(_grid(min: 150));
     _expectGrid(tester, columns: 2, width: 182.5, gap: 10, runGap: 10);
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T12 tiles are never narrower than minItemWidth while one fits',
-      (tester) async {
+  testWidgets('T12 tiles are never narrower than minItemWidth while one fits', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: _design);
     for (final isScaled in [true, false]) {
       for (final min in const <double>[60, 100, 150, 182.5, 300, 500]) {
@@ -124,23 +127,26 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T12 what fits the design exactly has as many columns everywhere',
-      (tester) async {
-    // Two, three and four tiles with their gaps fill the design to the last pixel. On
-    // small phones everything is smaller by a factor that no double holds exactly.
-    final harness = Harness(tester, size: _design);
-    for (final columns in const [2, 3, 4]) {
-      await harness.pumpApp(_grid(min: (375 - 10 * (columns - 1)) / columns));
-      for (var width = 188; width <= 450; width++) {
-        await harness.resize(Size(width.toDouble(), 900));
-        expect(_columnsOf(tester), columns, reason: '$harness');
+  testWidgets(
+    'T12 what fits the design exactly has as many columns everywhere',
+    (tester) async {
+      // Two, three and four tiles with their gaps fill the design to the last pixel. On
+      // small phones everything is smaller by a factor that no double holds exactly.
+      final harness = Harness(tester, size: _design);
+      for (final columns in const [2, 3, 4]) {
+        await harness.pumpApp(_grid(min: (375 - 10 * (columns - 1)) / columns));
+        for (var width = 188; width <= 450; width++) {
+          await harness.resize(Size(width.toDouble(), 900));
+          expect(_columnsOf(tester), columns, reason: '$harness');
+        }
       }
-    }
-    harness.expectNoLayoutErrors();
-  });
+      harness.expectNoLayoutErrors();
+    },
+  );
 
-  testWidgets('T12 a missing count comes from the next smaller class',
-      (tester) async {
+  testWidgets('T12 a missing count comes from the next smaller class', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: _design);
     // 1 to 5 stand for the classes from mobile to large desktop, 6 for a watch.
     const defaults = [2, 3, 4, 4, 5];
@@ -163,7 +169,8 @@ void main() {
           ),
         );
         final context = tester.element(find.byType(ResponsiveGrid));
-        final expected = context.valueByScreen<int?>(
+        final expected =
+            context.valueByScreen<int?>(
               mobile: counts[0],
               tablet: counts[1],
               smallDesktop: counts[2],
@@ -177,8 +184,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T12 a watch without a count of its own has that of a phone',
-      (tester) async {
+  testWidgets('T12 a watch without a count of its own has that of a phone', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(200, 200));
     for (final (watch, mobile, columns) in const [
       (null, null, 1),
@@ -210,17 +218,18 @@ void main() {
   });
 
   for (final direction in TextDirection.values) {
-    testWidgets('T12 in a section the grid follows the section, $direction',
-        (tester) async {
+    testWidgets('T12 in a section the grid follows the section, $direction', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(1280, 720));
       await harness.setDirection(direction);
       Widget page(Widget grid) => Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(width: 300, child: ScalifySection(child: grid)),
-              const Spacer(),
-            ],
-          );
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(width: 300, child: ScalifySection(child: grid)),
+          const Spacer(),
+        ],
+      );
       // 300×720 is a phone at 0.8.
       const scale = 300 / 375;
       const gap = 10 * scale;
@@ -252,8 +261,9 @@ void main() {
     });
   }
 
-  testWidgets('T12 followParentWidth: the width of the grid decides',
-      (tester) async {
+  testWidgets('T12 followParentWidth: the width of the grid decides', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(3840, 2160));
     // Slivers and boxes, and the padding is a part of the width.
     for (final useSliver in [false, true]) {
@@ -309,14 +319,14 @@ void main() {
 
     // New breakpoints apply at once, and without the option the window decides.
     Widget grid({required bool followParentWidth}) => Align(
-          child: SizedBox(
-            width: 700,
-            child: ResponsiveGrid(
-              followParentWidth: followParentWidth,
-              children: _tiles,
-            ),
-          ),
-        );
+      child: SizedBox(
+        width: 700,
+        child: ResponsiveGrid(
+          followParentWidth: followParentWidth,
+          children: _tiles,
+        ),
+      ),
+    );
     await harness.pumpApp(grid(followParentWidth: true));
     expect(_columnsOf(tester), 3);
     await harness.setConfig(
@@ -332,8 +342,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T12 a grid that gets wider does not build its tiles again',
-      (tester) async {
+  testWidgets('T12 a grid that gets wider does not build its tiles again', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(3840, 2160));
     final width = ValueNotifier<double>(500);
     addTearDown(width.dispose);
@@ -385,10 +396,10 @@ void main() {
     (true, false),
     (true, true),
   ]) {
-    testWidgets(
-        'T12 a new window builds only the tiles that use it, '
-        'followParentWidth $followParentWidth, sliver $useSliver',
-        (tester) async {
+    testWidgets('T12 a new window builds only the tiles that use it, '
+        'followParentWidth $followParentWidth, sliver $useSliver', (
+      tester,
+    ) async {
       Widget scrolling(Widget grid) =>
           useSliver ? CustomScrollView(slivers: [grid]) : grid;
       final harness = Harness(tester, size: const Size(1300, 720));
@@ -473,8 +484,10 @@ void main() {
       ValueListenableBuilder(
         valueListenable: width,
         // The grid is always the same widget. Only the tiles look for the style.
-        builder: (context, width, child) =>
-            DefaultTextStyle(style: TextStyle(fontSize: width), child: child!),
+        builder: (context, width, child) => DefaultTextStyle(
+          style: TextStyle(fontSize: width),
+          child: child!,
+        ),
         child: ResponsiveGrid(
           mobile: 2,
           tablet: 3,
@@ -520,12 +533,12 @@ void main() {
       (null, true),
     ]) {
       ResponsiveGrid grid(double? extent) => ResponsiveGrid(
-            minItemWidth: min,
-            mainAxisExtent: extent,
-            childAspectRatio: 3,
-            useSliver: useSliver,
-            children: _tiles,
-          );
+        minItemWidth: min,
+        mainAxisExtent: extent,
+        childAspectRatio: 3,
+        useSliver: useSliver,
+        children: _tiles,
+      );
       for (final extent in const <double>[80, 200, 33.3]) {
         await harness.pumpApp(
           useSliver ? CustomScrollView(slivers: [grid(extent)]) : grid(extent),
@@ -548,8 +561,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T12 the controller moves the grid and knows where it is',
-      (tester) async {
+  testWidgets('T12 the controller moves the grid and knows where it is', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: _design);
     final controller = ScrollController(initialScrollOffset: 100);
     addTearDown(controller.dispose);
@@ -575,8 +589,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T12 a window or a parent without any width is no error',
-      (tester) async {
+  testWidgets('T12 a window or a parent without any width is no error', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: Size.zero);
     await harness.pumpApp(_grid(min: 150));
     harness.expectNoLayoutErrors();
@@ -618,23 +633,22 @@ ResponsiveGrid _grid({
   double? min,
   bool scaleMin = true,
   double? extent,
-}) =>
-    ResponsiveGrid(
-      mobile: mobile,
-      desktop: desktop,
-      spacing: spacing,
-      runSpacing: runSpacing,
-      childAspectRatio: ratio,
-      minItemWidth: min,
-      scaleMinItemWidth: scaleMin,
-      mainAxisExtent: extent,
-      children: _tiles,
-    );
+}) => ResponsiveGrid(
+  mobile: mobile,
+  desktop: desktop,
+  spacing: spacing,
+  runSpacing: runSpacing,
+  childAspectRatio: ratio,
+  minItemWidth: min,
+  scaleMinItemWidth: scaleMin,
+  mainAxisExtent: extent,
+  children: _tiles,
+);
 
 /// How many tiles stand beside the first one, including itself.
 int _columnsOf(WidgetTester tester) {
   final top = tester.getTopLeft(find.byKey(const Key('tile 0'))).dy;
-  for (var columns = 1;; columns++) {
+  for (var columns = 1; ; columns++) {
     // The second row can be below the edge of the window.
     final tile = find.byKey(Key('tile $columns'), skipOffstage: false);
     if (tile.evaluate().isEmpty || tester.getTopLeft(tile).dy != top) {

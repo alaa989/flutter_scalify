@@ -18,8 +18,9 @@ const _windows = <(ScreenType, Size)>[
 
 void main() {
   group('ResponsiveVisibility', () {
-    testWidgets('visibleOn shows widget when screen type matches',
-        (tester) async {
+    testWidgets('visibleOn shows widget when screen type matches', (
+      tester,
+    ) async {
       await _expectShownOn(
         tester,
         visibleOn: const [ScreenType.mobile],
@@ -27,8 +28,9 @@ void main() {
       );
     });
 
-    testWidgets('visibleOn hides widget when screen type does not match',
-        (tester) async {
+    testWidgets('visibleOn hides widget when screen type does not match', (
+      tester,
+    ) async {
       await _expectShownOn(tester, visibleOn: const [], const {});
     });
 
@@ -40,8 +42,9 @@ void main() {
       );
     });
 
-    testWidgets('hiddenOn hides widget when screen type matches',
-        (tester) async {
+    testWidgets('hiddenOn hides widget when screen type matches', (
+      tester,
+    ) async {
       await _expectShownOn(
         tester,
         hiddenOn: const [ScreenType.mobile, ScreenType.desktop],
@@ -53,8 +56,9 @@ void main() {
       );
     });
 
-    testWidgets('hiddenOn shows widget when screen type does not match',
-        (tester) async {
+    testWidgets('hiddenOn shows widget when screen type does not match', (
+      tester,
+    ) async {
       await _expectShownOn(
         tester,
         hiddenOn: const [ScreenType.watch],
@@ -63,10 +67,7 @@ void main() {
     });
 
     testWidgets('shows content when no filter specified', (tester) async {
-      await _expectShownOn(
-        tester,
-        {for (final (type, _) in _windows) type},
-      );
+      await _expectShownOn(tester, {for (final (type, _) in _windows) type});
     });
 
     testWidgets('shows replacement widget when hidden', (tester) async {
@@ -98,8 +99,9 @@ void main() {
       }
     });
 
-    testWidgets('uses SizedBox.shrink when hidden without replacement',
-        (tester) async {
+    testWidgets('uses SizedBox.shrink when hidden without replacement', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _phone);
       for (final maintainState in [false, true]) {
         await harness.pumpApp(
@@ -124,8 +126,9 @@ void main() {
       }
     });
 
-    testWidgets('without maintainState, the hidden child is gone',
-        (tester) async {
+    testWidgets('without maintainState, the hidden child is gone', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _phone);
       await harness.pumpApp(
         const ResponsiveVisibility(
@@ -213,22 +216,22 @@ void main() {
 
     testWidgets('listens only to the class of the window', (tester) async {
       final harness = Harness(tester, size: const Size(700, 900));
-      await harness.pumpApp(
-        const ResponsiveVisibility(child: SizedBox()),
-      );
+      await harness.pumpApp(const ResponsiveVisibility(child: SizedBox()));
       for (final (window, builds) in const [
         (Size(800, 700), 0), // Another size, another scale.
         (Size(1000, 700), 1), // Another class.
       ]) {
-        final counter =
-            await RebuildCounter.during(() => harness.resize(window));
+        final counter = await RebuildCounter.during(
+          () => harness.resize(window),
+        );
         expect(counter.ofType(ResponsiveVisibility), builds);
       }
     });
 
     for (final direction in TextDirection.values) {
-      testWidgets('in a section the class of the section counts, $direction',
-          (tester) async {
+      testWidgets('in a section the class of the section counts, $direction', (
+        tester,
+      ) async {
         final harness = Harness(tester, size: const Size(1280, 720));
         await harness.setDirection(direction);
         for (final (width, text) in const [(300.0, 'phone'), (700.0, 'wide')]) {
@@ -316,8 +319,8 @@ class _CounterState extends State<_Counter> {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => setState(() => _taps++),
-        child: Text('${widget.name} $_taps'),
-      );
+    behavior: HitTestBehavior.opaque,
+    onTap: () => setState(() => _taps++),
+    child: Text('${widget.name} $_taps'),
+  );
 }

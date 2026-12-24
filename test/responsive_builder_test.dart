@@ -54,9 +54,10 @@ void main() {
       // It takes the place of the widget, and adds nothing around it.
       for (final (_, window) in _windows) {
         await harness.resize(window);
-        final scale =
-            ResponsiveData.maybeFromSize(window, const ScalifyConfig())!
-                .scaleFactor;
+        final scale = ResponsiveData.maybeFromSize(
+          window,
+          const ScalifyConfig(),
+        )!.scaleFactor;
         expect(
           tester.getSize(find.byType(ResponsiveBuilder)),
           within<Size>(distance: 0.001, from: Size(100 * scale, 20)),
@@ -77,8 +78,9 @@ void main() {
       }
     });
 
-    testWidgets('builds once for every change, and only itself',
-        (tester) async {
+    testWidgets('builds once for every change, and only itself', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(1280, 720));
       const page = Key('page'), builder = Key('builder');
       await harness.pumpApp(
@@ -105,8 +107,9 @@ void main() {
     });
 
     for (final direction in TextDirection.values) {
-      testWidgets('in a section it gets the data of the section, $direction',
-          (tester) async {
+      testWidgets('in a section it gets the data of the section, $direction', (
+        tester,
+      ) async {
         final harness = Harness(tester, size: const Size(1280, 720));
         await harness.setDirection(direction);
         late ResponsiveData data;

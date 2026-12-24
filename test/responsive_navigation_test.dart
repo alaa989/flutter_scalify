@@ -31,8 +31,11 @@ void main() {
     });
 
     test('showInSidebar can be set to false', () {
-      const dest =
-          NavDestination(icon: _icon, label: 'Profile', showInSidebar: false);
+      const dest = NavDestination(
+        icon: _icon,
+        label: 'Profile',
+        showInSidebar: false,
+      );
       expect(dest.showInSidebar, isFalse);
     });
 
@@ -46,10 +49,14 @@ void main() {
     testWidgets('renders bottom nav on mobile', (tester) async {
       final harness = Harness(tester, size: const Size(390, 844));
       await harness.pumpApp(_navigation(), app: materialApp());
-      expect(tester.getRect(navigationBars),
-          const Rect.fromLTRB(0, 844 - 80, 390, 844));
-      expect(tester.getRect(find.byKey(_page)),
-          const Rect.fromLTRB(0, 0, 390, 844 - 80));
+      expect(
+        tester.getRect(navigationBars),
+        const Rect.fromLTRB(0, 844 - 80, 390, 844),
+      );
+      expect(
+        tester.getRect(find.byKey(_page)),
+        const Rect.fromLTRB(0, 0, 390, 844 - 80),
+      );
       expect(navigationRails, findsNothing);
       expect(find.text('Kitchen shop'), findsNothing);
       expect(_labelsIn(tester), ['Home', 'Search', 'Alerts', 'Profile']);
@@ -109,25 +116,27 @@ void main() {
       final tapped = <int>[];
       final padding = <EdgeInsets>[];
       Widget app(int selected) => _navigation(
-            selected: selected,
-            onChanged: tapped.add,
-            bottomNavBuilder: (context, items, selected, onChanged) {
-              padding.add(MediaQuery.paddingOf(context));
-              return GestureDetector(
-                onTap: () => onChanged(selected + 1),
-                child: SizedBox(
-                  width: 200,
-                  height: 60,
-                  child: Text('${items.length}: ${items[selected].label}'),
-                ),
-              );
-            },
+        selected: selected,
+        onChanged: tapped.add,
+        bottomNavBuilder: (context, items, selected, onChanged) {
+          padding.add(MediaQuery.paddingOf(context));
+          return GestureDetector(
+            onTap: () => onChanged(selected + 1),
+            child: SizedBox(
+              width: 200,
+              height: 60,
+              child: Text('${items.length}: ${items[selected].label}'),
+            ),
           );
+        },
+      );
       await harness.pumpApp(app(0), app: materialApp());
       expect(navigationBars, findsNothing);
       // As wide as it wants to be, in the middle at the bottom.
-      expect(tester.getRect(find.text('4: Home')),
-          const Rect.fromLTWH((375 - 200) / 2, 812 - 60, 200, 60));
+      expect(
+        tester.getRect(find.text('4: Home')),
+        const Rect.fromLTWH((375 - 200) / 2, 812 - 60, 200, 60),
+      );
       expect(tester.getRect(find.byKey(_page)).bottom, 812 - 60);
       expect(padding.last, const EdgeInsets.only(bottom: 34));
       await tester.tap(find.text('4: Home'));
@@ -162,8 +171,10 @@ void main() {
         (1, <String>[]),
         (2, ['Settings']),
       ]) {
-        await harness.pumpApp(_navigation(items: items, selected: selected),
-            app: materialApp());
+        await harness.pumpApp(
+          _navigation(items: items, selected: selected),
+          app: materialApp(),
+        );
         expect([
           for (final label in ['Home', 'Settings'])
             if (_styleOf(tester, label).color == primary) label,
@@ -184,7 +195,9 @@ void main() {
       harness.expectNoLayoutErrors();
       final footer = tester.getRect(find.text('Alaa'));
       expect(
-          footer.top, greaterThan(tester.getRect(find.text('Alerts')).bottom));
+        footer.top,
+        greaterThan(tester.getRect(find.text('Alerts')).bottom),
+      );
       expect(footer.bottom, closeTo(900, 40));
       expect(footer.right, lessThan(280));
       await tester.tap(find.text('Alaa'));
@@ -197,8 +210,10 @@ void main() {
       final harness = Harness(tester, size: const Size(1400, 900));
       await harness.pumpApp(_navigation(), app: materialApp());
       expect(tester.getRect(find.text('Kitchen shop')).top, 0);
-      expect(tester.getRect(find.text('Kitchen shop')).bottom,
-          lessThan(tester.getRect(find.text('Home')).top));
+      expect(
+        tester.getRect(find.text('Kitchen shop')).bottom,
+        lessThan(tester.getRect(find.text('Home')).top),
+      );
       await harness.resize(const Size(1199, 900));
       expect(find.text('Kitchen shop'), findsNothing);
     });
@@ -209,8 +224,10 @@ void main() {
       ]) {
         final harness = Harness(tester, size: window);
         final tapped = <int>[];
-        await harness.pumpApp(_navigation(onChanged: tapped.add),
-            app: materialApp());
+        await harness.pumpApp(
+          _navigation(onChanged: tapped.add),
+          app: materialApp(),
+        );
         for (final label in ['Search', 'Alerts', 'Home']) {
           await tester.tap(find.text(label));
         }
@@ -228,14 +245,21 @@ void main() {
           (0, destinations.first.selectedIcon),
           (1, destinations.first.icon),
         ]) {
-          await harness.pumpApp(_navigation(selected: selected),
-              app: materialApp());
+          await harness.pumpApp(
+            _navigation(selected: selected),
+            app: materialApp(),
+          );
           await tester.pumpAndSettle();
-          expect(tester.widget<Icon>(find.byType(Icon).first).icon, icon,
-              reason: '$window, $selected');
+          expect(
+            tester.widget<Icon>(find.byType(Icon).first).icon,
+            icon,
+            reason: '$window, $selected',
+          );
           // Without one, it keeps the only icon.
-          expect(tester.widget<Icon>(find.byType(Icon).at(1)).icon,
-              destinations[1].icon);
+          expect(
+            tester.widget<Icon>(find.byType(Icon).at(1)).icon,
+            destinations[1].icon,
+          );
         }
       }
     });
@@ -260,7 +284,8 @@ void main() {
         // The bar has another icon for a selected destination, hidden.
         final numbers = [
           for (final text in tester.widgetList<Text>(
-              find.descendant(of: badges, matching: find.byType(Text))))
+            find.descendant(of: badges, matching: find.byType(Text)),
+          ))
             text.data,
         ];
         expect(numbers, ['3', '99', '99+'], reason: '$window');
@@ -271,8 +296,10 @@ void main() {
           expect(number.overlaps(icon.inflate(8)), isTrue);
         } else {
           expect(number.center.dy, closeTo(icon.center.dy, 1));
-          expect(number.left,
-              greaterThan(tester.getRect(find.text('three')).right));
+          expect(
+            number.left,
+            greaterThan(tester.getRect(find.text('three')).right),
+          );
           expect(number.right, lessThan(280 - 16));
         }
       }
@@ -280,8 +307,9 @@ void main() {
   });
 
   group('railFrom and sidebarFrom', () {
-    testWidgets('by default, a rail from 600 and a sidebar from 1200',
-        (tester) async {
+    testWidgets('by default, a rail from 600 and a sidebar from 1200', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _phone);
       await harness.pumpApp(
         ResponsiveNavigation(
@@ -303,8 +331,9 @@ void main() {
       }
     });
 
-    testWidgets('each class can be the first one of a mode, or none',
-        (tester) async {
+    testWidgets('each class can be the first one of a mode, or none', (
+      tester,
+    ) async {
       const windows = {
         ScreenType.mobile: Size(400, 800),
         ScreenType.tablet: Size(700, 800),
@@ -328,8 +357,8 @@ void main() {
               isFrom(sidebarFrom)
                   ? 'sidebar'
                   : isFrom(railFrom)
-                      ? 'rail'
-                      : 'bar',
+                  ? 'rail'
+                  : 'bar',
               reason: '$type, $railFrom, $sidebarFrom',
             );
           }
@@ -362,8 +391,11 @@ void main() {
           );
           expect(
             tester.takeException(),
-            isAssertionError.having((e) => e.message, 'message',
-                contains('at least two destinations')),
+            isAssertionError.having(
+              (e) => e.message,
+              'message',
+              contains('at least two destinations'),
+            ),
           );
           await harness.pumpApp(
             _navigation(items: destinations.sublist(0, 2)),
@@ -373,16 +405,22 @@ void main() {
         }
       });
 
-      testWidgets('a selectedIndex that does not exist, $window',
-          (tester) async {
+      testWidgets('a selectedIndex that does not exist, $window', (
+        tester,
+      ) async {
         for (final index in [-1, 4]) {
           final harness = Harness(tester, size: window);
-          await harness.pumpApp(_navigation(selected: index),
-              app: materialApp());
+          await harness.pumpApp(
+            _navigation(selected: index),
+            app: materialApp(),
+          );
           expect(
             tester.takeException(),
             isAssertionError.having(
-                (e) => e.message, 'message', contains('selectedIndex $index')),
+              (e) => e.message,
+              'message',
+              contains('selectedIndex $index'),
+            ),
           );
         }
       });
@@ -390,19 +428,25 @@ void main() {
 
     testWidgets('no limited size', (tester) async {
       final harness = Harness(tester, size: _phone);
-      await harness.pumpApp(ListView(children: [_navigation()]),
-          app: materialApp());
+      await harness.pumpApp(
+        ListView(children: [_navigation()]),
+        app: materialApp(),
+      );
       expect(
         tester.takeException(),
         isAssertionError.having(
-            (e) => e.message, 'message', contains('limited width and height')),
+          (e) => e.message,
+          'message',
+          contains('limited width and height'),
+        ),
       );
     });
   });
 
   group('the rail', () {
-    testWidgets('fills the height, and scrolls to its last destination',
-        (tester) async {
+    testWidgets('fills the height, and scrolls to its last destination', (
+      tester,
+    ) async {
       final many = [
         for (var i = 0; i < 9; i++)
           NavDestination(icon: _icon, label: 'Place $i'),
@@ -422,7 +466,9 @@ void main() {
         expect(tester.getRect(navigationRails).height, window.height);
         expect(find.text('Place 8').hitTestable(), findsNothing);
         await tester.dragFrom(
-            tester.getCenter(find.text('Place 2')), const Offset(0, -600));
+          tester.getCenter(find.text('Place 2')),
+          const Offset(0, -600),
+        );
         await tester.pumpAndSettle();
         await tester.tap(find.text('Place 8'));
         expect(tapped, [8]);
@@ -439,8 +485,9 @@ void main() {
       expect(tester.getRect(find.text('Profile')).bottom, lessThan(300));
     });
 
-    testWidgets('leaves the scroll controller of the page alone',
-        (tester) async {
+    testWidgets('leaves the scroll controller of the page alone', (
+      tester,
+    ) async {
       // On phones, a list without a controller uses the one of the page. If the
       // navigation did too, a tap on the status bar would scroll it as well, and a
       // scroll bar on the page would report an error.
@@ -454,64 +501,75 @@ void main() {
           ),
           app: materialApp(),
         );
-        final controller =
-            PrimaryScrollController.of(tester.element(find.byKey(_page)));
+        final controller = PrimaryScrollController.of(
+          tester.element(find.byKey(_page)),
+        );
         expect(controller.positions, hasLength(1), reason: '$window');
       }
     });
 
-    testWidgets('leaves half of the width to the page, whatever its labels are',
-        (tester) async {
-      final harness = Harness(tester, size: const Size(600, 900));
-      const long = [
-        NavDestination(
-            icon: _icon, label: 'Einstellungen und Benachrichtigungen'),
-        NavDestination(icon: _icon, label: 'Home'),
-      ];
-      for (final isExtended in [false, true]) {
-        for (final window in const [Size(600, 900), Size(240, 390)]) {
-          await harness.pumpApp(
-            _navigation(
-              items: long,
-              railFrom: ScreenType.mobile,
-              railExtended: isExtended,
-            ),
-            app: materialApp(),
-          );
-          await harness.resize(window);
-          // A notch beside it is no space for either of the two.
-          for (final (scale, notch) in const [
-            (1.0, 0.0), (2.0, 0.0), (2.0, 47.0), (1.0, 47.0), (1.0, 0.0), //
-          ]) {
-            await harness.setTextScale(scale);
-            await harness.setSafeArea(EdgeInsets.only(left: notch));
-            await tester.pumpAndSettle();
-            harness.expectNoLayoutErrors();
-            final page = tester.getRect(find.byKey(_page));
-            expect(page.width,
+    testWidgets(
+      'leaves half of the width to the page, whatever its labels are',
+      (tester) async {
+        final harness = Harness(tester, size: const Size(600, 900));
+        const long = [
+          NavDestination(
+            icon: _icon,
+            label: 'Einstellungen und Benachrichtigungen',
+          ),
+          NavDestination(icon: _icon, label: 'Home'),
+        ];
+        for (final isExtended in [false, true]) {
+          for (final window in const [Size(600, 900), Size(240, 390)]) {
+            await harness.pumpApp(
+              _navigation(
+                items: long,
+                railFrom: ScreenType.mobile,
+                railExtended: isExtended,
+              ),
+              app: materialApp(),
+            );
+            await harness.resize(window);
+            // A notch beside it is no space for either of the two.
+            for (final (scale, notch) in const [
+              (1.0, 0.0), (2.0, 0.0), (2.0, 47.0), (1.0, 47.0), (1.0, 0.0), //
+            ]) {
+              await harness.setTextScale(scale);
+              await harness.setSafeArea(EdgeInsets.only(left: notch));
+              await tester.pumpAndSettle();
+              harness.expectNoLayoutErrors();
+              final page = tester.getRect(find.byKey(_page));
+              expect(
+                page.width,
                 greaterThanOrEqualTo((window.width - notch) / 2 - 1),
-                reason: '$harness, extended: $isExtended, notch $notch');
+                reason: '$harness, extended: $isExtended, notch $notch',
+              );
+            }
           }
         }
-      }
-      // Short ones only take what they need.
-      await harness.resize(const Size(1000, 900));
-      await harness.pumpApp(
-        _navigation(items: [long.last, long.last]),
-        app: materialApp(),
-      );
-      await harness.setTextScale(1);
-      await tester.pumpAndSettle();
-      expect(tester.getRect(navigationRails).width, 80);
-    });
+        // Short ones only take what they need.
+        await harness.resize(const Size(1000, 900));
+        await harness.pumpApp(
+          _navigation(items: [long.last, long.last]),
+          app: materialApp(),
+        );
+        await harness.setTextScale(1);
+        await tester.pumpAndSettle();
+        expect(tester.getRect(navigationRails).width, 80);
+      },
+    );
 
     testWidgets('railExtended and showLabels change it', (tester) async {
       final harness = Harness(tester, size: const Size(812, 1000));
-      await harness.pumpApp(_navigation(railExtended: true),
-          app: materialApp());
+      await harness.pumpApp(
+        _navigation(railExtended: true),
+        app: materialApp(),
+      );
       expect(tester.getRect(navigationRails).width, 256);
-      expect(tester.getCenter(find.text('Home')).dy,
-          closeTo(tester.getCenter(find.byType(Icon).first).dy, 1));
+      expect(
+        tester.getCenter(find.text('Home')).dy,
+        closeTo(tester.getCenter(find.byType(Icon).first).dy, 1),
+      );
       await harness.pumpApp(_navigation(showLabels: false), app: materialApp());
       await tester.pumpAndSettle();
       expect(tester.getRect(navigationRails).width, 80);
@@ -520,8 +578,9 @@ void main() {
   });
 
   group('labels', () {
-    testWidgets('are cut off with dots in a narrow bar, and stay in one line',
-        (tester) async {
+    testWidgets('are cut off with dots in a narrow bar, and stay in one line', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(240, 390));
       final many = [
         for (var i = 0; i < 5; i++)
@@ -531,12 +590,15 @@ void main() {
       for (final scale in [1.0, 2.0]) {
         await harness.setTextScale(scale);
         for (var i = 0; i < 5; i++) {
-          final label = tester
-              .renderObject<RenderParagraph>(find.text('Notifications $i'));
+          final label = tester.renderObject<RenderParagraph>(
+            find.text('Notifications $i'),
+          );
           expect(label.didExceedMaxLines, isTrue);
           expect(label.size.width, lessThanOrEqualTo(48));
-          expect(tester.getRect(find.text('Notifications $i')).bottom,
-              lessThanOrEqualTo(390));
+          expect(
+            tester.getRect(find.text('Notifications $i')).bottom,
+            lessThanOrEqualTo(390),
+          );
         }
       }
       harness.expectNoLayoutErrors();
@@ -547,8 +609,10 @@ void main() {
         Size(390, 844), Size(768, 1024), Size(1280, 720), //
       ]) {
         final harness = Harness(tester, size: window);
-        await harness.pumpApp(ScalifyTheme(child: _navigation()),
-            app: materialApp());
+        await harness.pumpApp(
+          ScalifyTheme(child: _navigation()),
+          app: materialApp(),
+        );
         final data = ScalifyProvider.of(tester.element(find.byKey(_page)));
         final style = _styleOf(tester, 'Search');
         expect(style.fontFamily, 'Roboto', reason: '$window');
@@ -562,8 +626,9 @@ void main() {
   });
 
   group('elevation', () {
-    testWidgets('belongs to all three, with a shadow above the page',
-        (tester) async {
+    testWidgets('belongs to all three, with a shadow above the page', (
+      tester,
+    ) async {
       for (final window in const [
         Size(390, 844), Size(768, 1024), Size(1280, 720), //
       ]) {
@@ -603,34 +668,42 @@ void main() {
       ('without a Scaffold', materialApp(hasScaffold: false)),
       (
         'in a Scaffold of a fixed height',
-        materialApp(resizesForKeyboard: false)
+        materialApp(resizesForKeyboard: false),
       ),
     ]) {
       testWidgets('the bar, $name', (tester) async {
         final harness = Harness(tester, size: _phone);
         await harness.setSafeArea(_notch);
         await harness.pumpApp(_navigation(), app: app);
-        expect(tester.getRect(navigationBars),
-            const Rect.fromLTRB(0, 812 - 80 - 34, 375, 812));
+        expect(
+          tester.getRect(navigationBars),
+          const Rect.fromLTRB(0, 812 - 80 - 34, 375, 812),
+        );
         final page = _mediaQueryOf(tester);
         expect(page.padding, const EdgeInsets.only(top: 47));
         expect(page.viewPadding, const EdgeInsets.only(top: 47));
         expect(tester.getRect(find.byKey(_page)).bottom, 812 - 80 - 34);
 
         // A phone on its side, with the bar.
-        await harness.pumpApp(_navigation(railFrom: null, sidebarFrom: null),
-            app: app);
+        await harness.pumpApp(
+          _navigation(railFrom: null, sidebarFrom: null),
+          app: app,
+        );
         await harness.rotate(
-            safeArea: const EdgeInsets.fromLTRB(47, 0, 47, 21));
-        expect(_mediaQueryOf(tester).padding,
-            const EdgeInsets.symmetric(horizontal: 47));
+          safeArea: const EdgeInsets.fromLTRB(47, 0, 47, 21),
+        );
+        expect(
+          _mediaQueryOf(tester).padding,
+          const EdgeInsets.symmetric(horizontal: 47),
+        );
         expect(tester.getRect(navigationBars).height, 80 + 21);
         expect(tester.getRect(find.byType(Icon).first).left, greaterThan(47));
       });
 
       for (final direction in TextDirection.values) {
-        testWidgets('the rail and the sidebar, $name, ${direction.name}',
-            (tester) async {
+        testWidgets('the rail and the sidebar, $name, ${direction.name}', (
+          tester,
+        ) async {
           final isLtr = direction == TextDirection.ltr;
           final harness = Harness(tester, size: const Size(812, 375));
           const cutout = EdgeInsets.fromLTRB(47, 10, 40, 21);
@@ -654,16 +727,22 @@ void main() {
             expect((body.top, body.bottom), (0, 375));
             if (sidebarFrom != null) {
               // Nothing is left free for the cutout on the other side.
-              expect(tester.getSize(find.byType(ListView)).width,
-                  280 - (isLtr ? 47 : 40));
+              expect(
+                tester.getSize(find.byType(ListView)).width,
+                280 - (isLtr ? 47 : 40),
+              );
             }
             for (final icon in find.byType(Icon).evaluate()) {
               final rect = tester.getRect(find.byWidget(icon.widget));
-              expect(isLtr ? rect.left - 47 : 812 - 40 - rect.right,
-                  greaterThanOrEqualTo(16));
+              expect(
+                isLtr ? rect.left - 47 : 812 - 40 - rect.right,
+                greaterThanOrEqualTo(16),
+              );
             }
             expect(
-                tester.getRect(find.byType(Icon).first).top, greaterThan(10));
+              tester.getRect(find.byType(Icon).first).top,
+              greaterThan(10),
+            );
           }
           harness.expectNoLayoutErrors();
         });
@@ -671,17 +750,25 @@ void main() {
     }
   });
 
-  testWidgets('the edges for swipes of the system count once too',
-      (tester) async {
+  testWidgets('the edges for swipes of the system count once too', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: _phone);
-    tester.view.systemGestureInsets =
-        const FakeViewPadding(left: 24 * 3, right: 30 * 3, bottom: 100 * 3);
+    tester.view.systemGestureInsets = const FakeViewPadding(
+      left: 24 * 3,
+      right: 30 * 3,
+      bottom: 100 * 3,
+    );
     await harness.pumpApp(_navigation(), app: materialApp());
-    expect(_mediaQueryOf(tester).systemGestureInsets,
-        const EdgeInsets.fromLTRB(24, 0, 30, 20));
+    expect(
+      _mediaQueryOf(tester).systemGestureInsets,
+      const EdgeInsets.fromLTRB(24, 0, 30, 20),
+    );
     await harness.resize(const Size(768, 1024));
-    expect(_mediaQueryOf(tester).systemGestureInsets,
-        const EdgeInsets.fromLTRB(0, 0, 30, 100));
+    expect(
+      _mediaQueryOf(tester).systemGestureInsets,
+      const EdgeInsets.fromLTRB(0, 0, 30, 100),
+    );
   });
 
   group('a keyboard covers the bar', () {
@@ -693,7 +780,7 @@ void main() {
         'in a Scaffold of a fixed height',
         materialApp(resizesForKeyboard: false),
         false,
-        false
+        false,
       ),
     ]) {
       testWidgets('$name, in every frame', (tester) async {
@@ -714,23 +801,35 @@ void main() {
           200.0, 114.0, 90.0, 34.0, 1.0, 0.0, 336.0, 0.0,
         ]) {
           await harness.setKeyboard(height);
-          expect(tester.getRect(navigationBars).top, bar.top,
-              reason: '$harness');
-          expect(tester.getRect(find.byType(Icon).first), icon,
-              reason: '$harness');
+          expect(
+            tester.getRect(navigationBars).top,
+            bar.top,
+            reason: '$harness',
+          );
+          expect(
+            tester.getRect(find.byType(Icon).first),
+            icon,
+            reason: '$harness',
+          );
           // The page ends at the bar or at the keyboard, whichever is higher. What it
           // hears of the keyboard is exactly what covers it.
           final page = tester.getRect(find.byKey(_page));
           final insets = _mediaQueryOf(tester);
           final free = page.bottom - insets.viewInsets.bottom;
           expect(page.top, top);
-          expect(free, height > 812 - bar.top ? 812 - height : bar.top,
-              reason: '$harness');
+          expect(
+            free,
+            height > 812 - bar.top ? 812 - height : bar.top,
+            reason: '$harness',
+          );
           expect(insets.padding.bottom, 0, reason: '$harness');
           if (isLowered) expect(insets.viewInsets.bottom, 0);
           if (!isLowered) expect(page.bottom, bar.top);
-          expect(tester.binding.hasScheduledFrame, isFalse,
-              reason: 'nothing has to be corrected in a second frame');
+          expect(
+            tester.binding.hasScheduledFrame,
+            isFalse,
+            reason: 'nothing has to be corrected in a second frame',
+          );
         }
         harness.expectNoLayoutErrors();
       });
@@ -740,15 +839,21 @@ void main() {
       // A phone that is rotated while somebody types.
       final harness = Harness(tester, size: _phone);
       await harness.setSafeArea(_notch);
-      await harness.pumpApp(_navigation(railFrom: null, sidebarFrom: null),
-          app: materialApp());
+      await harness.pumpApp(
+        _navigation(railFrom: null, sidebarFrom: null),
+        app: materialApp(),
+      );
       await tester.pump();
       await harness.setKeyboard(40);
-      expect(tester.getRect(navigationBars),
-          const Rect.fromLTRB(0, 812 - 80 - 34, 375, 812));
+      expect(
+        tester.getRect(navigationBars),
+        const Rect.fromLTRB(0, 812 - 80 - 34, 375, 812),
+      );
       await harness.setSafeArea(const EdgeInsets.only(bottom: 21));
-      expect(tester.getRect(navigationBars),
-          const Rect.fromLTRB(0, 812 - 80 - 21, 375, 812));
+      expect(
+        tester.getRect(navigationBars),
+        const Rect.fromLTRB(0, 812 - 80 - 21, 375, 812),
+      );
       expect(tester.getRect(find.byKey(_page)).bottom, 812 - 80 - 21);
     });
 
@@ -766,7 +871,9 @@ void main() {
           await harness.setKeyboard(height);
           expect(tester.getRect(find.text(last)), before);
           expect(
-              tester.getRect(find.byKey(_page)).bottom, window.height - height);
+            tester.getRect(find.byKey(_page)).bottom,
+            window.height - height,
+          );
           if (navigationRails.evaluate().isNotEmpty) {
             expect(tester.getRect(navigationRails).height, window.height);
           }
@@ -805,21 +912,30 @@ void main() {
         for (final height in const [20.0, 200.0, 336.0, 0.0]) {
           await harness.setKeyboard(height);
           final area = tester.getRect(find.byType(ResponsiveNavigation));
-          expect(tester.getRect(navigationBars).bottom, area.bottom,
-              reason: '$harness');
-          expect(tester.getRect(find.byKey(_page)).bottom, area.bottom - 80,
-              reason: '$harness');
+          expect(
+            tester.getRect(navigationBars).bottom,
+            area.bottom,
+            reason: '$harness',
+          );
+          expect(
+            tester.getRect(find.byKey(_page)).bottom,
+            area.bottom - 80,
+            reason: '$harness',
+          );
         }
       }
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('also in a Scaffold that only later makes room for it',
-        (tester) async {
+    testWidgets('also in a Scaffold that only later makes room for it', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _phone);
       for (final resizes in [false, true]) {
-        await harness.pumpApp(_navigation(),
-            app: materialApp(resizesForKeyboard: resizes));
+        await harness.pumpApp(
+          _navigation(),
+          app: materialApp(resizesForKeyboard: resizes),
+        );
         await tester.pump();
         await harness.setKeyboard(336);
         expect(tester.getRect(navigationBars).bottom, 812);
@@ -829,8 +945,9 @@ void main() {
       }
     });
 
-    testWidgets('but not one above something else, or in a dialog',
-        (tester) async {
+    testWidgets('but not one above something else, or in a dialog', (
+      tester,
+    ) async {
       // Right in the very first frame of a keyboard, also if that opens at once.
       final harness = Harness(tester, size: _phone);
       for (final (isInDialog, page) in [
@@ -852,16 +969,20 @@ void main() {
         await tester.pump();
         await harness.setKeyboard(336);
         final area = tester.getRect(find.byType(ResponsiveNavigation));
-        expect(tester.getRect(navigationBars).bottom, area.bottom,
-            reason: 'in a dialog: $isInDialog');
+        expect(
+          tester.getRect(navigationBars).bottom,
+          area.bottom,
+          reason: 'in a dialog: $isInDialog',
+        );
         expect(tester.getRect(find.byKey(_page)).bottom, area.bottom - 80);
         await harness.setKeyboard(0);
         await tester.pumpAndSettle();
       }
     });
 
-    testWidgets('and learns in one frame that something else makes room',
-        (tester) async {
+    testWidgets('and learns in one frame that something else makes room', (
+      tester,
+    ) async {
       // Like a Scaffold with a bar of its own: always 90 pixels, or the keyboard.
       final harness = Harness(tester, size: _phone);
       await harness.pumpApp(
@@ -897,8 +1018,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('also after its page was hidden while somebody typed',
-        (tester) async {
+    testWidgets('also after its page was hidden while somebody typed', (
+      tester,
+    ) async {
       // Flutter keeps the page, but doesn't lay it out until it is shown again.
       for (final (window, keyboard) in const [
         (Size(400, 800), 300.0), (Size(400, 800), 60.0), //
@@ -927,8 +1049,11 @@ void main() {
           pages.jumpToPage(0);
           await tester.pump();
           await harness.setKeyboard(keyboard);
-          expect(tester.getRect(navigationBars).bottom, window.height,
-              reason: '$harness, round $i');
+          expect(
+            tester.getRect(navigationBars).bottom,
+            window.height,
+            reason: '$harness, round $i',
+          );
           harness.expectNoLayoutErrors();
           await harness.setKeyboard(0);
         }
@@ -937,26 +1062,29 @@ void main() {
       }
     });
 
-    testWidgets('and learns also where the bar has no space above the keyboard',
-        (tester) async {
-      // Room for 60 pixels is left, and the bar has 80.
-      final harness = Harness(tester, size: const Size(400, 300));
-      await harness.pumpApp(
-        _makesRoomFor(90, _navigation()),
-        app: materialApp(hasScaffold: false),
-      );
-      await tester.pump();
-      await harness.setKeyboard(240);
-      // The first guess was wrong, and Flutter says so for this one frame.
-      expect(tester.takeException().toString(), contains('overflowed'));
-      await tester.pump();
-      expect(tester.getRect(navigationBars).bottom, 300 - 90);
-      expect(tester.getRect(find.byKey(_page)).bottom, 300 - 240);
-      harness.expectNoLayoutErrors();
-    });
+    testWidgets(
+      'and learns also where the bar has no space above the keyboard',
+      (tester) async {
+        // Room for 60 pixels is left, and the bar has 80.
+        final harness = Harness(tester, size: const Size(400, 300));
+        await harness.pumpApp(
+          _makesRoomFor(90, _navigation()),
+          app: materialApp(hasScaffold: false),
+        );
+        await tester.pump();
+        await harness.setKeyboard(240);
+        // The first guess was wrong, and Flutter says so for this one frame.
+        expect(tester.takeException().toString(), contains('overflowed'));
+        await tester.pump();
+        expect(tester.getRect(navigationBars).bottom, 300 - 90);
+        expect(tester.getRect(find.byKey(_page)).bottom, 300 - 240);
+        harness.expectNoLayoutErrors();
+      },
+    );
 
-    testWidgets('and the system bar is not added again above another bar',
-        (tester) async {
+    testWidgets('and the system bar is not added again above another bar', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _phone);
       await harness.setSafeArea(_notch);
       // Like a Scaffold of a fixed height with a bar of its own, which uses the padding.
@@ -980,20 +1108,18 @@ void main() {
       await tester.pump();
       for (final height in const [0.0, 20.0, 34.0, 60.0, 336.0, 0.0]) {
         await harness.setKeyboard(height);
-        expect(tester.getRect(navigationBars),
-            const Rect.fromLTRB(0, 812 - 90 - 80, 375, 812 - 90),
-            reason: '$harness');
+        expect(
+          tester.getRect(navigationBars),
+          const Rect.fromLTRB(0, 812 - 90 - 80, 375, 812 - 90),
+          reason: '$harness',
+        );
       }
     });
 
     testWidgets('also where it fills what a list leaves free', (tester) async {
       final harness = Harness(tester, size: _phone);
       await harness.pumpApp(
-        CustomScrollView(
-          slivers: [
-            SliverFillRemaining(child: _navigation()),
-          ],
-        ),
+        CustomScrollView(slivers: [SliverFillRemaining(child: _navigation())]),
         app: materialApp(),
       );
       await tester.pump();
@@ -1004,8 +1130,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('also after something else was shown instead of its page',
-        (tester) async {
+    testWidgets('also after something else was shown instead of its page', (
+      tester,
+    ) async {
       // Below another page, in a Visibility or in an Offstage. All of them keep the page.
       final harness = Harness(tester, size: _phone);
       await harness.setSafeArea(_notch);
@@ -1064,8 +1191,9 @@ void main() {
       }
     });
 
-    testWidgets('also in an Offstage that something else places',
-        (tester) async {
+    testWidgets('also in an Offstage that something else places', (
+      tester,
+    ) async {
       // While it hides its page, an Offstage has no size of its own. So its place, and with it
       // that of the page, is another one.
       final harness = Harness(tester, size: const Size(400, 800));
@@ -1101,8 +1229,11 @@ void main() {
           isVisible.value = true;
           for (var frame = 0; frame < 3; frame++) {
             await tester.pump();
-            expect(tester.getRect(navigationBars), before,
-                reason: '$harness, $alignment, frame $frame');
+            expect(
+              tester.getRect(navigationBars),
+              before,
+              reason: '$harness, $alignment, frame $frame',
+            );
           }
           await harness.setKeyboard(0);
           await harness.pumpApp(const SizedBox(), app: materialApp());
@@ -1114,8 +1245,10 @@ void main() {
     testWidgets('also after a rotation below another page', (tester) async {
       // Flutter doesn't lay out the page below for the new window before it is shown again.
       final harness = Harness(tester, size: _phone);
-      await harness.pumpApp(_navigation(railFrom: null, sidebarFrom: null),
-          app: materialApp());
+      await harness.pumpApp(
+        _navigation(railFrom: null, sidebarFrom: null),
+        app: materialApp(),
+      );
       await tester.pump();
       final navigator = Navigator.of(tester.element(navigationBars));
       navigator.push(
@@ -1138,8 +1271,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('also on a page whose animations an app has stopped',
-        (tester) async {
+    testWidgets('also on a page whose animations an app has stopped', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _phone);
       for (final excludes in [false, true]) {
         await harness.pumpApp(
@@ -1162,8 +1296,9 @@ void main() {
       }
     });
 
-    testWidgets('and an app can take the space for the system bar away',
-        (tester) async {
+    testWidgets('and an app can take the space for the system bar away', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _phone);
       await harness.setSafeArea(_notch);
       for (final resizes in [false, true]) {
@@ -1181,15 +1316,18 @@ void main() {
         await tester.pump();
         for (final height in const [0.0, 20.0, 60.0, 336.0, 0.0]) {
           await harness.setKeyboard(height);
-          expect(tester.getRect(navigationBars),
-              const Rect.fromLTRB(0, 812 - 80, 375, 812),
-              reason: '$harness');
+          expect(
+            tester.getRect(navigationBars),
+            const Rect.fromLTRB(0, 812 - 80, 375, 812),
+            reason: '$harness',
+          );
         }
       }
     });
 
-    testWidgets('also when its page comes back to an open keyboard',
-        (tester) async {
+    testWidgets('also when its page comes back to an open keyboard', (
+      tester,
+    ) async {
       for (final isTurned in [false, true]) {
         final harness = Harness(tester, size: const Size(400, 800));
         final pages = PageController();
@@ -1224,8 +1362,9 @@ void main() {
       }
     });
 
-    testWidgets('and the bar keeps its height above something else',
-        (tester) async {
+    testWidgets('and the bar keeps its height above something else', (
+      tester,
+    ) async {
       // Nothing else uses the padding for the system bar here, so the bar does, always.
       final harness = Harness(tester, size: _phone);
       await harness.setSafeArea(_notch);
@@ -1241,8 +1380,10 @@ void main() {
           children: [SizedBox(height: 600, child: _navigation())],
         ),
       ]) {
-        await harness.pumpApp(page,
-            app: materialApp(resizesForKeyboard: false));
+        await harness.pumpApp(
+          page,
+          app: materialApp(resizesForKeyboard: false),
+        );
         await tester.pump();
         final before = tester.getRect(navigationBars);
         expect(before.height, 80 + 34);
@@ -1253,8 +1394,9 @@ void main() {
       }
     });
 
-    testWidgets('and one that moves up leaves nothing free for a system bar',
-        (tester) async {
+    testWidgets('and one that moves up leaves nothing free for a system bar', (
+      tester,
+    ) async {
       // There is none above the keyboard. On the smallest phones, that space is needed.
       for (final (window, keyboard) in const [
         (Size(240, 427), 240.0), (Size(240, 390), 200.0), //
@@ -1283,8 +1425,9 @@ void main() {
       }
     });
 
-    testWidgets('and one that comes while somebody types finds its place',
-        (tester) async {
+    testWidgets('and one that comes while somebody types finds its place', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(400, 800));
       await harness.setSafeArea(const EdgeInsets.only(bottom: 34));
       await harness.setKeyboard(300);
@@ -1321,8 +1464,10 @@ void main() {
           const Rect.fromLTRB(0, 800 - 34 - 80, 400, 800),
         ),
       ]) {
-        await harness.pumpApp(KeyedSubtree(key: UniqueKey(), child: page),
-            app: app);
+        await harness.pumpApp(
+          KeyedSubtree(key: UniqueKey(), child: page),
+          app: app,
+        );
         // Two frames to find its place: one for the section and one for the navigation.
         await tester.pump();
         await tester.pump();
@@ -1331,8 +1476,9 @@ void main() {
       }
     });
 
-    testWidgets('also where it was moved without being painted again',
-        (tester) async {
+    testWidgets('also where it was moved without being painted again', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(400, 800));
       final below = ValueNotifier<double>(90);
       addTearDown(below.dispose);
@@ -1340,9 +1486,7 @@ void main() {
         Column(
           children: [
             const Spacer(),
-            RepaintBoundary(
-              child: SizedBox(height: 300, child: _navigation()),
-            ),
+            RepaintBoundary(child: SizedBox(height: 300, child: _navigation())),
             ValueListenableBuilder(
               valueListenable: below,
               builder: (context, value, child) => SizedBox(height: value),
@@ -1356,14 +1500,17 @@ void main() {
         below.value = height;
         await tester.pump();
         await harness.setKeyboard(300);
-        expect(tester.getRect(navigationBars).bottom,
-            height == 0 ? 800 : 800 - 300 - 90);
+        expect(
+          tester.getRect(navigationBars).bottom,
+          height == 0 ? 800 : 800 - 300 - 90,
+        );
         await harness.setKeyboard(0);
       }
     });
 
-    testWidgets('and learns that what is below it does not give way',
-        (tester) async {
+    testWidgets('and learns that what is below it does not give way', (
+      tester,
+    ) async {
       // Normally a SafeArea leaves nothing free where a keyboard covers it.
       final harness = Harness(tester, size: _phone);
       await harness.setSafeArea(_notch);
@@ -1390,14 +1537,16 @@ void main() {
           ],
         ),
       ]) {
-        await harness.pumpApp(page,
-            app: materialApp(resizesForKeyboard: false));
+        await harness.pumpApp(
+          page,
+          app: materialApp(resizesForKeyboard: false),
+        );
         await tester.pump();
         // It may reach into what a SafeArea gives up, but nothing in it moves.
         (double, Rect) place() => (
-              tester.getRect(navigationBars).top,
-              tester.getRect(find.byType(Icon).first),
-            );
+          tester.getRect(navigationBars).top,
+          tester.getRect(find.byType(Icon).first),
+        );
         final before = place();
         await harness.setKeyboard(20);
         await tester.pump();
@@ -1411,8 +1560,10 @@ void main() {
     testWidgets('and learns again if it gives way later', (tester) async {
       final harness = Harness(tester, size: const Size(400, 800));
       await harness.setSafeArea(const EdgeInsets.only(bottom: 34));
-      await harness.pumpApp(SafeArea(child: _navigation()),
-          app: materialApp(resizesForKeyboard: false));
+      await harness.pumpApp(
+        SafeArea(child: _navigation()),
+        app: materialApp(resizesForKeyboard: false),
+      );
       await tester.pump();
       final icon = tester.getRect(find.byType(Icon).first);
       // The system bar changes while a keyboard is open, and changes back.
@@ -1425,13 +1576,17 @@ void main() {
       await tester.pump();
       for (final height in const [300.0, 0.0, 300.0]) {
         await harness.setKeyboard(height);
-        expect(tester.getRect(find.byType(Icon).first), icon,
-            reason: '$harness');
+        expect(
+          tester.getRect(find.byType(Icon).first),
+          icon,
+          reason: '$harness',
+        );
       }
     });
 
-    testWidgets('but not one that only happens to end near the bottom',
-        (tester) async {
+    testWidgets('but not one that only happens to end near the bottom', (
+      tester,
+    ) async {
       // 20 pixels above it, and the system bar has 34.
       final harness = Harness(tester, size: const Size(400, 400));
       await harness.setSafeArea(const EdgeInsets.only(bottom: 34));
@@ -1455,23 +1610,28 @@ void main() {
     });
 
     testWidgets(
-        'and learns nothing from a keyboard that is lower than its place',
-        (tester) async {
-      final harness = Harness(tester, size: const Size(400, 800));
-      await harness.pumpApp(
-        ListView(
-          padding: EdgeInsets.zero,
-          children: [SizedBox(height: 600, child: _navigation())],
-        ),
-        app: materialApp(),
-      );
-      await tester.pump();
-      for (final height in const [60.0, 150.0, 240.0, 300.0, 0.0, 300.0]) {
-        await harness.setKeyboard(height);
-        expect(tester.getRect(navigationBars).bottom, 600, reason: '$harness');
-        expect(tester.getRect(find.byKey(_page)).bottom, 600 - 80);
-      }
-    });
+      'and learns nothing from a keyboard that is lower than its place',
+      (tester) async {
+        final harness = Harness(tester, size: const Size(400, 800));
+        await harness.pumpApp(
+          ListView(
+            padding: EdgeInsets.zero,
+            children: [SizedBox(height: 600, child: _navigation())],
+          ),
+          app: materialApp(),
+        );
+        await tester.pump();
+        for (final height in const [60.0, 150.0, 240.0, 300.0, 0.0, 300.0]) {
+          await harness.setKeyboard(height);
+          expect(
+            tester.getRect(navigationBars).bottom,
+            600,
+            reason: '$harness',
+          );
+          expect(tester.getRect(find.byKey(_page)).bottom, 600 - 80);
+        }
+      },
+    );
 
     testWidgets('also where a pixel is no whole number', (tester) async {
       for (final ratio in const [1.7, 2.625, 2.75, 3.0, 3.5]) {
@@ -1485,9 +1645,11 @@ void main() {
           );
           await tester.pump();
           await harness.setKeyboard(300);
-          expect(tester.getRect(navigationBars).bottom,
-              closeTo(812 - systemBar, 1e-6),
-              reason: '$harness, system bar $pixels');
+          expect(
+            tester.getRect(navigationBars).bottom,
+            closeTo(812 - systemBar, 1e-6),
+            reason: '$harness, system bar $pixels',
+          );
           await harness.setKeyboard(0);
         }
       }
@@ -1506,22 +1668,27 @@ void main() {
     });
 
     testWidgets(
-        'and a new place makes it forget what it learned at the old one',
-        (tester) async {
-      final harness = Harness(tester, size: _phone);
-      await harness.pumpApp(SafeArea(child: _navigation()), app: materialApp());
-      await tester.pump();
-      // While a low keyboard is open, a system bar appears below it.
-      await harness.setKeyboard(10);
-      await harness.setSafeArea(const EdgeInsets.only(bottom: 34));
-      await harness.setKeyboard(0);
-      await harness.setKeyboard(336);
-      expect(tester.getRect(navigationBars).bottom, 812 - 34);
-      expect(tester.getRect(find.byKey(_page)).bottom, 812 - 336);
-    });
+      'and a new place makes it forget what it learned at the old one',
+      (tester) async {
+        final harness = Harness(tester, size: _phone);
+        await harness.pumpApp(
+          SafeArea(child: _navigation()),
+          app: materialApp(),
+        );
+        await tester.pump();
+        // While a low keyboard is open, a system bar appears below it.
+        await harness.setKeyboard(10);
+        await harness.setSafeArea(const EdgeInsets.only(bottom: 34));
+        await harness.setKeyboard(0);
+        await harness.setKeyboard(336);
+        expect(tester.getRect(navigationBars).bottom, 812 - 34);
+        expect(tester.getRect(find.byKey(_page)).bottom, 812 - 336);
+      },
+    );
 
-    testWidgets('and nothing is left of a window that was too low for it',
-        (tester) async {
+    testWidgets('and nothing is left of a window that was too low for it', (
+      tester,
+    ) async {
       // A keyboard as high as the window leaves no space for the page. That says nothing
       // about what happens in the next, higher window.
       final harness = Harness(tester, size: const Size(375, 300));
@@ -1535,8 +1702,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('and not one in a window that is only simulated',
-        (tester) async {
+    testWidgets('and not one in a window that is only simulated', (
+      tester,
+    ) async {
       // Like a preview of a large screen on a small one. The numbers of the layout in it are
       // not those of the real window.
       final harness = Harness(tester, size: _phone);
@@ -1558,8 +1726,9 @@ void main() {
       }
     });
 
-    testWidgets('and builds the navigation for none of its frames',
-        (tester) async {
+    testWidgets('and builds the navigation for none of its frames', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _phone);
       await harness.setSafeArea(_notch);
       for (final hasScaffold in [true, false]) {
@@ -1613,55 +1782,55 @@ Widget _navigation({
   bool showLabels = true,
   bool railExtended = false,
   double elevation = 0,
-}) =>
-    ResponsiveNavigation(
-      key: key,
-      destinations: items,
-      selectedIndex: selected,
-      onChanged: onChanged ?? (_) {},
-      bottomNavBuilder: bottomNavBuilder,
-      sidebarHeader: const Text('Kitchen shop'),
-      sidebarFooter: footer,
-      railFrom: railFrom,
-      sidebarFrom: sidebarFrom,
-      showLabels: showLabels,
-      railExtended: railExtended,
-      elevation: elevation,
-      body: SizedBox.expand(key: _page, child: body),
-    );
+}) => ResponsiveNavigation(
+  key: key,
+  destinations: items,
+  selectedIndex: selected,
+  onChanged: onChanged ?? (_) {},
+  bottomNavBuilder: bottomNavBuilder,
+  sidebarHeader: const Text('Kitchen shop'),
+  sidebarFooter: footer,
+  railFrom: railFrom,
+  sidebarFrom: sidebarFrom,
+  showLabels: showLabels,
+  railExtended: railExtended,
+  elevation: elevation,
+  body: SizedBox.expand(key: _page, child: body),
+);
 
 /// Leaves [height] free at the bottom, or the space for the keyboard if that is more, and
 /// tells [child] of no keyboard. A Scaffold with a bar of its own does the same.
 Widget _makesRoomFor(double height, Widget child) => Builder(
-      builder: (context) => Padding(
-        padding: EdgeInsets.only(
-          bottom: math.max(height, MediaQuery.viewInsetsOf(context).bottom),
-        ),
-        child: MediaQuery.removeViewInsets(
-          context: context,
-          removeBottom: true,
-          child: child,
-        ),
-      ),
-    );
+  builder: (context) => Padding(
+    padding: EdgeInsets.only(
+      bottom: math.max(height, MediaQuery.viewInsetsOf(context).bottom),
+    ),
+    child: MediaQuery.removeViewInsets(
+      context: context,
+      removeBottom: true,
+      child: child,
+    ),
+  ),
+);
 
 String _modeOf(WidgetTester tester) => [
-      if (navigationBars.evaluate().isNotEmpty) 'bar',
-      if (navigationRails.evaluate().isNotEmpty) 'rail',
-      if (find.text('Kitchen shop').evaluate().isNotEmpty) 'sidebar',
-    ].join(' and ');
+  if (navigationBars.evaluate().isNotEmpty) 'bar',
+  if (navigationRails.evaluate().isNotEmpty) 'rail',
+  if (find.text('Kitchen shop').evaluate().isNotEmpty) 'sidebar',
+].join(' and ');
 
 TextStyle _styleOf(WidgetTester tester, String label) => tester
     .widget<RichText>(
-        find.descendant(of: find.text(label), matching: find.byType(RichText)))
+      find.descendant(of: find.text(label), matching: find.byType(RichText)),
+    )
     .text
     .style!;
 
 /// The labels that can be tapped, from the start or the top on.
 List<String> _labelsIn(WidgetTester tester) => [
-      for (final label in ['Home', 'Search', 'Alerts', 'Profile', 'Settings'])
-        if (find.text(label).hitTestable().evaluate().length == 1) label,
-    ];
+  for (final label in ['Home', 'Search', 'Alerts', 'Profile', 'Settings'])
+    if (find.text(label).hitTestable().evaluate().length == 1) label,
+];
 
 MediaQueryData _mediaQueryOf(WidgetTester tester) =>
     MediaQuery.of(tester.element(find.byKey(_page)));

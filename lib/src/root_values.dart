@@ -44,19 +44,20 @@ enum RootValue {
 
   /// Whether [a] and [b] give a number extension different results.
   bool differs(ResponsiveData a, ResponsiveData b) => switch (this) {
-        scaleWidth => a.scaleWidth != b.scaleWidth,
-        scaleHeight => a.scaleHeight != b.scaleHeight,
-        scaleFactor => a.scaleFactor != b.scaleFactor,
-        fontSize => a.scaleFont != b.scaleFont ||
-            a.config.minFontSize != b.config.minFontSize ||
-            a.config.maxFontSize != b.config.maxFontSize,
-        scaleFont => a.scaleFont != b.scaleFont,
-        windowWidth => a.width != b.width,
-        windowHeight => a.height != b.height,
-        spacing => a.scaleFactor != b.scaleFactor ||
-            a.config.spacing != b.config.spacing,
-        everything => a != b,
-      };
+    scaleWidth => a.scaleWidth != b.scaleWidth,
+    scaleHeight => a.scaleHeight != b.scaleHeight,
+    scaleFactor => a.scaleFactor != b.scaleFactor,
+    fontSize =>
+      a.scaleFont != b.scaleFont ||
+          a.config.minFontSize != b.config.minFontSize ||
+          a.config.maxFontSize != b.config.maxFontSize,
+    scaleFont => a.scaleFont != b.scaleFont,
+    windowWidth => a.width != b.width,
+    windowHeight => a.height != b.height,
+    spacing =>
+      a.scaleFactor != b.scaleFactor || a.config.spacing != b.config.spacing,
+    everything => a != b,
+  };
 }
 
 /// The data behind `16.w` and the other number extensions.
@@ -95,8 +96,9 @@ abstract final class RootValues {
   static ResponsiveData? _data;
 
   /// What the extensions give without a provider: the sizes of the design.
-  static final ResponsiveData _design =
-      ResponsiveData.atDesignSize(const ScalifyConfig());
+  static final ResponsiveData _design = ResponsiveData.atDesignSize(
+    const ScalifyConfig(),
+  );
 
   /// The values in use, one bit for each [RootValue].
   static int _used = 0;

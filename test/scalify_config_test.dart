@@ -96,10 +96,7 @@ void main() {
 
       test('overrides specified fields only', () {
         const original = ScalifyConfig();
-        final copy = original.copyWith(
-          designWidth: 414,
-          minScale: 0.8,
-        );
+        final copy = original.copyWith(designWidth: 414, minScale: 0.8);
         expect(copy.designWidth, 414);
         expect(copy.minScale, 0.8);
         // Unchanged fields
@@ -333,36 +330,41 @@ void main() {
       }
     });
 
-    test('T34 watch settings that make no sense are rejected with a reason',
-        () {
-      const wrong = <(String, Map<Symbol, double>)>[
-        ('designSize', {#designSize: 0}),
-        ('designSize', {#designSize: double.infinity}),
-        ('breakpoint', {#breakpoint: 0}),
-        ('maxAspectRatio', {#maxAspectRatio: 0.99}),
-        ('minScale', {#minScale: 0}),
-        ('minScale', {#minScale: 1.3}),
-        ('minScale', {#maxScale: 0.8}),
-        ('minScale', {#minScale: double.infinity, #maxScale: double.infinity}),
-      ];
-      for (final (reason, settings) in wrong) {
-        expect(
-          () => _watch(settings),
-          _throwsAssertion(reason),
-          reason: '$settings',
-        );
-      }
+    test(
+      'T34 watch settings that make no sense are rejected with a reason',
+      () {
+        const wrong = <(String, Map<Symbol, double>)>[
+          ('designSize', {#designSize: 0}),
+          ('designSize', {#designSize: double.infinity}),
+          ('breakpoint', {#breakpoint: 0}),
+          ('maxAspectRatio', {#maxAspectRatio: 0.99}),
+          ('minScale', {#minScale: 0}),
+          ('minScale', {#minScale: 1.3}),
+          ('minScale', {#maxScale: 0.8}),
+          (
+            'minScale',
+            {#minScale: double.infinity, #maxScale: double.infinity},
+          ),
+        ];
+        for (final (reason, settings) in wrong) {
+          expect(
+            () => _watch(settings),
+            _throwsAssertion(reason),
+            reason: '$settings',
+          );
+        }
 
-      for (final name in const [
-        #designSize, #breakpoint, #maxAspectRatio, #minScale, #maxScale, //
-      ]) {
-        expect(
-          () => _watch({name: double.nan}),
-          throwsAssertionError,
-          reason: '$name',
-        );
-      }
-    });
+        for (final name in const [
+          #designSize, #breakpoint, #maxAspectRatio, #minScale, #maxScale, //
+        ]) {
+          expect(
+            () => _watch({name: double.nan}),
+            throwsAssertionError,
+            reason: '$name',
+          );
+        }
+      },
+    );
 
     test('T34 the outermost settings that make sense are accepted', () {
       const right = <Map<Symbol, double>>[
@@ -423,9 +425,12 @@ ScalifyWatchConfig _watch(Map<Symbol, Object> settings) =>
         as ScalifyWatchConfig;
 
 Matcher _throwsAssertion(String reason) => throwsA(
-      isA<AssertionError>()
-          .having((error) => error.message, 'message', contains(reason)),
-    );
+  isA<AssertionError>().having(
+    (error) => error.message,
+    'message',
+    contains(reason),
+  ),
+);
 
 /// The fields of [className] in the order of the source, so that a new setting
 /// can't be forgotten in these tests.
@@ -434,8 +439,10 @@ List<String> _fieldsOf(String className) {
   final start = source.indexOf('class $className {');
   final body = source.substring(start, source.indexOf('\n}', start));
   return [
-    for (final match
-        in RegExp(r'^  final \S+ (\w+);', multiLine: true).allMatches(body))
+    for (final match in RegExp(
+      r'^  final \S+ (\w+);',
+      multiLine: true,
+    ).allMatches(body))
       match[1]!,
   ];
 }

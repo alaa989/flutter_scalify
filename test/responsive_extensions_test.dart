@@ -66,8 +66,9 @@ void main() {
     });
 
     group('with custom scale', () {
-      _testInWindow('.w follows the width, up to 1.25 times the UI scale',
-          (context) {
+      _testInWindow('.w follows the width, up to 1.25 times the UI scale', (
+        context,
+      ) {
         _expectBoth({'100.w': 100.w, 'context.w': context.w(100)}, 161.0);
         expect(100.w, 100 * _width);
         // 1280 ÷ 375 is 3.41, so this is the limit.
@@ -91,8 +92,9 @@ void main() {
         expect({100.s, 100.r, 100.sc, 100.ui}, {100 * _ui});
       });
 
-      _testInWindow('.iz follows the font scale, like the text beside it',
-          (context) {
+      _testInWindow('.iz follows the font scale, like the text beside it', (
+        context,
+      ) {
         _expectBoth({'100.iz': 100.iz, 'context.iz': context.iz(100)}, 124.6);
         expect(100.iz, 100.fz);
         expect(100.iz, lessThan(100.s - 4));
@@ -125,15 +127,21 @@ void main() {
       // .s, and 1.25 times that for the axes.
       const twice = Size(750, 1624);
 
-      _testInWindow('.w grows more slowly when screen is 2x design width',
-          window: twice, (context) {
-        _expectBoth({'100.w': 100.w, 'context.w': context.w(100)}, 161.9);
-      });
+      _testInWindow(
+        '.w grows more slowly when screen is 2x design width',
+        window: twice,
+        (context) {
+          _expectBoth({'100.w': 100.w, 'context.w': context.w(100)}, 161.9);
+        },
+      );
 
-      _testInWindow('.h grows more slowly when screen is 2x design height',
-          window: twice, (context) {
-        _expectBoth({'50.h': 50.h, 'context.h': context.h(50)}, 81.0);
-      });
+      _testInWindow(
+        '.h grows more slowly when screen is 2x design height',
+        window: twice,
+        (context) {
+          _expectBoth({'50.h': 50.h, 'context.h': context.h(50)}, 81.0);
+        },
+      );
 
       _testInWindow('.s uses the UI scale', window: twice, (context) {
         _expectBoth({'20.s': 20.s, 'context.s': context.s(20)}, 25.9);
@@ -185,8 +193,9 @@ void main() {
         }
       });
 
-      testWidgets('context.sp is context.fz, also at its limits',
-          (tester) async {
+      testWidgets('context.sp is context.fz, also at its limits', (
+        tester,
+      ) async {
         final harness = Harness(tester, size: const Size(240, 427));
         await harness.pumpApp(
           const _Page(),
@@ -292,31 +301,28 @@ void main() {
     });
 
     _testInWindow('.ph returns horizontal padding', (context) {
-      _expectAll(
-        [16.ph, context.ph(16)],
-        EdgeInsets.symmetric(horizontal: 16 * _width),
-      );
+      _expectAll([
+        16.ph,
+        context.ph(16),
+      ], EdgeInsets.symmetric(horizontal: 16 * _width));
     });
 
     _testInWindow('.pv returns vertical padding', (context) {
-      _expectAll(
-        [16.pv, context.pv(16)],
-        EdgeInsets.symmetric(vertical: 16 * _height),
-      );
+      _expectAll([
+        16.pv,
+        context.pv(16),
+      ], EdgeInsets.symmetric(vertical: 16 * _height));
     });
 
     _testInWindow('.pt returns top-only padding', (context) {
-      _expectAll(
-        [16.pt, context.pt(16)],
-        EdgeInsets.only(top: 16 * _height),
-      );
+      _expectAll([16.pt, context.pt(16)], EdgeInsets.only(top: 16 * _height));
     });
 
     _testInWindow('.pb returns bottom-only padding', (context) {
-      _expectAll(
-        [16.pb, context.pb(16)],
-        EdgeInsets.only(bottom: 16 * _height),
-      );
+      _expectAll([
+        16.pb,
+        context.pb(16),
+      ], EdgeInsets.only(bottom: 16 * _height));
     });
 
     _testInWindow('.pl returns left-only padding', (context) {
@@ -328,14 +334,14 @@ void main() {
     });
 
     _testInWindow('.ps and .pe follow the width', (context) {
-      _expectAll(
-        [16.ps, context.ps(16)],
-        EdgeInsetsDirectional.only(start: 16 * _width),
-      );
-      _expectAll(
-        [16.pe, context.pe(16)],
-        EdgeInsetsDirectional.only(end: 16 * _width),
-      );
+      _expectAll([
+        16.ps,
+        context.ps(16),
+      ], EdgeInsetsDirectional.only(start: 16 * _width));
+      _expectAll([
+        16.pe,
+        context.pe(16),
+      ], EdgeInsetsDirectional.only(end: 16 * _width));
     });
   });
 
@@ -347,42 +353,42 @@ void main() {
     });
 
     _testInWindow('.brt returns top-only radius', (context) {
-      _expectAll(
-        [12.brt, context.brt(12)],
-        BorderRadius.only(topLeft: radius, topRight: radius),
-      );
+      _expectAll([
+        12.brt,
+        context.brt(12),
+      ], BorderRadius.only(topLeft: radius, topRight: radius));
     });
 
     _testInWindow('.brb returns bottom-only radius', (context) {
-      _expectAll(
-        [12.brb, context.brb(12)],
-        BorderRadius.only(bottomLeft: radius, bottomRight: radius),
-      );
+      _expectAll([
+        12.brb,
+        context.brb(12),
+      ], BorderRadius.only(bottomLeft: radius, bottomRight: radius));
     });
 
     _testInWindow('.brl returns left-only radius', (context) {
-      _expectAll(
-        [12.brl, context.brl(12)],
-        BorderRadius.only(topLeft: radius, bottomLeft: radius),
-      );
+      _expectAll([
+        12.brl,
+        context.brl(12),
+      ], BorderRadius.only(topLeft: radius, bottomLeft: radius));
     });
 
     _testInWindow('.brr returns right-only radius', (context) {
-      _expectAll(
-        [12.brr, context.brr(12)],
-        BorderRadius.only(topRight: radius, bottomRight: radius),
-      );
+      _expectAll([
+        12.brr,
+        context.brr(12),
+      ], BorderRadius.only(topRight: radius, bottomRight: radius));
     });
 
     _testInWindow('.brs and .bre round the start and the end', (context) {
-      _expectAll(
-        [12.brs, context.brs(12)],
-        BorderRadiusDirectional.only(topStart: radius, bottomStart: radius),
-      );
-      _expectAll(
-        [12.bre, context.bre(12)],
-        BorderRadiusDirectional.only(topEnd: radius, bottomEnd: radius),
-      );
+      _expectAll([
+        12.brs,
+        context.brs(12),
+      ], BorderRadiusDirectional.only(topStart: radius, bottomStart: radius));
+      _expectAll([
+        12.bre,
+        context.bre(12),
+      ], BorderRadiusDirectional.only(topEnd: radius, bottomEnd: radius));
     });
   });
 
@@ -390,18 +396,18 @@ void main() {
     _testInWindow('list of 1 returns EdgeInsets.all', (context) {
       const list = [16];
       _expectAll([list.p, context.pList(list)], EdgeInsets.all(16 * _ui));
-      _expectAll(
-        [list.pd, context.pd(list)],
-        EdgeInsetsDirectional.all(16 * _ui),
-      );
+      _expectAll([
+        list.pd,
+        context.pd(list),
+      ], EdgeInsetsDirectional.all(16 * _ui));
     });
 
     _testInWindow('list of 2 returns symmetric padding', (context) {
       const list = [20, 10];
-      _expectAll(
-        [list.p, context.pList(list)],
-        EdgeInsets.symmetric(horizontal: 20 * _width, vertical: 10 * _height),
-      );
+      _expectAll([
+        list.p,
+        context.pList(list),
+      ], EdgeInsets.symmetric(horizontal: 20 * _width, vertical: 10 * _height));
       _expectAll(
         [list.pd, context.pd(list)],
         EdgeInsetsDirectional.symmetric(
@@ -415,14 +421,14 @@ void main() {
       const list = [10, 20, 30, 40];
       final (left, top) = (10 * _width, 20 * _height);
       final (right, bottom) = (30 * _width, 40 * _height);
-      _expectAll(
-        [list.p, context.pList(list)],
-        EdgeInsets.fromLTRB(left, top, right, bottom),
-      );
-      _expectAll(
-        [list.pd, context.pd(list)],
-        EdgeInsetsDirectional.fromSTEB(left, top, right, bottom),
-      );
+      _expectAll([
+        list.p,
+        context.pList(list),
+      ], EdgeInsets.fromLTRB(left, top, right, bottom));
+      _expectAll([
+        list.pd,
+        context.pd(list),
+      ], EdgeInsetsDirectional.fromSTEB(left, top, right, bottom));
     });
 
     for (final (name, list) in const [
@@ -456,24 +462,25 @@ void main() {
     }
   });
 
-  testWidgets('start and end follow the direction, left and right do not',
-      (tester) async {
+  testWidgets('start and end follow the direction, left and right do not', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: _desktop);
     // The padding on the left of the content, and the corner at the top left.
     Future<Map<String, (double, double)>> draw() async {
       final result = <String, (double, double)>{};
       for (final (name, sides)
           in <(String, (EdgeInsetsGeometry, BorderRadiusGeometry) Function())>[
-        ('.pl, .brl', () => (16.pl, 12.brl)),
-        ('.pr, .brr', () => (16.pr, 12.brr)),
-        ('.ps, .brs', () => (16.ps, 12.brs)),
-        ('.pe, .bre', () => (16.pe, 12.bre)),
-        ('list.p', () => ([16, 0, 0, 0].p, 12.brl)),
-        ('list.pd', () => ([16, 0, 0, 0].pd, 12.brs)),
-        ('insetsL', () => (Spacing.md.insetsL, 12.brl)),
-        ('insetsS', () => (Spacing.md.insetsS, 12.brs)),
-        ('insetsE', () => (Spacing.md.insetsE, 12.bre)),
-      ]) {
+            ('.pl, .brl', () => (16.pl, 12.brl)),
+            ('.pr, .brr', () => (16.pr, 12.brr)),
+            ('.ps, .brs', () => (16.ps, 12.brs)),
+            ('.pe, .bre', () => (16.pe, 12.bre)),
+            ('list.p', () => ([16, 0, 0, 0].p, 12.brl)),
+            ('list.pd', () => ([16, 0, 0, 0].pd, 12.brs)),
+            ('insetsL', () => (Spacing.md.insetsL, 12.brl)),
+            ('insetsS', () => (Spacing.md.insetsS, 12.brs)),
+            ('insetsE', () => (Spacing.md.insetsE, 12.bre)),
+          ]) {
         const box = Key('box'), content = Key('content');
         await harness.pumpApp(
           Center(
@@ -498,8 +505,9 @@ void main() {
           ),
         );
         final clip = tester.widget<ClipRRect>(find.byType(ClipRRect));
-        final direction =
-            Directionality.of(tester.element(find.byType(ClipRRect)));
+        final direction = Directionality.of(
+          tester.element(find.byType(ClipRRect)),
+        );
         result[name] = (
           tester.getRect(find.byKey(content)).left -
               tester.getRect(find.byKey(box)).left,
@@ -559,13 +567,15 @@ void main() {
       expect(context.responsiveHelper.scaleWidth(100), 100.w);
     });
 
-    _testInWindow('context.w scales by width', window: const Size(750, 812),
-        (context) {
+    _testInWindow('context.w scales by width', window: const Size(750, 812), (
+      context,
+    ) {
       expect(context.w(100), closeTo(161.9, 0.1));
     });
 
-    _testInWindow('context.h scales by height', window: const Size(375, 1624),
-        (context) {
+    _testInWindow('context.h scales by height', window: const Size(375, 1624), (
+      context,
+    ) {
       expect(context.h(100), closeTo(125, 0.1)); // 1.25 times the UI scale of 1
     });
 
@@ -574,10 +584,10 @@ void main() {
       await harness.pumpApp(const _Page());
       final context = tester.element(find.byType(_Page));
       String value() => context.valueByScreen<String>(
-            mobile: 'mobile',
-            tablet: 'tablet',
-            desktop: 'desktop',
-          );
+        mobile: 'mobile',
+        tablet: 'tablet',
+        desktop: 'desktop',
+      );
 
       expect(value(), 'tablet');
       for (final (width, expected) in const [
@@ -643,59 +653,60 @@ void main() {
       'hp': (ScalifyAspect.size, (context) => context.hp(50)),
       for (final MapEntry(key: name, value: use)
           in <String, void Function(BuildContext)>{
-        'w': (context) => context.w(1),
-        'h': (context) => context.h(1),
-        's': (context) => context.s(1),
-        'r': (context) => context.r(1),
-        'fz': (context) => context.fz(1),
-        'sp': (context) => context.sp(1),
-        'iz': (context) => context.iz(1),
-        'si': (context) => context.si(1),
-        'sbh': (context) => context.sbh(1),
-        'sbw': (context) => context.sbw(1),
-        'sbhw': (context) => context.sbhw(1, width: 2),
-        'sbwh': (context) => context.sbwh(1, height: 2),
-        'p': (context) => context.p(1),
-        'ph': (context) => context.ph(1),
-        'pv': (context) => context.pv(1),
-        'pt': (context) => context.pt(1),
-        'pb': (context) => context.pb(1),
-        'pl': (context) => context.pl(1),
-        'pr': (context) => context.pr(1),
-        'ps': (context) => context.ps(1),
-        'pe': (context) => context.pe(1),
-        'pList of 1': (context) => context.pList([1]),
-        'pList of 2': (context) => context.pList([1, 2]),
-        'pList of 4': (context) => context.pList([1, 2, 3, 4]),
-        'pd of 1': (context) => context.pd([1]),
-        'pd of 2': (context) => context.pd([1, 2]),
-        'pd of 4': (context) => context.pd([1, 2, 3, 4]),
-        'br': (context) => context.br(1),
-        'brt': (context) => context.brt(1),
-        'brb': (context) => context.brb(1),
-        'brl': (context) => context.brl(1),
-        'brr': (context) => context.brr(1),
-        'brs': (context) => context.brs(1),
-        'bre': (context) => context.bre(1),
-        'spacing': (context) => context.spacing(token),
-        'gap': (context) => context.gap(token),
-        'gapW': (context) => context.gapW(token),
-        'gapAll': (context) => context.gapAll(token),
-        'insets': (context) => context.insets(token),
-        'insetsH': (context) => context.insetsH(token),
-        'insetsV': (context) => context.insetsV(token),
-        'insetsT': (context) => context.insetsT(token),
-        'insetsB': (context) => context.insetsB(token),
-        'insetsL': (context) => context.insetsL(token),
-        'insetsR': (context) => context.insetsR(token),
-        'insetsS': (context) => context.insetsS(token),
-        'insetsE': (context) => context.insetsE(token),
-      }.entries)
+            'w': (context) => context.w(1),
+            'h': (context) => context.h(1),
+            's': (context) => context.s(1),
+            'r': (context) => context.r(1),
+            'fz': (context) => context.fz(1),
+            'sp': (context) => context.sp(1),
+            'iz': (context) => context.iz(1),
+            'si': (context) => context.si(1),
+            'sbh': (context) => context.sbh(1),
+            'sbw': (context) => context.sbw(1),
+            'sbhw': (context) => context.sbhw(1, width: 2),
+            'sbwh': (context) => context.sbwh(1, height: 2),
+            'p': (context) => context.p(1),
+            'ph': (context) => context.ph(1),
+            'pv': (context) => context.pv(1),
+            'pt': (context) => context.pt(1),
+            'pb': (context) => context.pb(1),
+            'pl': (context) => context.pl(1),
+            'pr': (context) => context.pr(1),
+            'ps': (context) => context.ps(1),
+            'pe': (context) => context.pe(1),
+            'pList of 1': (context) => context.pList([1]),
+            'pList of 2': (context) => context.pList([1, 2]),
+            'pList of 4': (context) => context.pList([1, 2, 3, 4]),
+            'pd of 1': (context) => context.pd([1]),
+            'pd of 2': (context) => context.pd([1, 2]),
+            'pd of 4': (context) => context.pd([1, 2, 3, 4]),
+            'br': (context) => context.br(1),
+            'brt': (context) => context.brt(1),
+            'brb': (context) => context.brb(1),
+            'brl': (context) => context.brl(1),
+            'brr': (context) => context.brr(1),
+            'brs': (context) => context.brs(1),
+            'bre': (context) => context.bre(1),
+            'spacing': (context) => context.spacing(token),
+            'gap': (context) => context.gap(token),
+            'gapW': (context) => context.gapW(token),
+            'gapAll': (context) => context.gapAll(token),
+            'insets': (context) => context.insets(token),
+            'insetsH': (context) => context.insetsH(token),
+            'insetsV': (context) => context.insetsV(token),
+            'insetsT': (context) => context.insetsT(token),
+            'insetsB': (context) => context.insetsB(token),
+            'insetsL': (context) => context.insetsL(token),
+            'insetsR': (context) => context.insetsR(token),
+            'insetsS': (context) => context.insetsS(token),
+            'insetsE': (context) => context.insetsE(token),
+          }.entries)
         name: (ScalifyAspect.scale, use),
     };
 
-    testWidgets('looks up the provider once, for the part that it needs',
-        (tester) async {
+    testWidgets('looks up the provider once, for the part that it needs', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _desktop);
       await harness.pumpApp(const _LookupCounter());
       final element =
@@ -708,8 +719,9 @@ void main() {
       });
     });
 
-    testWidgets('rebuilds only its own widget, and only if it has to',
-        (tester) async {
+    testWidgets('rebuilds only its own widget, and only if it has to', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _desktop);
       await harness.pumpApp(
         Column(
@@ -729,8 +741,9 @@ void main() {
         ),
         // New limits for fonts change no scale.
         (
-          () => harness
-              .setConfig(const ScalifyConfig(maxFontSize: 0.5, minFontSize: 0)),
+          () => harness.setConfig(
+            const ScalifyConfig(maxFontSize: 0.5, minFontSize: 0),
+          ),
           {ScalifyAspect.scale},
         ),
         (() => harness.setTextScale(1.5), <ScalifyAspect>{}),
@@ -739,8 +752,9 @@ void main() {
         final builds = await RebuildCounter.during(change);
         methods.forEach((name, method) {
           final (aspect, _) = method;
-          final expected =
-              aspect == null ? aspects.isNotEmpty : aspects.contains(aspect);
+          final expected = aspect == null
+              ? aspects.isNotEmpty
+              : aspects.contains(aspect);
           expect(
             builds.ofKey(Key(name)),
             expected ? 1 : 0,
@@ -815,12 +829,12 @@ class _FontSizes extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        children: [
-          Text('.fz', style: TextStyle(fontSize: 16.fz)),
-          Text('context.fz', style: TextStyle(fontSize: context.fz(16))),
-          Text('context.sp', style: TextStyle(fontSize: context.sp(16))),
-        ],
-      );
+    children: [
+      Text('.fz', style: TextStyle(fontSize: 16.fz)),
+      Text('context.fz', style: TextStyle(fontSize: context.fz(16))),
+      Text('context.sp', style: TextStyle(fontSize: context.sp(16))),
+    ],
+  );
 }
 
 /// Its context remembers every lookup of an inherited widget, by its aspect.

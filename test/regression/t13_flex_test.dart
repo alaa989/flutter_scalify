@@ -6,37 +6,39 @@ import '../support/harness.dart';
 
 void main() {
   testWidgets(
-      'T13 without settings it is a column below 600 and a row from there',
-      (tester) async {
-    final harness = Harness(tester, size: const Size(240, 390));
-    await harness.pumpApp(const ResponsiveFlex(children: _boxes));
-    for (final (width, isColumn) in const [
-      (240.0, true),
-      (375.0, true),
-      (599.0, true),
-      (599.9, true),
-      (600.0, false),
-      (601.0, false),
-      (899.0, false),
-      (900.0, false),
-      (5120.0, false),
-      (600.0, false),
-      (599.0, true),
-    ]) {
-      await harness.resize(Size(width, 700));
-      _expectOrder(tester, isColumn: isColumn, reason: '$harness');
-    }
+    'T13 without settings it is a column below 600 and a row from there',
+    (tester) async {
+      final harness = Harness(tester, size: const Size(240, 390));
+      await harness.pumpApp(const ResponsiveFlex(children: _boxes));
+      for (final (width, isColumn) in const [
+        (240.0, true),
+        (375.0, true),
+        (599.0, true),
+        (599.9, true),
+        (600.0, false),
+        (601.0, false),
+        (899.0, false),
+        (900.0, false),
+        (5120.0, false),
+        (600.0, false),
+        (599.0, true),
+      ]) {
+        await harness.resize(Size(width, 700));
+        _expectOrder(tester, isColumn: isColumn, reason: '$harness');
+      }
 
-    // It is the breakpoint of the config, and a new one applies at once.
-    await harness.resize(const Size(700, 700));
-    _expectOrder(tester, isColumn: false);
-    await harness.setConfig(const ScalifyConfig(mobileBreakpoint: 701));
-    _expectOrder(tester, isColumn: true);
-    harness.expectNoLayoutErrors();
-  });
+      // It is the breakpoint of the config, and a new one applies at once.
+      await harness.resize(const Size(700, 700));
+      _expectOrder(tester, isColumn: false);
+      await harness.setConfig(const ScalifyConfig(mobileBreakpoint: 701));
+      _expectOrder(tester, isColumn: true);
+      harness.expectNoLayoutErrors();
+    },
+  );
 
-  testWidgets('T13 with a breakpoint it is a column below that',
-      (tester) async {
+  testWidgets('T13 with a breakpoint it is a column below that', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(700, 700));
     for (final (breakpoint, below, from) in const [
       (320.0, 319.0, 320.0),
@@ -54,8 +56,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T13 with switchOn it is a column up to that class',
-      (tester) async {
+  testWidgets('T13 with switchOn it is a column up to that class', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(375, 812));
     const windows = [
       (ScreenType.mobile, 599.0),
@@ -83,8 +86,9 @@ void main() {
 
   for (final direction in TextDirection.values) {
     final isRtl = direction == TextDirection.rtl;
-    testWidgets('T13 rows and columns in ${isRtl ? 'Arabic' : 'English'}',
-        (tester) async {
+    testWidgets('T13 rows and columns in ${isRtl ? 'Arabic' : 'English'}', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(1280, 720));
       await harness.setDirection(direction);
 
@@ -113,19 +117,13 @@ void main() {
 
         // A column always reads from top to bottom.
         await harness.resize(const Size(300, 649.6));
-        _expectOrder(
-          tester,
-          isColumn: true,
-          gap: 8,
-          reason: 'flipOnRtl $flip',
-        );
+        _expectOrder(tester, isColumn: true, gap: 8, reason: 'flipOnRtl $flip');
         expect(tester.getTopLeft(find.byKey(const Key('A'))).dy, 0);
       }
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets(
-        'T13 in a column, start and end follow the text in '
+    testWidgets('T13 in a column, start and end follow the text in '
         '${isRtl ? 'Arabic' : 'English'}', (tester) async {
       final harness = Harness(tester, size: const Size(375, 812));
       await harness.setDirection(direction);
@@ -149,8 +147,7 @@ void main() {
       }
     });
 
-    testWidgets(
-        'T13 in a section it follows the section, in '
+    testWidgets('T13 in a section it follows the section, in '
         '${isRtl ? 'Arabic' : 'English'}', (tester) async {
       final harness = Harness(tester, size: const Size(1280, 720));
       await harness.setDirection(direction);
@@ -217,8 +214,9 @@ void _expectOrder(
       expect(second.top - first.bottom, closeTo(gap, 0.001), reason: reason);
     } else {
       expect(second.top, first.top, reason: reason);
-      final space =
-          isMirrored ? first.left - second.right : second.left - first.right;
+      final space = isMirrored
+          ? first.left - second.right
+          : second.left - first.right;
       expect(space, closeTo(gap, 0.001), reason: reason);
     }
   }

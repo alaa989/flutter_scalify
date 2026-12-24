@@ -5,8 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/harness.dart';
 
 void main() {
-  testWidgets('T05 tapping in a split panel never changes its size',
-      (tester) async {
+  testWidgets('T05 tapping in a split panel never changes its size', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(768, 1024));
     await harness.pumpApp(
       const Align(

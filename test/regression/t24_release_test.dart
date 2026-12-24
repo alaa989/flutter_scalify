@@ -63,8 +63,9 @@ const _transition = AnimatedResponsiveTransition(
 
 void main() {
   for (final MapEntry(key: name, value: page) in _pages.entries) {
-    testWidgets('T24 60 times through all windows, $name keeps nothing',
-        (tester) async {
+    testWidgets('T24 60 times through all windows, $name keeps nothing', (
+      tester,
+    ) async {
       final alive = _Alive();
       final harness = Harness(tester, size: _windows.first);
       final shown = ValueNotifier<Widget>(const SizedBox());
@@ -117,8 +118,11 @@ void main() {
       expect(SchedulerBinding.instance.transientCallbackCount, 0);
       for (final observer in observers) {
         // Flutter returns whether it was still there.
-        expect(WidgetsBinding.instance.removeObserver(observer), isFalse,
-            reason: '$observer');
+        expect(
+          WidgetsBinding.instance.removeObserver(observer),
+          isFalse,
+          reason: '$observer',
+        );
       }
       // No callback reaches a widget that is gone.
       await harness.resize(_windows.first);
@@ -162,14 +166,14 @@ void main() {
 
 /// The states of this package that listen to the window by themselves.
 List<WidgetsBindingObserver> _observersIn(WidgetTester tester) => [
-      for (final state in tester.allStates)
-        if (state is WidgetsBindingObserver &&
-            tester
-                .element(find.byWidget(state.widget))
-                .debugGetCreatorChain(60)
-                .contains(RegExp('ResponsiveNavigation|ScalifyDebugOverlay')))
-          state as WidgetsBindingObserver,
-    ];
+  for (final state in tester.allStates)
+    if (state is WidgetsBindingObserver &&
+        tester
+            .element(find.byWidget(state.widget))
+            .debugGetCreatorChain(60)
+            .contains(RegExp('ResponsiveNavigation|ScalifyDebugOverlay')))
+      state as WidgetsBindingObserver,
+];
 
 class _Navigation extends StatelessWidget {
   const _Navigation({this.body = const SizedBox.expand()});
@@ -178,9 +182,9 @@ class _Navigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ResponsiveNavigation(
-        destinations: destinations,
-        selectedIndex: 0,
-        onChanged: (_) {},
-        body: body,
-      );
+    destinations: destinations,
+    selectedIndex: 0,
+    onChanged: (_) {},
+    body: body,
+  );
 }

@@ -20,9 +20,7 @@ Widget buildTestApp({
     ),
     child: ScalifyProvider(
       config: config,
-      builder: (context, c) => MaterialApp(
-        home: c,
-      ),
+      builder: (context, c) => MaterialApp(home: c),
       child: child,
     ),
   );

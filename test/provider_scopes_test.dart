@@ -27,49 +27,48 @@ const _otherDesign = ScalifyConfig(designWidth: 1440, designHeight: 900);
 void main() {
   for (final direction in TextDirection.values) {
     testWidgets(
-        'every scope has its own sizes in every window (${direction.name})',
-        (tester) async {
-      final harness = Harness(tester, size: _windows.first);
-      await harness.setDirection(direction);
-      await harness.pumpApp(const _MailPage());
-      final page = _PageChecker(tester, harness);
+      'every scope has its own sizes in every window (${direction.name})',
+      (tester) async {
+        final harness = Harness(tester, size: _windows.first);
+        await harness.setDirection(direction);
+        await harness.pumpApp(const _MailPage());
+        final page = _PageChecker(tester, harness);
 
-      // Three taps on everything, so that there is a state to lose: the header and
-      // the four panels.
-      expect(page.counters, hasLength(5));
-      for (final counter in page.counters) {
-        for (var i = 0; i < 3; i++) {
-          await tester.tap(
-            find.byElementPredicate((element) => element == counter.context),
+        // Three taps on everything, so that there is a state to lose: the header and
+        // the four panels.
+        expect(page.counters, hasLength(5));
+        for (final counter in page.counters) {
+          for (var i = 0; i < 3; i++) {
+            await tester.tap(
+              find.byElementPredicate((element) => element == counter.context),
+            );
+            await tester.pump();
+          }
+        }
+
+        // Up to 5K and back, in light and in dark.
+        for (final (i, window) in [..._windows, ..._windows.reversed].indexed) {
+          if (i % 5 == 0) {
+            await harness.setBrightness(Brightness.values[i ~/ 5 % 2]);
+          }
+          final builds = await RebuildCounter.during(
+            () => harness.resize(window),
           );
-          await tester.pump();
+          page
+            ..expectSizes(window)
+            ..expectMirrored(direction == TextDirection.rtl)
+            ..expectStateKept(taps: 3)
+            ..expectAtMostOneBuild(builds);
+          harness.expectNoLayoutErrors();
         }
-      }
-
-      // Up to 5K and back, in light and in dark.
-      for (final (i, window) in [
-        ..._windows,
-        ..._windows.reversed,
-      ].indexed) {
-        if (i % 5 == 0) {
-          await harness.setBrightness(Brightness.values[i ~/ 5 % 2]);
-        }
-        final builds = await RebuildCounter.during(
-          () => harness.resize(window),
-        );
-        page
-          ..expectSizes(window)
-          ..expectMirrored(direction == TextDirection.rtl)
-          ..expectStateKept(taps: 3)
-          ..expectAtMostOneBuild(builds);
-        harness.expectNoLayoutErrors();
-      }
-      expect(tester.binding.hasScheduledFrame, false);
-    });
+        expect(tester.binding.hasScheduledFrame, false);
+      },
+    );
   }
 
-  testWidgets('repeated taps beside sections never change a size',
-      (tester) async {
+  testWidgets('repeated taps beside sections never change a size', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: _windows.first);
     await harness.pumpApp(const _MailPage());
     final page = _PageChecker(tester, harness);
@@ -91,8 +90,9 @@ void main() {
     }
   });
 
-  testWidgets('a window that is dragged is right in every single frame',
-      (tester) async {
+  testWidgets('a window that is dragged is right in every single frame', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: _windows.first);
     await harness.pumpApp(const _MailPage());
     final page = _PageChecker(tester, harness);
@@ -115,8 +115,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('a window can lose its size and get it back at any time',
-      (tester) async {
+  testWidgets('a window can lose its size and get it back at any time', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: Size.zero);
     await harness.pumpApp(const _MailPage());
     final page = _PageChecker(tester, harness);
@@ -154,30 +155,34 @@ void main() {
   testWidgets('sections can come, go and change places', (tester) async {
     final harness = Harness(tester, size: const Size(1200, 800));
     Widget panes(List<(String, int)> panes) => Row(
-          children: [
-            for (final (name, flex) in panes)
-              Expanded(
-                key: ValueKey(name),
-                flex: flex,
-                child: ScalifySection(child: _Panel(Key('panel $name'))),
-              ),
-          ],
-        );
+      children: [
+        for (final (name, flex) in panes)
+          Expanded(
+            key: ValueKey(name),
+            flex: flex,
+            child: ScalifySection(child: _Panel(Key('panel $name'))),
+          ),
+      ],
+    );
     final content = ValueNotifier(panes([('a', 1), ('b', 2)]));
     addTearDown(content.dispose);
     await harness.pumpApp(
       ValueListenableBuilder(
         valueListenable: content,
-        builder: (context, content, _) =>
-            Column(children: [const _Header(), Expanded(child: content)]),
+        builder: (context, content, _) => Column(
+          children: [
+            const _Header(),
+            Expanded(child: content),
+          ],
+        ),
       ),
     );
     _CounterState state(String name) => tester.state(
-          find.descendant(
-            of: find.byKey(Key('panel $name')),
-            matching: find.byType(_Counter),
-          ),
-        );
+      find.descendant(
+        of: find.byKey(Key('panel $name')),
+        matching: find.byType(_Counter),
+      ),
+    );
     double widthIn(String name) =>
         tester.element(find.byKey(Key('panel $name'))).responsiveData.width;
 
@@ -209,22 +214,23 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('sections inside sections each see their real size',
-      (tester) async {
+  testWidgets('sections inside sections each see their real size', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(5120, 2880));
     // Each one takes three quarters of the last.
     Widget nest(int level) => FractionallySizedBox(
-          widthFactor: 0.75,
-          heightFactor: 0.75,
-          child: ScalifySection(
-            child: Builder(
-              builder: (context) => SizedBox.expand(
-                key: Key('level $level'),
-                child: level == 6 ? null : nest(level + 1),
-              ),
-            ),
+      widthFactor: 0.75,
+      heightFactor: 0.75,
+      child: ScalifySection(
+        child: Builder(
+          builder: (context) => SizedBox.expand(
+            key: Key('level $level'),
+            child: level == 6 ? null : nest(level + 1),
           ),
-        );
+        ),
+      ),
+    );
     await harness.pumpApp(nest(1));
 
     for (final window in _windows.reversed) {
@@ -244,15 +250,15 @@ void main() {
 ResponsiveData _dataOf(
   Size window, [
   ScalifyConfig config = const ScalifyConfig(),
-]) =>
-    ResponsiveData.maybeFromSize(window, config)!;
+]) => ResponsiveData.maybeFromSize(window, config)!;
 
 /// Compares the page with sizes that are worked out from the window and from the
 /// real size of each section.
 class _PageChecker {
   _PageChecker(this.tester, this.harness)
-      : counters =
-            tester.stateList<_CounterState>(find.byType(_Counter)).toList();
+    : counters = tester
+          .stateList<_CounterState>(find.byType(_Counter))
+          .toList();
 
   final WidgetTester tester;
   final Harness harness;
@@ -340,12 +346,12 @@ class _PageChecker {
 
   /// Where everything is on the page.
   Map<String, Rect> allSizes() => {
-        'header': tester.getRect(find.byType(_Header)),
-        'gap': tester.getRect(find.byKey(const Key('gap'))),
-        'footer': tester.getRect(find.byKey(const Key('footer'))),
-        for (final name in ['list', 'detail', 'attachment', 'other design'])
-          name: tester.getRect(_box(name)),
-      };
+    'header': tester.getRect(find.byType(_Header)),
+    'gap': tester.getRect(find.byKey(const Key('gap'))),
+    'footer': tester.getRect(find.byKey(const Key('footer'))),
+    for (final name in ['list', 'detail', 'attachment', 'other design'])
+      name: tester.getRect(_box(name)),
+  };
 }
 
 /// A list beside its detail, a header, a limited footer and a part with a design
@@ -388,7 +394,8 @@ class _MailPageState extends State<_MailPage> {
                       Text('Item $_selected', style: _small),
                       const Expanded(
                         child: ScalifySection(
-                            child: _Panel(Key('panel attachment'))),
+                          child: _Panel(Key('panel attachment')),
+                        ),
                       ),
                     ],
                   ),
@@ -401,8 +408,11 @@ class _MailPageState extends State<_MailPage> {
           height: 20.s,
           child: AppWidthLimiter(
             maxWidth: 500,
-            child:
-                SizedBox(key: const Key('footer'), width: 50.w, height: 10.s),
+            child: SizedBox(
+              key: const Key('footer'),
+              width: 50.w,
+              height: 10.s,
+            ),
           ),
         ),
         const ScalifyProvider(
@@ -464,8 +474,8 @@ class _CounterState extends State<_Counter> {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => setState(() => taps++),
-        child: const SizedBox.expand(),
-      );
+    behavior: HitTestBehavior.opaque,
+    onTap: () => setState(() => taps++),
+    child: const SizedBox.expand(),
+  );
 }

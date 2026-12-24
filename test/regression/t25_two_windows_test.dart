@@ -25,8 +25,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T25 numbers follow the first window in every window',
-      (tester) async {
+  testWidgets('T25 numbers follow the first window in every window', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: _phone);
     final second = SecondWindow(tester, size: _desktop);
     final printed = await debugMessagesDuring(() => _show(tester, second));
@@ -49,19 +50,20 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T25 windows that only use context methods cause no warning',
-      (tester) async {
+  testWidgets('T25 windows that only use context methods cause no warning', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: _phone);
     final second = SecondWindow(tester, size: _desktop);
     Widget page(String name) => Center(
-          child: Builder(
-            builder: (context) => SizedBox(
-              key: Key('context.w(100) in $name'),
-              width: context.w(100),
-              height: 10,
-            ),
-          ),
-        );
+      child: Builder(
+        builder: (context) => SizedBox(
+          key: Key('context.w(100) in $name'),
+          width: context.w(100),
+          height: 10,
+        ),
+      ),
+    );
     final printed = await debugMessagesDuring(() async {
       await _show(
         tester,
@@ -76,28 +78,31 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T25 numbers follow the second window when the first one closes',
-      (tester) async {
-    final harness = Harness(tester, size: _phone);
-    final second = SecondWindow(tester, size: _desktop);
-    await _show(tester, second);
+  testWidgets(
+    'T25 numbers follow the second window when the first one closes',
+    (tester) async {
+      final harness = Harness(tester, size: _phone);
+      final second = SecondWindow(tester, size: _desktop);
+      await _show(tester, second);
 
-    await _show(tester, second, first: null);
-    // The other window can only be rebuilt in a frame of its own.
-    await tester.pump();
-    expect(_numberWidths(tester), {'second': closeTo(161, 0.1)});
-    expect(tester.binding.hasScheduledFrame, false);
+      await _show(tester, second, first: null);
+      // The other window can only be rebuilt in a frame of its own.
+      await tester.pump();
+      expect(_numberWidths(tester), {'second': closeTo(161, 0.1)});
+      expect(tester.binding.hasScheduledFrame, false);
 
-    // From now on it leads.
-    second.resize(const Size(812, 375));
-    await tester.pump();
-    expect(_numberWidths(tester), {'second': closeTo(125, 0.1)});
-    expect(100.w, closeTo(125, 0.1));
-    harness.expectNoLayoutErrors();
-  });
+      // From now on it leads.
+      second.resize(const Size(812, 375));
+      await tester.pump();
+      expect(_numberWidths(tester), {'second': closeTo(125, 0.1)});
+      expect(100.w, closeTo(125, 0.1));
+      harness.expectNoLayoutErrors();
+    },
+  );
 
-  testWidgets('T25 a window that leads next builds nothing for equal numbers',
-      (tester) async {
+  testWidgets('T25 a window that leads next builds nothing for equal numbers', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: _phone);
     final second = SecondWindow(tester, size: _phone);
     await _show(tester, second);
@@ -116,8 +121,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T25 nothing stays behind when the first window closes',
-      (tester) async {
+  testWidgets('T25 nothing stays behind when the first window closes', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: _phone);
     final second = SecondWindow(tester, size: _phone);
     await _show(tester, second);
@@ -140,8 +146,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T25 a page can move from one window into the other',
-      (tester) async {
+  testWidgets('T25 a page can move from one window into the other', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: _phone);
     final second = SecondWindow(tester, size: _desktop);
     final page = _Page(key: GlobalKey(), name: 'second');
@@ -156,8 +163,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T25 the first window still leads after its provider changed',
-      (tester) async {
+  testWidgets('T25 the first window still leads after its provider changed', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: _desktop);
     final second = SecondWindow(tester, size: const Size(240, 390));
     await _show(tester, second);
@@ -177,8 +185,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T25 a page that moves in the first window is left alone',
-      (tester) async {
+  testWidgets('T25 a page that moves in the first window is left alone', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: _desktop);
     final second = SecondWindow(tester, size: const Size(240, 390));
     // The same widget each time, like the page of an app.
@@ -243,15 +252,12 @@ Map<String, double> _numberWidths(WidgetTester tester) =>
 
 /// The drawn width of the box that uses [value], in every open window.
 Map<String, double> _measure(WidgetTester tester, String value) => {
-      for (final name in ['first', 'second'])
-        if (find.byKey(Key('$value in $name')).evaluate().isNotEmpty)
-          name: tester.getSize(find.byKey(Key('$value in $name'))).width,
-    };
+  for (final name in ['first', 'second'])
+    if (find.byKey(Key('$value in $name')).evaluate().isNotEmpty)
+      name: tester.getSize(find.byKey(Key('$value in $name'))).width,
+};
 
-Map<String, Matcher> _widths({
-  required double first,
-  required double second,
-}) =>
+Map<String, Matcher> _widths({required double first, required double second}) =>
     {'first': closeTo(first, 0.1), 'second': closeTo(second, 0.1)};
 
 /// Draws `100.w` and `context.w(100)`, each in a widget that rebuilds on its own.

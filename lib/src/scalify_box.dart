@@ -59,18 +59,25 @@ class ScalifyBox extends StatelessWidget {
     this.minFontSize = 4.0,
     this.maxFontSize = 400.0,
     required this.builder,
-  })  : assert(referenceWidth > 0 && referenceWidth < double.infinity,
-            'referenceWidth must be positive and finite'),
-        assert(
-            referenceHeight == null ||
-                (referenceHeight > 0 && referenceHeight < double.infinity),
-            'referenceHeight must be positive and finite'),
-        assert(fit == ScalifyFit.width || referenceHeight != null,
-            'ScalifyFit.height, contain and cover need a referenceHeight'),
-        assert(minFontSize >= 0, 'minFontSize must not be negative'),
-        assert(maxFontSize > 0, 'maxFontSize must be positive'),
-        assert(minFontSize <= maxFontSize,
-            'minFontSize must be less than or equal to maxFontSize');
+  }) : assert(
+         referenceWidth > 0 && referenceWidth < double.infinity,
+         'referenceWidth must be positive and finite',
+       ),
+       assert(
+         referenceHeight == null ||
+             (referenceHeight > 0 && referenceHeight < double.infinity),
+         'referenceHeight must be positive and finite',
+       ),
+       assert(
+         fit == ScalifyFit.width || referenceHeight != null,
+         'ScalifyFit.height, contain and cover need a referenceHeight',
+       ),
+       assert(minFontSize >= 0, 'minFontSize must not be negative'),
+       assert(maxFontSize > 0, 'maxFontSize must be positive'),
+       assert(
+         minFontSize <= maxFontSize,
+         'minFontSize must be less than or equal to maxFontSize',
+       );
 
   @override
   Widget build(BuildContext context) {

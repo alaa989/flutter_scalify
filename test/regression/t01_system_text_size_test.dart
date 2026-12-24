@@ -36,8 +36,9 @@ void main() {
   final (phone, sizesOnPhone) = _drawn[3];
 
   for (final (index, (name, apply)) in _steps.indexed.skip(1)) {
-    testWidgets('T01 text applies a system text size of $name exactly once',
-        (tester) async {
+    testWidgets('T01 text applies a system text size of $name exactly once', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: phone);
       await harness.pumpApp(const _Texts());
       expect(_drawnSizes(harness), _both(sizesOnPhone.first));
@@ -48,8 +49,9 @@ void main() {
     });
   }
 
-  testWidgets('T01 text has the right size in every window and at every step',
-      (tester) async {
+  testWidgets('T01 text has the right size in every window and at every step', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: phone);
     await harness.pumpApp(const _Texts());
 
@@ -74,14 +76,14 @@ void main() {
 }
 
 Map<String, double> _drawnSizes(Harness harness) => {
-      '16.fz': harness.fontSizeOf(find.byKey(_Texts.number)),
-      'context.fz(16)': harness.fontSizeOf(find.byKey(_Texts.method)),
-    };
+  '16.fz': harness.fontSizeOf(find.byKey(_Texts.number)),
+  'context.fz(16)': harness.fontSizeOf(find.byKey(_Texts.method)),
+};
 
 Map<String, Matcher> _both(double size) => {
-      '16.fz': closeTo(size, 0.1),
-      'context.fz(16)': closeTo(size, 0.1),
-    };
+  '16.fz': closeTo(size, 0.1),
+  'context.fz(16)': closeTo(size, 0.1),
+};
 
 class _Texts extends StatelessWidget {
   const _Texts();
@@ -93,8 +95,16 @@ class _Texts extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text('M', key: method, style: TextStyle(fontSize: context.fz(16))),
-        Text('M', key: number, style: TextStyle(fontSize: 16.fz)),
+        Text(
+          'M',
+          key: method,
+          style: TextStyle(fontSize: context.fz(16)),
+        ),
+        Text(
+          'M',
+          key: number,
+          style: TextStyle(fontSize: 16.fz),
+        ),
       ],
     );
   }

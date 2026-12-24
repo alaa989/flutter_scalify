@@ -39,7 +39,7 @@ const _arabic = (
     'وعاء بغطاء ٢٤ سم',
     '٤٩٫٩٠ يورو',
     'أرسل يوم الاثنين',
-    'القاهرة الجديدة'
+    'القاهرة الجديدة',
   ],
 );
 
@@ -210,9 +210,11 @@ void main() {
             }
             // A list only guesses its end until it gets there.
             final last = find.text('the last one');
-            for (var i = 0;
-                i < 9 && last.hitTestable().evaluate().isEmpty;
-                i++) {
+            for (
+              var i = 0;
+              i < 9 && last.hitTestable().evaluate().isEmpty;
+              i++
+            ) {
               rows.jumpTo(rows.maxScrollExtent);
               await tester.pump();
             }
@@ -227,9 +229,49 @@ void main() {
     }
 
     testWidgets(
-        'smooth from the smallest phone to 4K, ${isRtl ? 'Arabic' : 'English'}',
-        (tester) async {
-      final harness = Harness(tester, size: const Size(240, 390));
+      'smooth from the smallest phone to 4K, ${isRtl ? 'Arabic' : 'English'}',
+      (tester) async {
+        final harness = Harness(tester, size: const Size(240, 390));
+        await harness.setDirection(direction);
+        final controller = ScrollController();
+        addTearDown(controller.dispose);
+        await harness.pumpApp(
+          Column(
+            children: [
+              Expanded(
+                child: _SliverPage(texts: texts, controller: controller),
+              ),
+              Expanded(
+                child: ResponsiveTable(
+                  columns: texts.headers,
+                  rows: [for (var i = 0; i < 20; i++) texts.row],
+                  onSort: (column, ascending) {},
+                ),
+              ),
+            ],
+          ),
+          app: materialApp(),
+        );
+        // Dragged at the corner, in steps that hit no breakpoint on purpose. The page is
+        // scrolled in between, so the bar is open, half open and closed.
+        for (var i = 0; i <= 200; i++) {
+          final window = Size(240 + i * 18.13, 390 + i * 8.87);
+          await harness.resize(window);
+          harness.expectNoLayoutErrors();
+          controller.jumpTo(i * 7 % 300);
+          await tester.pump();
+          harness.expectNoLayoutErrors();
+          expect(
+            dataTables,
+            window.width < 600 ? findsNothing : findsOneWidget,
+          );
+        }
+      },
+    );
+
+    testWidgets('windows without a usable size break nothing, '
+        '${isRtl ? 'Arabic' : 'English'}', (tester) async {
+      final harness = Harness(tester, size: Size.zero);
       await harness.setDirection(direction);
       final controller = ScrollController();
       addTearDown(controller.dispose);
@@ -239,41 +281,6 @@ void main() {
             Expanded(
               child: _SliverPage(texts: texts, controller: controller),
             ),
-            Expanded(
-              child: ResponsiveTable(
-                columns: texts.headers,
-                rows: [for (var i = 0; i < 20; i++) texts.row],
-                onSort: (column, ascending) {},
-              ),
-            ),
-          ],
-        ),
-        app: materialApp(),
-      );
-      // Dragged at the corner, in steps that hit no breakpoint on purpose. The page is
-      // scrolled in between, so the bar is open, half open and closed.
-      for (var i = 0; i <= 200; i++) {
-        final window = Size(240 + i * 18.13, 390 + i * 8.87);
-        await harness.resize(window);
-        harness.expectNoLayoutErrors();
-        controller.jumpTo(i * 7 % 300);
-        await tester.pump();
-        harness.expectNoLayoutErrors();
-        expect(dataTables, window.width < 600 ? findsNothing : findsOneWidget);
-      }
-    });
-
-    testWidgets(
-        'windows without a usable size break nothing, '
-        '${isRtl ? 'Arabic' : 'English'}', (tester) async {
-      final harness = Harness(tester, size: Size.zero);
-      await harness.setDirection(direction);
-      final controller = ScrollController();
-      addTearDown(controller.dispose);
-      await harness.pumpApp(
-        Column(
-          children: [
-            Expanded(child: _SliverPage(texts: texts, controller: controller)),
             Expanded(
               child: ResponsiveTable(
                 columns: texts.headers,
@@ -362,7 +369,7 @@ class _SliverPage extends StatelessWidget {
   static final _photo = MemoryImage(testPicture(1000, 500));
 
   static Widget _bar(double height) => SliverToBoxAdapter(
-        key: ValueKey(height),
-        child: SizedBox(key: const Key('class'), height: height),
-      );
+    key: ValueKey(height),
+    child: SizedBox(key: const Key('class'), height: height),
+  );
 }

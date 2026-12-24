@@ -87,87 +87,77 @@ void main() {
     });
 
     testWidgets('uses desktopExpandedHeight on desktop', (tester) async {
-      await show(
-        tester,
-        const [
-          ScalifySliverAppBar(
-            title: 'Desktop',
-            mobileExpandedHeight: 120,
-            desktopExpandedHeight: 300,
-          ),
-        ],
-        window: _desktop,
-      );
+      await show(tester, const [
+        ScalifySliverAppBar(
+          title: 'Desktop',
+          mobileExpandedHeight: 120,
+          desktopExpandedHeight: 300,
+        ),
+      ], window: _desktop);
       expect(_contentTop(tester), 300);
     });
 
     testWidgets(
-        'every class has the height of the next smaller one that has one',
-        (tester) async {
-      final harness = Harness(tester, size: _phone);
-      const given = [210.0, 220.0, 230.0, 240.0];
-      for (var set = 0; set < 1 << 4; set++) {
-        final heights = [
-          for (final (i, height) in given.indexed)
-            set & (1 << i) == 0 ? null : height,
-        ];
-        await harness.pumpApp(
-          _page([
-            ScalifySliverAppBar(
-              title: 'Shop',
-              mobileExpandedHeight: 180,
-              tabletExpandedHeight: heights[0],
-              smallDesktopExpandedHeight: heights[1],
-              desktopExpandedHeight: heights[2],
-              largeDesktopExpandedHeight: heights[3],
-            ),
-          ]),
-          app: materialApp(),
-        );
-        for (final window in _windows) {
-          await harness.resize(window);
-          final context = tester.element(find.byType(ScalifySliverAppBar));
-          expect(
-            _contentTop(tester),
-            context.valueByScreen<double>(
-              mobile: 180,
-              tablet: heights[0],
-              smallDesktop: heights[1],
-              desktop: heights[2],
-              largeDesktop: heights[3],
-            ),
-            reason: '$window, $heights',
+      'every class has the height of the next smaller one that has one',
+      (tester) async {
+        final harness = Harness(tester, size: _phone);
+        const given = [210.0, 220.0, 230.0, 240.0];
+        for (var set = 0; set < 1 << 4; set++) {
+          final heights = [
+            for (final (i, height) in given.indexed)
+              set & (1 << i) == 0 ? null : height,
+          ];
+          await harness.pumpApp(
+            _page([
+              ScalifySliverAppBar(
+                title: 'Shop',
+                mobileExpandedHeight: 180,
+                tabletExpandedHeight: heights[0],
+                smallDesktopExpandedHeight: heights[1],
+                desktopExpandedHeight: heights[2],
+                largeDesktopExpandedHeight: heights[3],
+              ),
+            ]),
+            app: materialApp(),
           );
+          for (final window in _windows) {
+            await harness.resize(window);
+            final context = tester.element(find.byType(ScalifySliverAppBar));
+            expect(
+              _contentTop(tester),
+              context.valueByScreen<double>(
+                mobile: 180,
+                tablet: heights[0],
+                smallDesktop: heights[1],
+                desktop: heights[2],
+                largeDesktop: heights[3],
+              ),
+              reason: '$window, $heights',
+            );
+          }
         }
-      }
-      harness.expectNoLayoutErrors();
-    });
+        harness.expectNoLayoutErrors();
+      },
+    );
 
     testWidgets('renders flexibleBackground when provided', (tester) async {
       final controller = ScrollController();
       addTearDown(controller.dispose);
-      await show(
-        tester,
-        [
-          ScalifySliverAppBar(
-            title: 'With BG',
-            mobileExpandedHeight: 200,
-            collapseMode: CollapseMode.none,
-            flexibleBackground: Container(
-              key: const Key('background'),
-              color: Colors.blue,
-            ),
+      await show(tester, [
+        ScalifySliverAppBar(
+          title: 'With BG',
+          mobileExpandedHeight: 200,
+          collapseMode: CollapseMode.none,
+          flexibleBackground: Container(
+            key: const Key('background'),
+            color: Colors.blue,
           ),
-        ],
-        controller: controller,
-      );
+        ),
+      ], controller: controller);
 
       expect(find.text('With BG'), findsOneWidget);
       final background = find.byKey(const Key('background'));
-      expect(
-        tester.getRect(background),
-        const Rect.fromLTWH(0, 0, 390, 200),
-      );
+      expect(tester.getRect(background), const Rect.fromLTWH(0, 0, 390, 200));
       // It is gone once the bar is closed.
       double opacity() => tester
           .renderObject<RenderOpacity>(
@@ -243,8 +233,9 @@ void main() {
       expect(tester.getRect(find.text('Shop')).top, greaterThanOrEqualTo(44));
     });
 
-    testWidgets('the foreground color is that of the title and the buttons',
-        (tester) async {
+    testWidgets('the foreground color is that of the title and the buttons', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _phone);
       for (final (style, title) in const [
         (null, Color(0xFF123456)),
@@ -285,8 +276,9 @@ void main() {
       );
     });
 
-    testWidgets('in a section, it has the height and the text of the section',
-        (tester) async {
+    testWidgets('in a section, it has the height and the text of the section', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(1920, 1080));
       await harness.pumpApp(
         Row(
@@ -329,74 +321,67 @@ void main() {
     });
 
     testWidgets('renders desktop sliver on desktop', (tester) async {
-      await show(
-        tester,
-        const [
-          ScalifySliverHeader(
-            mobile: SliverToBoxAdapter(child: Text('Mobile Header')),
-            desktop: SliverToBoxAdapter(child: Text('Desktop Header')),
-          ),
-        ],
-        window: _desktop,
-      );
+      await show(tester, const [
+        ScalifySliverHeader(
+          mobile: SliverToBoxAdapter(child: Text('Mobile Header')),
+          desktop: SliverToBoxAdapter(child: Text('Desktop Header')),
+        ),
+      ], window: _desktop);
       expect(find.text('Desktop Header'), findsOneWidget);
       expect(find.text('Mobile Header'), findsNothing);
     });
 
     testWidgets('falls back to mobile when tablet is null', (tester) async {
-      await show(
-        tester,
-        const [
-          ScalifySliverHeader(
-            mobile: SliverToBoxAdapter(child: Text('Fallback')),
-          ),
-        ],
-        window: _windows[1],
-      );
+      await show(tester, const [
+        ScalifySliverHeader(
+          mobile: SliverToBoxAdapter(child: Text('Fallback')),
+        ),
+      ], window: _windows[1]);
       expect(find.text('Fallback'), findsOneWidget);
     });
 
     testWidgets(
-        'every class has the sliver of the next smaller one that has one',
-        (tester) async {
-      final harness = Harness(tester, size: _phone);
-      Widget box(double height) =>
-          SliverToBoxAdapter(child: SizedBox(height: height));
-      for (var set = 0; set < 1 << 4; set++) {
-        final heights = [
-          for (var i = 0; i < 4; i++) set & (1 << i) == 0 ? null : 20.0 + i,
-        ];
-        final slivers = [
-          for (final height in heights) height == null ? null : box(height),
-        ];
-        await harness.pumpApp(
-          _page([
-            ScalifySliverHeader(
-              mobile: box(10),
-              tablet: slivers[0],
-              smallDesktop: slivers[1],
-              desktop: slivers[2],
-              largeDesktop: slivers[3],
-            ),
-          ]),
-        );
-        for (final window in _windows) {
-          await harness.resize(window);
-          final context = tester.element(find.byType(ScalifySliverHeader));
-          expect(
-            _contentTop(tester),
-            context.valueByScreen<double>(
-              mobile: 10,
-              tablet: heights[0],
-              smallDesktop: heights[1],
-              desktop: heights[2],
-              largeDesktop: heights[3],
-            ),
-            reason: '$window, $heights',
+      'every class has the sliver of the next smaller one that has one',
+      (tester) async {
+        final harness = Harness(tester, size: _phone);
+        Widget box(double height) =>
+            SliverToBoxAdapter(child: SizedBox(height: height));
+        for (var set = 0; set < 1 << 4; set++) {
+          final heights = [
+            for (var i = 0; i < 4; i++) set & (1 << i) == 0 ? null : 20.0 + i,
+          ];
+          final slivers = [
+            for (final height in heights) height == null ? null : box(height),
+          ];
+          await harness.pumpApp(
+            _page([
+              ScalifySliverHeader(
+                mobile: box(10),
+                tablet: slivers[0],
+                smallDesktop: slivers[1],
+                desktop: slivers[2],
+                largeDesktop: slivers[3],
+              ),
+            ]),
           );
+          for (final window in _windows) {
+            await harness.resize(window);
+            final context = tester.element(find.byType(ScalifySliverHeader));
+            expect(
+              _contentTop(tester),
+              context.valueByScreen<double>(
+                mobile: 10,
+                tablet: heights[0],
+                smallDesktop: heights[1],
+                desktop: heights[2],
+                largeDesktop: heights[3],
+              ),
+              reason: '$window, $heights',
+            );
+          }
         }
-      }
-    });
+      },
+    );
   });
 
   group('ScalifySliverPersistentHeader', () {
@@ -412,11 +397,9 @@ void main() {
     testWidgets('renders SliverPersistentHeader', (tester) async {
       final controller = ScrollController();
       addTearDown(controller.dispose);
-      await show(
-        tester,
-        [ScalifySliverPersistentHeader(mobileMaxHeight: 60, builder: filled)],
-        controller: controller,
-      );
+      await show(tester, [
+        ScalifySliverPersistentHeader(mobileMaxHeight: 60, builder: filled),
+      ], controller: controller);
       expect(find.byType(SliverPersistentHeader), findsOneWidget);
       // The content fills the header, and shrinks with it down to half its height.
       expect(header(tester), const Rect.fromLTWH(0, 0, 390, 60));
@@ -443,65 +426,67 @@ void main() {
     });
 
     testWidgets('desktopMaxHeight used on desktop', (tester) async {
-      await show(
-        tester,
-        [
-          ScalifySliverPersistentHeader(
-            mobileMaxHeight: 50,
-            desktopMaxHeight: 100,
-            builder: filled,
-          ),
-        ],
-        window: _desktop,
-      );
+      await show(tester, [
+        ScalifySliverPersistentHeader(
+          mobileMaxHeight: 50,
+          desktopMaxHeight: 100,
+          builder: filled,
+        ),
+      ], window: _desktop);
       expect(header(tester).height, 100);
     });
 
     testWidgets(
-        'every class has the height of the next smaller one that has one',
-        (tester) async {
-      final harness = Harness(tester, size: _phone);
-      final controller = ScrollController();
-      addTearDown(controller.dispose);
-      const given = [70.0, 80.0, 90.0, 100.0];
-      for (var set = 0; set < 1 << 4; set++) {
-        final heights = [
-          for (final (i, height) in given.indexed)
-            set & (1 << i) == 0 ? null : height,
-        ];
-        await harness.pumpApp(
-          _page(controller: controller, [
-            ScalifySliverPersistentHeader(
-              mobileMaxHeight: 60,
-              tabletMaxHeight: heights[0],
-              smallDesktopMaxHeight: heights[1],
-              desktopMaxHeight: heights[2],
-              largeDesktopMaxHeight: heights[3],
-              builder: filled,
-            ),
-          ]),
-        );
-        for (final window in _windows) {
-          await harness.resize(window);
-          final context =
-              tester.element(find.byType(ScalifySliverPersistentHeader));
-          final expected = context.valueByScreen<double>(
-            mobile: 60,
-            tablet: heights[0],
-            smallDesktop: heights[1],
-            desktop: heights[2],
-            largeDesktop: heights[3],
+      'every class has the height of the next smaller one that has one',
+      (tester) async {
+        final harness = Harness(tester, size: _phone);
+        final controller = ScrollController();
+        addTearDown(controller.dispose);
+        const given = [70.0, 80.0, 90.0, 100.0];
+        for (var set = 0; set < 1 << 4; set++) {
+          final heights = [
+            for (final (i, height) in given.indexed)
+              set & (1 << i) == 0 ? null : height,
+          ];
+          await harness.pumpApp(
+            _page(controller: controller, [
+              ScalifySliverPersistentHeader(
+                mobileMaxHeight: 60,
+                tabletMaxHeight: heights[0],
+                smallDesktopMaxHeight: heights[1],
+                desktopMaxHeight: heights[2],
+                largeDesktopMaxHeight: heights[3],
+                builder: filled,
+              ),
+            ]),
           );
-          expect(header(tester).height, expected, reason: '$window, $heights');
-          controller.jumpTo(400);
-          await tester.pump();
-          expect(header(tester).height, expected / 2);
-          controller.jumpTo(0);
-          await tester.pump();
+          for (final window in _windows) {
+            await harness.resize(window);
+            final context = tester.element(
+              find.byType(ScalifySliverPersistentHeader),
+            );
+            final expected = context.valueByScreen<double>(
+              mobile: 60,
+              tablet: heights[0],
+              smallDesktop: heights[1],
+              desktop: heights[2],
+              largeDesktop: heights[3],
+            );
+            expect(
+              header(tester).height,
+              expected,
+              reason: '$window, $heights',
+            );
+            controller.jumpTo(400);
+            await tester.pump();
+            expect(header(tester).height, expected / 2);
+            controller.jumpTo(0);
+            await tester.pump();
+          }
         }
-      }
-      harness.expectNoLayoutErrors();
-    });
+        harness.expectNoLayoutErrors();
+      },
+    );
 
     testWidgets('pinned defaults to true', (tester) async {
       for (final (pinned, floating, scrolled, back) in const [
@@ -515,7 +500,9 @@ void main() {
           _page(key: UniqueKey(), [
             if (pinned == null)
               ScalifySliverPersistentHeader(
-                  mobileMaxHeight: 60, builder: filled)
+                mobileMaxHeight: 60,
+                builder: filled,
+              )
             else
               ScalifySliverPersistentHeader(
                 mobileMaxHeight: 60,
@@ -544,17 +531,13 @@ void main() {
     testWidgets('minHeight affects delegate min height', (tester) async {
       final controller = ScrollController();
       addTearDown(controller.dispose);
-      await show(
-        tester,
-        [
-          ScalifySliverPersistentHeader(
-            mobileMaxHeight: 100,
-            minHeight: 40,
-            builder: filled,
-          ),
-        ],
-        controller: controller,
-      );
+      await show(tester, [
+        ScalifySliverPersistentHeader(
+          mobileMaxHeight: 100,
+          minHeight: 40,
+          builder: filled,
+        ),
+      ], controller: controller);
       expect(header(tester).height, 100);
       controller.jumpTo(600);
       await tester.pump();

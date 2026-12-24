@@ -34,54 +34,55 @@ void main() {
   for (final direction in TextDirection.values) {
     final isArabic = direction == TextDirection.rtl;
     testWidgets(
-        'one page in every window, ${isArabic ? 'in Arabic' : 'in English'}',
-        (tester) async {
-      final harness = Harness(tester, size: _windows.first);
-      await harness.setDirection(direction);
-      await harness.setSafeArea(const EdgeInsets.only(top: 24, bottom: 16));
-      await harness.pumpApp(
-        _Page(texts: isArabic ? _arabic : _english),
-        app: (builder, home) => MaterialApp(
-          theme: ThemeData(colorSchemeSeed: Colors.indigo),
-          darkTheme: ThemeData(
-            colorSchemeSeed: Colors.indigo,
-            brightness: Brightness.dark,
+      'one page in every window, ${isArabic ? 'in Arabic' : 'in English'}',
+      (tester) async {
+        final harness = Harness(tester, size: _windows.first);
+        await harness.setDirection(direction);
+        await harness.setSafeArea(const EdgeInsets.only(top: 24, bottom: 16));
+        await harness.pumpApp(
+          _Page(texts: isArabic ? _arabic : _english),
+          app: (builder, home) => MaterialApp(
+            theme: ThemeData(colorSchemeSeed: Colors.indigo),
+            darkTheme: ThemeData(
+              colorSchemeSeed: Colors.indigo,
+              brightness: Brightness.dark,
+            ),
+            themeAnimationStyle: AnimationStyle.noAnimation,
+            builder: (context, child) =>
+                builder(context, ScalifyTheme(child: child!)),
+            home: home,
           ),
-          themeAnimationStyle: AnimationStyle.noAnimation,
-          builder: (context, child) =>
-              builder(context, ScalifyTheme(child: child!)),
-          home: home,
-        ),
-      );
-      final page = _PageChecker(tester, harness, isArabic: isArabic);
-      await page.tapCounter();
+        );
+        final page = _PageChecker(tester, harness, isArabic: isArabic);
+        await page.tapCounter();
 
-      var checks = 0;
-      for (final (i, window) in [..._windows, ..._windows.reversed].indexed) {
-        await harness.resize(window);
-        await harness.setBrightness(Brightness.values[i % 2]);
-        for (final scaler in _textSizes) {
-          if (scaler is AndroidTextScaler) {
-            await harness.setTextScaler(scaler);
-          } else {
-            await harness.setTextScale(scaler.scale(1));
+        var checks = 0;
+        for (final (i, window) in [..._windows, ..._windows.reversed].indexed) {
+          await harness.resize(window);
+          await harness.setBrightness(Brightness.values[i % 2]);
+          for (final scaler in _textSizes) {
+            if (scaler is AndroidTextScaler) {
+              await harness.setTextScaler(scaler);
+            } else {
+              await harness.setTextScale(scaler.scale(1));
+            }
+            page
+              ..expectLayout(window)
+              ..expectText(window, scaler)
+              ..expectSections(window)
+              ..expectColors(Brightness.values[i % 2])
+              ..expectState();
+            harness.expectNoLayoutErrors();
+            checks++;
           }
-          page
-            ..expectLayout(window)
-            ..expectText(window, scaler)
-            ..expectSections(window)
-            ..expectColors(Brightness.values[i % 2])
-            ..expectState();
-          harness.expectNoLayoutErrors();
-          checks++;
         }
-      }
-      expect(checks, 2 * 11 * 7);
-      // Once the Material of the Scaffold has animated its default text style, nothing
-      // asks for frames any more.
-      await tester.pumpAndSettle();
-      expect(tester.binding.hasScheduledFrame, false);
-    });
+        expect(checks, 2 * 11 * 7);
+        // Once the Material of the Scaffold has animated its default text style, nothing
+        // asks for frames any more.
+        await tester.pumpAndSettle();
+        expect(tester.binding.hasScheduledFrame, false);
+      },
+    );
   }
 }
 
@@ -146,8 +147,9 @@ class _PageChecker {
       for (final i in [0, 1]) _rect('chip $i'),
     ];
     if ((first.center.dy - second.center.dy).abs() < 1) {
-      final space =
-          isArabic ? first.left - second.right : second.left - first.right;
+      final space = isArabic
+          ? first.left - second.right
+          : second.left - first.right;
       expect(space, closeTo(gap, 0.001), reason: reason);
     } else {
       expect(second.top - first.bottom, closeTo(gap, 0.001), reason: reason);
@@ -292,8 +294,11 @@ class _Header extends StatelessWidget {
       padding: context.pd([16, 8]),
       child: Row(
         children: [
-          Icon(Icons.shopping_bag,
-              key: const Key('icon'), size: context.iz(24)),
+          Icon(
+            Icons.shopping_bag,
+            key: const Key('icon'),
+            size: context.iz(24),
+          ),
           context.sbw(12),
           Expanded(
             child: Column(
@@ -327,17 +332,17 @@ class _Pane extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ScalifySection(
-        child: Builder(
-          key: name,
-          builder: (context) => Center(
-            child: SizedBox(
-              key: Key('${(name as ValueKey<String>).value} box'),
-              width: context.w(40),
-              height: context.h(20),
-            ),
-          ),
+    child: Builder(
+      key: name,
+      builder: (context) => Center(
+        child: SizedBox(
+          key: Key('${(name as ValueKey<String>).value} box'),
+          width: context.w(40),
+          height: context.h(20),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class _Counter extends StatefulWidget {
@@ -352,7 +357,7 @@ class _CounterState extends State<_Counter> {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-        onTap: () => setState(() => _taps++),
-        child: Text('$_taps', style: TextStyle(fontSize: context.fz(14))),
-      );
+    onTap: () => setState(() => _taps++),
+    child: Text('$_taps', style: TextStyle(fontSize: context.fz(14))),
+  );
 }

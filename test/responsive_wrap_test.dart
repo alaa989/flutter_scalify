@@ -163,15 +163,14 @@ void main() {
 
     testWidgets('handles empty children list', (tester) async {
       final harness = Harness(tester, size: _phone);
-      await harness.pumpApp(
-        const Align(child: ResponsiveWrap(children: [])),
-      );
+      await harness.pumpApp(const Align(child: ResponsiveWrap(children: [])));
       expect(tester.getSize(find.byType(ResponsiveWrap)), Size.zero);
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('starts on the right in right-to-left languages',
-        (tester) async {
+    testWidgets('starts on the right in right-to-left languages', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _phone);
       await harness.setDirection(TextDirection.rtl);
       await harness.pumpApp(ResponsiveWrap(children: _boxes(3)));
@@ -182,8 +181,9 @@ void main() {
       ]);
     });
 
-    testWidgets('follows the section that it is in, and only that',
-        (tester) async {
+    testWidgets('follows the section that it is in, and only that', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _desktop);
       final width = ValueNotifier<double>(300);
       addTearDown(width.dispose);
@@ -251,12 +251,11 @@ ResponsiveData _dataOf(Size window) =>
     ResponsiveData.maybeFromSize(window, const ScalifyConfig())!;
 
 List<Widget> _boxes(int count) => [
-      for (var i = 0; i < count; i++)
-        SizedBox(key: Key('box $i'), width: 100, height: 20),
-    ];
+  for (var i = 0; i < count; i++)
+    SizedBox(key: Key('box $i'), width: 100, height: 20),
+];
 
 /// Where the boxes are.
 List<Offset> _offsets(WidgetTester tester, int count) => [
-      for (var i = 0; i < count; i++)
-        tester.getTopLeft(find.byKey(Key('box $i'))),
-    ];
+  for (var i = 0; i < count; i++) tester.getTopLeft(find.byKey(Key('box $i'))),
+];

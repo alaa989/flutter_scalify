@@ -71,8 +71,10 @@ class ResponsiveConstraints extends StatelessWidget {
     );
     if (scaleConstraints) {
       // Infinite stays infinite.
-      constraints *=
-          ScalifyProvider.of(context, aspect: ScalifyAspect.scale).scaleFactor;
+      constraints *= ScalifyProvider.of(
+        context,
+        aspect: ScalifyAspect.scale,
+      ).scaleFactor;
     }
 
     final box = ConstrainedBox(constraints: constraints, child: child);
@@ -81,11 +83,11 @@ class ResponsiveConstraints extends StatelessWidget {
   }
 
   BoxConstraints _constraintsOn(ScreenType type) => switch (type) {
-        ScreenType.watch || ScreenType.mobile => mobile,
-        ScreenType.tablet => tablet ?? mobile,
-        ScreenType.smallDesktop => smallDesktop ?? tablet ?? mobile,
-        ScreenType.desktop => desktop ?? smallDesktop ?? tablet ?? mobile,
-        ScreenType.largeDesktop =>
-          largeDesktop ?? desktop ?? smallDesktop ?? tablet ?? mobile,
-      };
+    ScreenType.watch || ScreenType.mobile => mobile,
+    ScreenType.tablet => tablet ?? mobile,
+    ScreenType.smallDesktop => smallDesktop ?? tablet ?? mobile,
+    ScreenType.desktop => desktop ?? smallDesktop ?? tablet ?? mobile,
+    ScreenType.largeDesktop =>
+      largeDesktop ?? desktop ?? smallDesktop ?? tablet ?? mobile,
+  };
 }

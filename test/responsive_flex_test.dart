@@ -113,8 +113,10 @@ void main() {
         await harness.pumpApp(ResponsiveFlex(children: _boxes(2)));
         final [first, second] = _rects(tester, 2);
         final isColumn = window == _phone;
-        expect(isColumn ? second.top : second.left,
-            isColumn ? first.bottom : first.right);
+        expect(
+          isColumn ? second.top : second.left,
+          isColumn ? first.bottom : first.right,
+        );
         expect(isColumn ? second.bottom : second.right, end);
       }
     });
@@ -222,10 +224,11 @@ void main() {
         ),
       );
       Future<List<int>> buildsAt(Size window) async {
-        final builds =
-            await RebuildCounter.during(() => harness.resize(window));
+        final builds = await RebuildCounter.during(
+          () => harness.resize(window),
+        );
         return [
-          for (final key in [plain, spaced, own]) builds.ofKey(key)
+          for (final key in [plain, spaced, own]) builds.ofKey(key),
         ];
       }
 
@@ -254,14 +257,15 @@ void main() {
 }
 
 List<Widget> _boxes(int count) => [
-      for (var i = 0; i < count; i++)
-        SizedBox(key: Key('box $i'), width: 100, height: 20),
-    ];
+  for (var i = 0; i < count; i++)
+    SizedBox(key: Key('box $i'), width: 100, height: 20),
+];
 
 Finder _box(int i) => find.byKey(Key('box $i'));
 
-List<Rect> _rects(WidgetTester tester, int count) =>
-    [for (var i = 0; i < count; i++) tester.getRect(_box(i))];
+List<Rect> _rects(WidgetTester tester, int count) => [
+  for (var i = 0; i < count; i++) tester.getRect(_box(i)),
+];
 
 /// Whether the second box is below the first one, and not beside it.
 bool _isColumn(WidgetTester tester) {
@@ -283,7 +287,7 @@ class _CounterState extends State<_Counter> {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-        onTap: () => setState(() => _taps++),
-        child: Text('$_taps tap'),
-      );
+    onTap: () => setState(() => _taps++),
+    child: Text('$_taps tap'),
+  );
 }

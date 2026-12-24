@@ -125,11 +125,8 @@ class _SlotImageBuilderState extends State<SlotImageBuilder> {
   }
 
   @override
-  Widget build(BuildContext context) => _Slot(
-        width: widget.width,
-        height: widget.height,
-        builder: _buildImage,
-      );
+  Widget build(BuildContext context) =>
+      _Slot(width: widget.width, height: widget.height, builder: _buildImage);
 }
 
 /// Gives something below a [SlotImageBuilder] the size that it wants to have, and not that of the
@@ -184,9 +181,9 @@ class _RenderSlot extends RenderConstrainedBox
 
   @override
   _Space get layoutInfo => (
-        constraints: _within(constraints),
-        dependsOnPicture: _answeredFor != null
-      );
+    constraints: _within(constraints),
+    dependsOnPicture: _answeredFor != null,
+  );
 
   BoxConstraints _within(BoxConstraints constraints) {
     var BoxConstraints(:minWidth, :minHeight) = additionalConstraints;
@@ -286,13 +283,12 @@ class _RenderSlot extends RenderConstrainedBox
   double? computeDryBaseline(
     BoxConstraints constraints,
     TextBaseline baseline,
-  ) =>
-      _answer(
-        child?.getDryBaseline(
-          _showsPicture ? _within(constraints) : constraints,
-          baseline,
-        ),
-      );
+  ) => _answer(
+    child?.getDryBaseline(
+      _showsPicture ? _within(constraints) : constraints,
+      baseline,
+    ),
+  );
 }
 
 /// The picture of [source], decoded with as many pixels as it takes to show it in [slot].
@@ -337,16 +333,16 @@ class SlotImage extends ImageProvider<SlotImageKey> {
     Future<ui.Codec> decodeForSlot(
       ui.ImmutableBuffer buffer, {
       ui.TargetImageSizeCallback? getTargetSize,
-    }) =>
-        decode(
-          buffer,
-          // A source that chooses a size itself, like a ResizeImage, keeps it.
-          getTargetSize: getTargetSize ??
-              (width, height) {
-                naturalWidth = width;
-                return _targetSize(width, height);
-              },
-        );
+    }) => decode(
+      buffer,
+      // A source that chooses a size itself, like a ResizeImage, keeps it.
+      getTargetSize:
+          getTargetSize ??
+          (width, height) {
+            naturalWidth = width;
+            return _targetSize(width, height);
+          },
+    );
 
     final decoded = source.loadImage(key.source, decodeForSlot);
     final completer = _NaturalSizeCompleter(
@@ -359,12 +355,11 @@ class SlotImage extends ImageProvider<SlotImageKey> {
     );
     // So that the next try reads it again. The cache may only get it after an error, so not
     // at once.
-    return completer
-      ..addEphemeralErrorListener(
-        (error, stackTrace) => scheduleMicrotask(
-          () => PaintingBinding.instance.imageCache.evict(key),
-        ),
-      );
+    return completer..addEphemeralErrorListener(
+      (error, stackTrace) => scheduleMicrotask(
+        () => PaintingBinding.instance.imageCache.evict(key),
+      ),
+    );
   }
 
   /// What Flutter returns for a source that only knows how pictures were loaded before
@@ -386,7 +381,8 @@ class SlotImage extends ImageProvider<SlotImageKey> {
 
     // How many pixels of the screen show one pixel of the picture, in the direction in which
     // these are more.
-    final share = pixelRatio *
+    final share =
+        pixelRatio *
         math.max(
           destination.width / source.width,
           destination.height / source.height,

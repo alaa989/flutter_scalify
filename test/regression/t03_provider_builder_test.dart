@@ -5,8 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/harness.dart';
 
 void main() {
-  testWidgets("T03 the provider's builder sees the configured design size",
-      (tester) async {
+  testWidgets("T03 the provider's builder sees the configured design size", (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(390, 844));
     late ResponsiveData inBuilder;
     late ResponsiveData onPage;

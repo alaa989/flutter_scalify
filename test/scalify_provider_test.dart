@@ -132,8 +132,9 @@ void main() {
       );
     });
 
-    testWidgets('maybeOf() is null, until the widget moves below one',
-        (tester) async {
+    testWidgets('maybeOf() is null, until the widget moves below one', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(390, 844));
       // They move without a new widget and without a state, so only what they
       // listened to can rebuild them.
@@ -172,8 +173,9 @@ void main() {
       'nothing': [],
     };
 
-    testWidgets('a listener hears its own aspects, and nothing else',
-        (tester) async {
+    testWidgets('a listener hears its own aspects, and nothing else', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(1280, 720));
       await harness.pumpApp(
         Column(
@@ -315,8 +317,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('a new size runs a builder only if it uses the size',
-        (tester) async {
+    testWidgets('a new size runs a builder only if it uses the size', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(1280, 720));
       final runs = <ScalifyAspect?, int>{};
       ScalifyProvider provider(List<ScalifyAspect?> aspects, Widget child) =>
@@ -335,10 +338,9 @@ void main() {
       await harness.pumpWidget(
         provider(
           const [],
-          provider(
-            const [ScalifyAspect.type],
-            provider(const [ScalifyAspect.size], const _Page()),
-          ),
+          provider(const [
+            ScalifyAspect.type,
+          ], provider(const [ScalifyAspect.size], const _Page())),
         ),
       );
       expect(runs, {null: 1, ScalifyAspect.type: 1, ScalifyAspect.size: 1});
@@ -351,8 +353,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('a new child, builder or config is used at once',
-        (tester) async {
+    testWidgets('a new child, builder or config is used at once', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(390, 844));
       Text text(String data) => Text(data, textDirection: TextDirection.ltr);
 
@@ -361,8 +364,10 @@ void main() {
       expect(find.text('second'), findsOneWidget);
       expect(find.text('first'), findsNothing);
 
-      TransitionBuilder prefix(String prefix) => (context, child) =>
-          text('$prefix ${(child! as Text).data} ${context.w(100).round()}');
+      TransitionBuilder prefix(String prefix) =>
+          (context, child) => text(
+            '$prefix ${(child! as Text).data} ${context.w(100).round()}',
+          );
       await harness.pumpWidget(
         ScalifyProvider(builder: prefix('a'), child: text('third')),
       );
@@ -382,8 +387,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('a config that is equal to the last one rebuilds nothing',
-        (tester) async {
+    testWidgets('a config that is equal to the last one rebuilds nothing', (
+      tester,
+    ) async {
       const config = ScalifyConfig(designWidth: 414, designHeight: 896);
       final harness = Harness(tester, size: const Size(390, 844));
       await harness.pumpApp(
@@ -399,15 +405,18 @@ void main() {
       expect(_current(tester), same(data));
     });
 
-    testWidgets('a section and a limiter pass on a new config at once',
-        (tester) async {
+    testWidgets('a section and a limiter pass on a new config at once', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(1280, 720));
       const inSection = _FontSize(key: Key('in a section'));
       const inLimiter = _FontSize(key: Key('in a limiter'));
       await harness.pumpApp(
         const Row(
           children: [
-            Expanded(child: ScalifySection(child: Align(child: inSection))),
+            Expanded(
+              child: ScalifySection(child: Align(child: inSection)),
+            ),
             Expanded(
               child: AppWidthLimiter(
                 maxWidth: 300,
@@ -418,9 +427,9 @@ void main() {
         ),
       );
       List<double> widths() => [
-            for (final widget in [inSection, inLimiter])
-              tester.getSize(find.byKey(widget.key!)).width,
-          ];
+        for (final widget in [inSection, inLimiter])
+          tester.getSize(find.byKey(widget.key!)).width,
+      ];
       expect(widths(), [closeTo(29.6, 0.1), closeTo(19.2, 0.1)]);
 
       // A new limit changes no scale, no size and no class.
@@ -439,8 +448,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('a window and a config that change together count once',
-        (tester) async {
+    testWidgets('a window and a config that change together count once', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(390, 844));
       final config = ValueNotifier(const ScalifyConfig());
       addTearDown(config.dispose);
@@ -469,8 +479,7 @@ const noAspect = <ScalifyAspect>{};
 ResponsiveData _dataOf(
   Size window, [
   ScalifyConfig config = const ScalifyConfig(),
-]) =>
-    ResponsiveData.maybeFromSize(window, config)!;
+]) => ResponsiveData.maybeFromSize(window, config)!;
 
 /// An equal config that is not the same object.
 ScalifyConfig _copy(ScalifyConfig config) => config.copyWith();

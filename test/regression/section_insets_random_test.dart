@@ -33,21 +33,22 @@ void main() {
   // as long as nothing sticks out of its box, no section may hear of its insets because
   // of its own size. So nothing may ever go in a circle here.
   for (var start = 0; start < _runs; start += 30) {
-    testWidgets(
-        'T22 lines in each other never go in circles '
+    testWidgets('T22 lines in each other never go in circles '
         '(${start + 1} to ${start + 30})', (tester) async {
       var checked = 0;
       for (var run = start + 1; run <= start + 30; run++) {
         checked += await _playLines(tester, run);
       }
-      expect(checked, greaterThan(250),
-          reason: 'too few sections were checked');
+      expect(
+        checked,
+        greaterThan(250),
+        reason: 'too few sections were checked',
+      );
     });
   }
 
   for (var start = 0; start < _runs; start += 30) {
-    testWidgets(
-        'T22 sections know their insets on random pages '
+    testWidgets('T22 sections know their insets on random pages '
         '(${start + 1} to ${start + 30})', (tester) async {
       var checked = 0, circles = 0;
       for (var run = start + 1; run <= start + 30; run++) {
@@ -55,8 +56,11 @@ void main() {
         checked += result.checked;
         circles += result.circles;
       }
-      expect(checked, greaterThan(1000),
-          reason: 'too few sections were checked');
+      expect(
+        checked,
+        greaterThan(1000),
+        reason: 'too few sections were checked',
+      );
       expect(circles, lessThan(checked / 50), reason: 'too many circles');
     });
   }
@@ -189,11 +193,7 @@ Future<int> _playLines(WidgetTester tester, int run) async {
 
 /// Compares every section with its place on the screen, and returns their number. If it
 /// is not [isExact], insets may be larger than they have to be, but not smaller.
-int _expectInsets(
-  WidgetTester tester,
-  String reason, {
-  required bool isExact,
-}) {
+int _expectInsets(WidgetTester tester, String reason, {required bool isExact}) {
   final window = tester.element(find.byType(Navigator));
   final screen = Offset.zero & MediaQuery.sizeOf(window);
   final marks = <_Mark, Rect>{
@@ -353,93 +353,94 @@ class _RandomPage {
     Widget loose(_Space space) => _loose(depth + 1, space);
     return switch (random.nextInt(10)) {
       0 => Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Only at the top, or it could be wider than the row.
-            if (depth == 0) SizedBox(width: _between(10, 90), child: next()),
-            for (var i = 0; i <= random.nextInt(3); i++)
-              Expanded(flex: 1 + random.nextInt(3), child: next()),
-          ],
-        ),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Only at the top, or it could be wider than the row.
+          if (depth == 0) SizedBox(width: _between(10, 90), child: next()),
+          for (var i = 0; i <= random.nextInt(3); i++)
+            Expanded(flex: 1 + random.nextInt(3), child: next()),
+        ],
+      ),
       1 => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (var i = 0; i <= random.nextInt(3); i++)
-              Expanded(flex: 1 + random.nextInt(3), child: next()),
-            if (depth == 0) SizedBox(height: _between(10, 90), child: next()),
-          ],
-        ),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i <= random.nextInt(3); i++)
+            Expanded(flex: 1 + random.nextInt(3), child: next()),
+          if (depth == 0) SizedBox(height: _between(10, 90), child: next()),
+        ],
+      ),
       2 => Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(
-            _between(0, 30),
-            _between(0, 30),
-            _between(0, 30),
-            _between(0, 30),
-          ),
-          child: next(),
+        padding: EdgeInsetsDirectional.fromSTEB(
+          _between(0, 30),
+          _between(0, 30),
+          _between(0, 30),
+          _between(0, 30),
         ),
+        child: next(),
+      ),
       3 => Stack(
-          fit: StackFit.expand,
-          clipBehavior: Clip.none,
-          children: [
-            next(),
-            // It may stick out of the stack.
-            Positioned(
-              left: _between(-20, 60),
-              top: _between(-20, 60),
-              width: _between(50, 200),
-              height: _between(50, 200),
-              child: next(),
-            ),
-            // As high as its content, like a sheet at the bottom, or like suggestions
-            // that hang below something.
-            Positioned(
-              left: _between(0, 60),
-              width: _between(50, 200),
-              bottom: random.nextBool() ? 0 : null,
-              child: _fixedWidth(space, loose),
-            ),
-          ],
-        ),
+        fit: StackFit.expand,
+        clipBehavior: Clip.none,
+        children: [
+          next(),
+          // It may stick out of the stack.
+          Positioned(
+            left: _between(-20, 60),
+            top: _between(-20, 60),
+            width: _between(50, 200),
+            height: _between(50, 200),
+            child: next(),
+          ),
+          // As high as its content, like a sheet at the bottom, or like suggestions
+          // that hang below something.
+          Positioned(
+            left: _between(0, 60),
+            width: _between(50, 200),
+            bottom: random.nextBool() ? 0 : null,
+            child: _fixedWidth(space, loose),
+          ),
+        ],
+      ),
       4 => Align(
-          alignment: Alignment(random.nextDouble() * 2 - 1, _between(-1, 1)),
-          child: loose(space),
-        ),
+        alignment: Alignment(random.nextDouble() * 2 - 1, _between(-1, 1)),
+        child: loose(space),
+      ),
       // Without `stretch`, only the width of the children is fixed.
       5 => Row(
-          children: [
-            for (var i = 0; i <= random.nextInt(3); i++)
-              Expanded(child: _fixedWidth(space, loose)),
-          ],
-        ),
+        children: [
+          for (var i = 0; i <= random.nextInt(3); i++)
+            Expanded(child: _fixedWidth(space, loose)),
+        ],
+      ),
       // As high as they like, from the top, in the middle or up from the bottom.
       6 => OverflowBox(
-          alignment: Alignment(0, _between(-1, 1)),
-          minHeight: 0,
-          maxHeight: double.infinity,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (var i = 0; i <= random.nextInt(3); i++) loose(space),
-              SizedBox(
-                height: _between(10, 60),
-                child: _fixedHeight(space, loose),
-              ),
-              SizedBox(
-                width: _between(20, 200),
-                height: _between(10, 60),
-                child: next(),
-              ),
-            ],
-          ),
-        ),
-      7 => _wrap(space, count: 1 + random.nextInt(5)),
-      8 => random.nextBool()
-          ? _line(space, isLoose: false)
-          : Align(
-              alignment: Alignment(_between(-1, 1), _between(-1, 1)),
-              child: _line(space, isLoose: true),
+        alignment: Alignment(0, _between(-1, 1)),
+        minHeight: 0,
+        maxHeight: double.infinity,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i <= random.nextInt(3); i++) loose(space),
+            SizedBox(
+              height: _between(10, 60),
+              child: _fixedHeight(space, loose),
             ),
+            SizedBox(
+              width: _between(20, 200),
+              height: _between(10, 60),
+              child: next(),
+            ),
+          ],
+        ),
+      ),
+      7 => _wrap(space, count: 1 + random.nextInt(5)),
+      8 =>
+        random.nextBool()
+            ? _line(space, isLoose: false)
+            : Align(
+                alignment: Alignment(_between(-1, 1), _between(-1, 1)),
+                child: _line(space, isLoose: true),
+              ),
       _ => _tight(depth, space),
     };
   }
@@ -460,17 +461,14 @@ class _RandomPage {
     Widget child(Widget Function(_Space space) content) => !isStretched
         ? content(around)
         : isRow
-            ? _fixedHeight(around, content)
-            : _fixedWidth(around, content);
+        ? _fixedHeight(around, content)
+        : _fixedWidth(around, content);
 
     final children = [
       for (var i = 0; i <= random.nextInt(3); i++)
         child(
-          (space) => _inLine(
-            direction,
-            space,
-            isKnownAcross: !isLoose || isStretched,
-          ),
+          (space) =>
+              _inLine(direction, space, isKnownAcross: !isLoose || isStretched),
         ),
     ];
     final area = _between(1000, 30000);
@@ -521,43 +519,39 @@ class _RandomPage {
 
   /// A child of a wrap, a row or a column in this [direction]. Its place across counts
   /// if its length along the line is fixed, or if it [isKnownAcross] anyway.
-  Widget _inLine(
-    Axis direction,
-    _Space space, {
-    required bool isKnownAcross,
-  }) =>
+  Widget _inLine(Axis direction, _Space space, {required bool isKnownAcross}) =>
       switch (random.nextInt(4)) {
         0 => SizedBox(
-            width: _between(20, 120),
-            child: isKnownAcross || direction == Axis.horizontal
-                ? _fixedWidth(space, _leaf)
-                : _leaf(space),
-          ),
+          width: _between(20, 120),
+          child: isKnownAcross || direction == Axis.horizontal
+              ? _fixedWidth(space, _leaf)
+              : _leaf(space),
+        ),
         1 => SizedBox(
-            height: _between(20, 120),
-            child: isKnownAcross || direction == Axis.vertical
-                ? _fixedHeight(space, _leaf)
-                : _leaf(space),
-          ),
+          height: _between(20, 120),
+          child: isKnownAcross || direction == Axis.vertical
+              ? _fixedHeight(space, _leaf)
+              : _leaf(space),
+        ),
         2 => SizedBox(
-            width: _between(20, 120),
-            height: _between(20, 120),
-            child: _fixed((space) => _tight(_maxDepth, space)),
-          ),
+          width: _between(20, 120),
+          height: _between(20, 120),
+          child: _fixed((space) => _tight(_maxDepth, space)),
+        ),
         _ => _leaf(space),
       };
 
   /// A section that is as large as its content.
   Widget _leaf(_Space space) => ScalifySection(
-        child: _probe(
-          space,
-          space,
-          _Reacting(
-            kind: random.nextInt(4),
-            size: Size(_between(10, 200), _between(10, 200)),
-          ),
-        ),
-      );
+    child: _probe(
+      space,
+      space,
+      _Reacting(
+        kind: random.nextInt(4),
+        size: Size(_between(10, 200), _between(10, 200)),
+      ),
+    ),
+  );
 
   /// A section or a limiter that can be as small as its content.
   Widget _loose(int depth, _Space space) {
@@ -577,11 +571,11 @@ class _RandomPage {
 
   /// A section or a limiter of a fixed size.
   Widget _tight(int depth, _Space space) => _part(
-        space,
-        (space) => depth < _maxDepth - 1 && random.nextBool()
-            ? _fixed((space) => _node(depth + 1, space))
-            : const SizedBox.expand(),
-      );
+    space,
+    (space) => depth < _maxDepth - 1 && random.nextBool()
+        ? _fixed((space) => _node(depth + 1, space))
+        : const SizedBox.expand(),
+  );
 
   Widget _part(_Space area, Widget Function(_Space space) child) {
     if (random.nextInt(4) != 0) {
@@ -635,16 +629,12 @@ class _RandomLines {
   /// this is. Among the other lines, this would be too rare.
   Widget _withCard(Axis direction) {
     final across = flipAxis(direction);
-    final card = _lineOf(
-      across,
-      [_box(direction, _between(60, 140), _section())],
-      _rest(across),
-    );
-    return _lineOf(
-      direction,
-      [_box(across, _between(100, 260), card)],
-      _rest(direction),
-    );
+    final card = _lineOf(across, [
+      _box(direction, _between(60, 140), _section()),
+    ], _rest(across));
+    return _lineOf(direction, [
+      _box(across, _between(100, 260), card),
+    ], _rest(direction));
   }
 
   Widget _box(Axis fixed, double size, Widget child) => fixed == Axis.horizontal
@@ -653,24 +643,24 @@ class _RandomLines {
 
   /// A text or a picture that takes what the others leave.
   Widget _rest(Axis direction) => Expanded(
-        child: random.nextBool()
-            ? _LikeText(direction: direction, area: _between(20, 400) * 99)
-            : AspectRatio(aspectRatio: _between(6, 20) / 10),
-      );
+    child: random.nextBool()
+        ? _LikeText(direction: direction, area: _between(20, 400) * 99)
+        : AspectRatio(aspectRatio: _between(6, 20) / 10),
+  );
 
   /// A row or a column with anything in it.
   Widget _line(Axis direction, int depth) => _lineOf(
-        direction,
-        [for (var i = 0; i <= random.nextInt(2); i++) _child(direction, depth)],
-        switch (random.nextInt(6)) {
-          < 4 => _rest(direction),
-          4 => _oneOf([
-              Expanded(child: _child(direction, depth)),
-              Flexible(child: _child(direction, depth)),
-            ]),
-          _ => null,
-        },
-      );
+    direction,
+    [for (var i = 0; i <= random.nextInt(2); i++) _child(direction, depth)],
+    switch (random.nextInt(6)) {
+      < 4 => _rest(direction),
+      4 => _oneOf([
+        Expanded(child: _child(direction, depth)),
+        Flexible(child: _child(direction, depth)),
+      ]),
+      _ => null,
+    },
+  );
 
   Widget _lineOf(Axis direction, List<Widget> children, Widget? flexible) {
     final isRow = direction == Axis.horizontal;
@@ -713,19 +703,19 @@ class _RandomLines {
       4 => _line(direction, depth + 1),
       5 => _wrap(depth + 1),
       6 => AppWidthLimiter(
-          maxWidth: _between(80, 600),
-          horizontalPadding: _between(0, 30),
+        maxWidth: _between(80, 600),
+        horizontalPadding: _between(0, 30),
+        child: _child(direction, depth + 1),
+      ),
+      7 => Padding(
+        padding: EdgeInsets.all(_between(0, 20)),
+        child: Align(
+          alignment: Alignment(_between(-1, 1), _between(-1, 1)),
+          widthFactor: random.nextBool() ? 1 : null,
+          heightFactor: random.nextBool() ? 1 : null,
           child: _child(direction, depth + 1),
         ),
-      7 => Padding(
-          padding: EdgeInsets.all(_between(0, 20)),
-          child: Align(
-            alignment: Alignment(_between(-1, 1), _between(-1, 1)),
-            widthFactor: random.nextBool() ? 1 : null,
-            heightFactor: random.nextBool() ? 1 : null,
-            child: _child(direction, depth + 1),
-          ),
-        ),
+      ),
       8 => _section(),
       _ => _fixOneSide(_section()),
     };
@@ -757,11 +747,11 @@ class _RandomLines {
   }
 
   Widget _section() => ScalifySection(
-        child: _Reacting(
-          kind: random.nextInt(5),
-          size: Size(_between(10, 200), _between(10, 200)),
-        ),
-      );
+    child: _Reacting(
+      kind: random.nextInt(5),
+      size: Size(_between(10, 200), _between(10, 200)),
+    ),
+  );
 }
 
 /// A box whose parent has fixed its width or its height.
@@ -804,13 +794,13 @@ class _LikeText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, constraints) {
-          final BoxConstraints(:maxWidth, :maxHeight) = constraints;
-          return direction == Axis.horizontal
-              ? SizedBox(width: maxWidth, height: area / max(1, maxWidth))
-              : SizedBox(width: area / max(1, maxHeight), height: maxHeight);
-        },
-      );
+    builder: (context, constraints) {
+      final BoxConstraints(:maxWidth, :maxHeight) = constraints;
+      return direction == Axis.horizontal
+          ? SizedBox(width: maxWidth, height: area / max(1, maxWidth))
+          : SizedBox(width: area / max(1, maxHeight), height: maxHeight);
+    },
+  );
 }
 
 /// Content that changes its size as soon as an inset reaches it.
@@ -832,21 +822,21 @@ class _Reacting extends StatelessWidget {
       1 => SizedBox.fromSize(size: isReached ? size / 3 : size),
       // Grows in the other direction.
       2 => SizedBox(
-          width: size.width + insets.vertical,
-          height: size.height + insets.horizontal,
-        ),
+        width: size.width + insets.vertical,
+        height: size.height + insets.horizontal,
+      ),
       // Takes all the width and gets higher the less it has, like text.
       4 => SafeArea(
-          child: _LikeText(
-            direction: Axis.horizontal,
-            area: size.width * size.height,
-          ),
+        child: _LikeText(
+          direction: Axis.horizontal,
+          area: size.width * size.height,
         ),
+      ),
       // Gets wider and lower, like text that has more space.
       _ => SizedBox(
-          width: isReached ? size.width * 2 : size.width,
-          height: isReached ? size.height / 2 : size.height,
-        ),
+        width: isReached ? size.width * 2 : size.width,
+        height: isReached ? size.height / 2 : size.height,
+      ),
     };
   }
 }

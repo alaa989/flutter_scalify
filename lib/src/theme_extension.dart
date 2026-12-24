@@ -160,8 +160,8 @@ class ScalifyTheme extends StatelessWidget {
     final design = made == null
         ? current
         : identical(made, outer?.scaled)
-            ? outer!.design
-            : made;
+        ? outer!.design
+        : made;
     final scaled = design.scale(context);
     return _ScaledTheme(
       design: design,

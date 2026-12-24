@@ -26,8 +26,9 @@ void main() {
       (ResponsiveTransitionType.fadeScale, 0.0, 0.95),
     ]) {
       for (final direction in TextDirection.values) {
-        testWidgets('${type.name} follows its curve once, ${direction.name}',
-            (tester) async {
+        testWidgets('${type.name} follows its curve once, ${direction.name}', (
+          tester,
+        ) async {
           const curve = Curves.easeIn;
           final harness = Harness(tester, size: _phone);
           await harness.setDirection(direction);
@@ -50,25 +51,30 @@ void main() {
             final progress = curve.transform(t);
             final box = tester.renderObject<RenderBox>(find.text(name));
             final center = box.localToGlobal(box.size.center(Offset.zero));
-            final width = box.localToGlobal(box.size.topRight(Offset.zero)).dx -
+            final width =
+                box.localToGlobal(box.size.topRight(Offset.zero)).dx -
                 box.localToGlobal(Offset.zero).dx;
             final reason = '$name at $t';
             expect(
-                _opacityOf(tester, name), closeTo(fades ? progress : 1, 0.001),
-                reason: reason);
+              _opacityOf(tester, name),
+              closeTo(fades ? progress : 1, 0.001),
+              reason: reason,
+            );
             expect(
               center.dx,
               closeTo(
-                  _tablet.width / 2 +
-                      sign * slide * _Layout.size.width * (1 - progress),
-                  0.001),
+                _tablet.width / 2 +
+                    sign * slide * _Layout.size.width * (1 - progress),
+                0.001,
+              ),
               reason: reason,
             );
             expect(
               width,
               closeTo(
-                  _Layout.size.width * (smallest + (1 - smallest) * progress),
-                  0.001),
+                _Layout.size.width * (smallest + (1 - smallest) * progress),
+                0.001,
+              ),
               reason: reason,
             );
           }
@@ -115,35 +121,40 @@ void main() {
       expect(animations, hasLength(2));
     });
 
-    testWidgets('a layoutBuilder of its own gets the shown one and the others',
-        (tester) async {
-      final harness = Harness(tester, size: _phone);
-      final previous = <int>[];
-      await harness.pumpApp(
-        AnimatedResponsiveTransition(
-          duration: _duration,
-          layoutBuilder: (current, others) {
-            previous.add(others.length);
-            return Column(children: [current!, ...others]);
-          },
-          mobile: const _Layout('small'),
-          tablet: const _Layout('large'),
-        ),
-      );
-      expect(previous, everyElement(0));
-      await harness.resize(_tablet);
-      expect(previous.last, 1);
-      expect(tester.getTopLeft(find.text('large')).dy, 0);
-      expect(tester.getTopLeft(find.text('small')).dy, _Layout.size.height);
-      await tester.pumpAndSettle();
-      expect(previous.last, 0);
-    });
+    testWidgets(
+      'a layoutBuilder of its own gets the shown one and the others',
+      (tester) async {
+        final harness = Harness(tester, size: _phone);
+        final previous = <int>[];
+        await harness.pumpApp(
+          AnimatedResponsiveTransition(
+            duration: _duration,
+            layoutBuilder: (current, others) {
+              previous.add(others.length);
+              return Column(children: [current!, ...others]);
+            },
+            mobile: const _Layout('small'),
+            tablet: const _Layout('large'),
+          ),
+        );
+        expect(previous, everyElement(0));
+        await harness.resize(_tablet);
+        expect(previous.last, 1);
+        expect(tester.getTopLeft(find.text('large')).dy, 0);
+        expect(tester.getTopLeft(find.text('small')).dy, _Layout.size.height);
+        await tester.pumpAndSettle();
+        expect(previous.last, 0);
+      },
+    );
 
-    testWidgets('a new duration and curve count from the next transition on',
-        (tester) async {
+    testWidgets('a new duration and curve count from the next transition on', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _phone);
-      final settings =
-          ValueNotifier<(Duration, Curve)>((_duration, Curves.linear));
+      final settings = ValueNotifier<(Duration, Curve)>((
+        _duration,
+        Curves.linear,
+      ));
       addTearDown(settings.dispose);
       await harness.pumpApp(
         ValueListenableBuilder(
@@ -160,16 +171,21 @@ void main() {
       await tester.pump();
       await harness.resize(_tablet);
       await tester.pump(_duration);
-      expect(_opacityOf(tester, 'large'),
-          closeTo(Curves.easeIn.transform(0.5), 0.001));
-      expect(_opacityOf(tester, 'small'),
-          closeTo(Curves.easeIn.transform(0.5), 0.001));
+      expect(
+        _opacityOf(tester, 'large'),
+        closeTo(Curves.easeIn.transform(0.5), 0.001),
+      );
+      expect(
+        _opacityOf(tester, 'small'),
+        closeTo(Curves.easeIn.transform(0.5), 0.001),
+      );
       await tester.pumpAndSettle();
       expect(find.text('small'), findsNothing);
     });
 
-    testWidgets('without a duration, the other widget is there at once',
-        (tester) async {
+    testWidgets('without a duration, the other widget is there at once', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _phone);
       await harness.pumpApp(
         const AnimatedResponsiveTransition(
@@ -239,8 +255,9 @@ void main() {
       expect(tester.hasRunningAnimations, isTrue);
     });
 
-    testWidgets('when two classes have a widget with the same key',
-        (tester) async {
+    testWidgets('when two classes have a widget with the same key', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _phone);
       final key = GlobalKey();
       await harness.pumpApp(
@@ -257,8 +274,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('and nothing is built while the class stays the same',
-        (tester) async {
+    testWidgets('and nothing is built while the class stays the same', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _phone);
       await harness.pumpApp(
         const AnimatedResponsiveTransition(
@@ -296,8 +314,9 @@ void main() {
       }
     });
 
-    testWidgets('when a class that shares its widget gets a new one',
-        (tester) async {
+    testWidgets('when a class that shares its widget gets a new one', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _phone);
       final label = ValueNotifier('card');
       addTearDown(label.dispose);
@@ -339,8 +358,9 @@ void main() {
       expect(find.text('large one'), findsNothing);
     });
 
-    testWidgets('at the start, also if the window has no size yet',
-        (tester) async {
+    testWidgets('at the start, also if the window has no size yet', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: Size.zero);
       await harness.pumpApp(
         const AnimatedResponsiveTransition(
@@ -364,111 +384,117 @@ void main() {
     });
   });
 
-  testWidgets('T31 on the way back, the widget that is still there comes back',
-      (tester) async {
-    final harness = Harness(tester, size: _phone);
-    await harness.pumpApp(
-      const AnimatedResponsiveTransition(
-        duration: _duration,
-        curve: Curves.linear,
-        mobile: _Counter('small'),
-        tablet: _Counter('large'),
-      ),
-    );
-    final small = _stateOf(tester, 'small')..add();
-    await harness.resize(_tablet);
-    await tester.pump(_duration ~/ 4);
-    final large = _stateOf(tester, 'large')..add();
-    expect(_opacityOf(tester, 'small 1'), closeTo(0.75, 0.001));
+  testWidgets(
+    'T31 on the way back, the widget that is still there comes back',
+    (tester) async {
+      final harness = Harness(tester, size: _phone);
+      await harness.pumpApp(
+        const AnimatedResponsiveTransition(
+          duration: _duration,
+          curve: Curves.linear,
+          mobile: _Counter('small'),
+          tablet: _Counter('large'),
+        ),
+      );
+      final small = _stateOf(tester, 'small')..add();
+      await harness.resize(_tablet);
+      await tester.pump(_duration ~/ 4);
+      final large = _stateOf(tester, 'large')..add();
+      expect(_opacityOf(tester, 'small 1'), closeTo(0.75, 0.001));
 
-    // Never two of the same, and no jump in what is drawn.
-    await harness.resize(_phone);
-    expect(find.text('small 1'), findsOneWidget);
-    expect(_stateOf(tester, 'small'), same(small));
-    expect(_opacityOf(tester, 'small 1'), closeTo(0.75, 0.001));
-    expect(_opacityOf(tester, 'large 1'), closeTo(0.25, 0.001));
-    await tester.pump(_duration ~/ 8);
-    expect(_opacityOf(tester, 'small 1'), closeTo(0.875, 0.001));
-    expect(_opacityOf(tester, 'large 1'), closeTo(0.125, 0.001));
+      // Never two of the same, and no jump in what is drawn.
+      await harness.resize(_phone);
+      expect(find.text('small 1'), findsOneWidget);
+      expect(_stateOf(tester, 'small'), same(small));
+      expect(_opacityOf(tester, 'small 1'), closeTo(0.75, 0.001));
+      expect(_opacityOf(tester, 'large 1'), closeTo(0.25, 0.001));
+      await tester.pump(_duration ~/ 8);
+      expect(_opacityOf(tester, 'small 1'), closeTo(0.875, 0.001));
+      expect(_opacityOf(tester, 'large 1'), closeTo(0.125, 0.001));
 
-    await harness.resize(_tablet);
-    expect(_stateOf(tester, 'large'), same(large));
-    expect(_stateOf(tester, 'small'), same(small));
-    await tester.pumpAndSettle();
-    expect(_stateOf(tester, 'large'), same(large));
-    expect(find.text('large 1'), findsOneWidget);
-    expect(find.textContaining('small'), findsNothing);
-    expect(small.mounted, isFalse);
-  });
+      await harness.resize(_tablet);
+      expect(_stateOf(tester, 'large'), same(large));
+      expect(_stateOf(tester, 'small'), same(small));
+      await tester.pumpAndSettle();
+      expect(_stateOf(tester, 'large'), same(large));
+      expect(find.text('large 1'), findsOneWidget);
+      expect(find.textContaining('small'), findsNothing);
+      expect(small.mounted, isFalse);
+    },
+  );
 
   for (final hasKey in [false, true]) {
     testWidgets(
-        'T31 never two of the same, also if the widgets change in the middle'
-        '${hasKey ? ', with a global key' : ''}', (tester) async {
-      final harness = Harness(tester, size: _phone);
-      final x = _Counter('x', key: hasKey ? GlobalKey() : null);
-      const other = _Counter('other');
-      // From where to where the window goes, and what the two classes have before and then.
-      for (final (from, to, before, after) in <(
-        Size,
-        Size,
-        (Widget, Widget?),
-        (Widget, Widget?),
-      )>[
-        (_phone, _tablet, (x, other), (x, x)),
-        (_phone, _tablet, (other, x), (x, x)),
-        (_phone, _tablet, (other, x), (x, null)),
-        (_tablet, _phone, (other, x), (x, null)),
-        (_tablet, _phone, (other, x), (x, x)),
-        (_tablet, _phone, (x, other), (other, x)),
-      ]) {
-        final widgets = ValueNotifier(before);
-        await harness.resize(from);
-        await harness.pumpApp(
-          ValueListenableBuilder(
-            key: UniqueKey(),
-            valueListenable: widgets,
-            builder: (context, value, child) => AnimatedResponsiveTransition(
-              duration: _duration,
-              mobile: value.$1,
-              tablet: value.$2,
+      'T31 never two of the same, also if the widgets change in the middle'
+      '${hasKey ? ', with a global key' : ''}',
+      (tester) async {
+        final harness = Harness(tester, size: _phone);
+        final x = _Counter('x', key: hasKey ? GlobalKey() : null);
+        const other = _Counter('other');
+        // From where to where the window goes, and what the two classes have before and then.
+        for (final (from, to, before, after)
+            in <(Size, Size, (Widget, Widget?), (Widget, Widget?))>[
+              (_phone, _tablet, (x, other), (x, x)),
+              (_phone, _tablet, (other, x), (x, x)),
+              (_phone, _tablet, (other, x), (x, null)),
+              (_tablet, _phone, (other, x), (x, null)),
+              (_tablet, _phone, (other, x), (x, x)),
+              (_tablet, _phone, (x, other), (other, x)),
+            ]) {
+          final widgets = ValueNotifier(before);
+          await harness.resize(from);
+          await harness.pumpApp(
+            ValueListenableBuilder(
+              key: UniqueKey(),
+              valueListenable: widgets,
+              builder: (context, value, child) => AnimatedResponsiveTransition(
+                duration: _duration,
+                mobile: value.$1,
+                tablet: value.$2,
+              ),
             ),
-          ),
-        );
-        await harness.resize(to);
-        await tester.pump(_duration ~/ 4);
-        final states = {
-          for (final state
-              in tester.stateList<_CounterState>(find.byType(_Counter)))
-            state.widget.name: state,
-        };
-        widgets.value = after;
-        await tester.pump();
-        harness.expectNoLayoutErrors();
-        final reason = '$from to $to, $before, then $after';
-        final shown = to == _phone ? after.$1 : after.$2 ?? after.$1;
-        final names = [
-          for (final counter
-              in tester.widgetList<_Counter>(find.byType(_Counter)))
-            counter.name,
-        ];
-        expect(names.toSet(), hasLength(names.length), reason: reason);
-        expect(names, contains((shown as _Counter).name), reason: reason);
-        // It was there already, so it goes on as it was.
-        expect(_stateOf(tester, shown.name), same(states[shown.name]),
-            reason: reason);
-        await tester.pumpAndSettle();
-        expect(find.byType(_Counter), findsOneWidget, reason: reason);
-        expect(_stateOf(tester, shown.name).mounted, isTrue);
-        harness.expectNoLayoutErrors();
-        await harness.pumpApp(const SizedBox());
-        widgets.dispose();
-      }
-    });
+          );
+          await harness.resize(to);
+          await tester.pump(_duration ~/ 4);
+          final states = {
+            for (final state in tester.stateList<_CounterState>(
+              find.byType(_Counter),
+            ))
+              state.widget.name: state,
+          };
+          widgets.value = after;
+          await tester.pump();
+          harness.expectNoLayoutErrors();
+          final reason = '$from to $to, $before, then $after';
+          final shown = to == _phone ? after.$1 : after.$2 ?? after.$1;
+          final names = [
+            for (final counter in tester.widgetList<_Counter>(
+              find.byType(_Counter),
+            ))
+              counter.name,
+          ];
+          expect(names.toSet(), hasLength(names.length), reason: reason);
+          expect(names, contains((shown as _Counter).name), reason: reason);
+          // It was there already, so it goes on as it was.
+          expect(
+            _stateOf(tester, shown.name),
+            same(states[shown.name]),
+            reason: reason,
+          );
+          await tester.pumpAndSettle();
+          expect(find.byType(_Counter), findsOneWidget, reason: reason);
+          expect(_stateOf(tester, shown.name).mounted, isTrue);
+          harness.expectNoLayoutErrors();
+          await harness.pumpApp(const SizedBox());
+          widgets.dispose();
+        }
+      },
+    );
   }
 
-  testWidgets('T31 a widget that is still there never starts again elsewhere',
-      (tester) async {
+  testWidgets('T31 a widget that is still there never starts again elsewhere', (
+    tester,
+  ) async {
     // The shown one moves to the class of the one that is leaving, and gets a successor.
     final harness = Harness(tester, size: _phone);
     final isNext = ValueNotifier(false);
@@ -496,8 +522,9 @@ void main() {
     expect(find.text('y 0'), findsOneWidget);
   });
 
-  testWidgets('T31 also if the class of the window changes in the same frame',
-      (tester) async {
+  testWidgets('T31 also if the class of the window changes in the same frame', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: _phone);
     final isNext = ValueNotifier(false);
     addTearDown(isNext.dispose);
@@ -558,8 +585,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T31 a widget whose class has none any more still goes slowly',
-      (tester) async {
+  testWidgets('T31 a widget whose class has none any more still goes slowly', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: _tablet);
     final hasLarge = ValueNotifier(true);
     addTearDown(hasLarge.dispose);
@@ -584,8 +612,9 @@ void main() {
     expect(find.text('large'), findsNothing);
   });
 
-  testWidgets('T31 a widget that leaves still shows what is new',
-      (tester) async {
+  testWidgets('T31 a widget that leaves still shows what is new', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: _phone);
     final label = ValueNotifier('one');
     addTearDown(label.dispose);
@@ -607,8 +636,9 @@ void main() {
     expect(find.text('small two'), findsNothing);
   });
 
-  testWidgets('T31 through all classes in one go, and gone in between',
-      (tester) async {
+  testWidgets('T31 through all classes in one go, and gone in between', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: _phone);
     final isThere = ValueNotifier(true);
     addTearDown(isThere.dispose);
@@ -703,16 +733,15 @@ class _Layout extends StatelessWidget {
   final String name;
 
   @override
-  Widget build(BuildContext context) => SizedBox.fromSize(
-        size: size,
-        child: Text(name),
-      );
+  Widget build(BuildContext context) =>
+      SizedBox.fromSize(size: size, child: Text(name));
 }
 
 _CounterState _stateOf(WidgetTester tester, String name) =>
     tester.state<_CounterState>(
       find.byWidgetPredicate(
-          (widget) => widget is _Counter && widget.name == name),
+        (widget) => widget is _Counter && widget.name == name,
+      ),
     );
 
 /// Remembers something, like a page.

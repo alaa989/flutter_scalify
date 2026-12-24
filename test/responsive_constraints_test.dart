@@ -122,13 +122,16 @@ void main() {
       expect(tester.getSize(_find), _phone);
     });
 
-    testWidgets('scaleConstraints multiplies values by scale factor',
-        (tester) async {
+    testWidgets('scaleConstraints multiplies values by scale factor', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _phone);
       for (final (_, window) in _windows) {
         await harness.resize(window);
-        final data =
-            ResponsiveData.maybeFromSize(window, const ScalifyConfig())!;
+        final data = ResponsiveData.maybeFromSize(
+          window,
+          const ScalifyConfig(),
+        )!;
         final scale = data.scaleFactor;
         expect(scale, isNot(closeTo(1, 0.1)));
         for (final (child, size) in const [
@@ -193,8 +196,8 @@ void main() {
       for (var set = 0; set < 1 << 4; set++) {
         BoxConstraints? given(int type) =>
             type > 0 && set & (1 << (type - 1)) == 0
-                ? null
-                : BoxConstraints.tight(Size(100.0 + 10 * type, 50));
+            ? null
+            : BoxConstraints.tight(Size(100.0 + 10 * type, 50));
         await harness.pumpApp(
           Align(
             child: ResponsiveConstraints(
@@ -236,10 +239,7 @@ void main() {
         ),
         config: const ScalifyConfig(watch: ScalifyWatchConfig()),
       );
-      expect(
-        tester.element(_find).responsiveData.screenType,
-        ScreenType.watch,
-      );
+      expect(tester.element(_find).responsiveData.screenType, ScreenType.watch);
       expect(
         tester.getSize(_find),
         within<Size>(distance: 0.001, from: const Size(110, 55)),
@@ -247,8 +247,9 @@ void main() {
     });
 
     for (final direction in TextDirection.values) {
-      testWidgets('in a section it follows the section, $direction',
-          (tester) async {
+      testWidgets('in a section it follows the section, $direction', (
+        tester,
+      ) async {
         final harness = Harness(tester, size: const Size(1280, 720));
         await harness.setDirection(direction);
         await harness.pumpApp(
@@ -270,8 +271,10 @@ void main() {
         );
         // A phone at 0.8, although the window is a desktop at 1.288.
         final rect = tester.getRect(_find);
-        expect(rect.size,
-            within<Size>(distance: 0.001, from: const Size(160, 80)));
+        expect(
+          rect.size,
+          within<Size>(distance: 0.001, from: const Size(160, 80)),
+        );
         expect(
           direction == TextDirection.ltr ? rect.left : 1280 - rect.right,
           0,
@@ -305,8 +308,9 @@ void main() {
         (Size(1350, 1000), 0, 1), // Another scale.
         (Size(1150, 1000), 1, 1), // Another class.
       ]) {
-        final builds =
-            await RebuildCounter.during(() => harness.resize(window));
+        final builds = await RebuildCounter.during(
+          () => harness.resize(window),
+        );
         expect(builds.ofKey(plain), plainBuilds, reason: '$window');
         expect(builds.ofKey(scaled), scaledBuilds, reason: '$window');
       }

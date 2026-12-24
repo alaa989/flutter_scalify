@@ -22,12 +22,11 @@ const _firstRun = 0;
 void main() {
   setUpAll(() => loadRoboto('Real'));
 
-  testWidgets('F54 a text that shrinks is as large as a plain Text can be',
-      (tester) async {
+  testWidgets('F54 a text that shrinks is as large as a plain Text can be', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(800, 600));
-    addTearDown(
-      tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
-    );
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     // How often a text had its own size, had to shrink, and didn't fit at all.
     var full = 0, smaller = 0, tooLong = 0;
     for (var run = _firstRun; run < _firstRun + _runs; run++) {
@@ -53,8 +52,9 @@ void main() {
       );
       harness.expectNoLayoutErrors();
       final drawn = _paragraphIn(tester, const Key('text'));
-      final fitting = setup.sizes
-          .where((size) => setup.fits(_paragraphIn(tester, ValueKey(size))));
+      final fitting = setup.sizes.where(
+        (size) => setup.fits(_paragraphIn(tester, ValueKey(size))),
+      );
       final expected = fitting.firstOrNull ?? setup.sizes.last;
       expect(
         drawn.text.style!.fontSize,
@@ -96,8 +96,11 @@ void main() {
     }
     // All three really happen.
     for (final count in [full, smaller, tooLong]) {
-      expect(count, greaterThan(_runs ~/ 10),
-          reason: '$full $smaller $tooLong');
+      expect(
+        count,
+        greaterThan(_runs ~/ 10),
+        reason: '$full $smaller $tooLong',
+      );
     }
   });
 }
@@ -113,8 +116,9 @@ class _Setup {
     final separators = random.nextInt(5) == 0 ? [' ', '\n'] : [' '];
     for (var i = random.nextInt(12); i >= 0; i--) {
       for (final part in _of(_words)) {
-        _parts
-            .add(TextRange(start: text.length, end: text.length + part.length));
+        _parts.add(
+          TextRange(start: text.length, end: text.length + part.length),
+        );
         text += part;
       }
       if (i > 0) text += _of(separators);
@@ -156,8 +160,8 @@ class _Setup {
   // --- What is around it ---
 
   late final width = 1 + random.nextInt(4000) / 10;
-  late final height =
-      _of([double.infinity, 5 + random.nextInt(1500) / 10]).toDouble();
+  late final height = _of([double.infinity, 5 + random.nextInt(1500) / 10])
+      .toDouble();
   late final ambientSoftWrap = random.nextInt(5) != 0;
   late final ambientMaxLines = _of(const [null, null, null, null, 2]);
   late final heightBehavior = _of(const [
@@ -211,57 +215,58 @@ class _Setup {
 
   /// Every text gets the same width. Only the first one has the limited height too.
   Widget around(List<Widget> texts) => Builder(
-        key: UniqueKey(),
-        builder: (context) => MediaQuery(
-          data: MediaQuery.of(context).applyTextStyleOverrides(
-            lineHeightScaleFactorOverride: spacing?.line,
-            letterSpacingOverride: spacing?.letter,
-            wordSpacingOverride: spacing?.word,
-            paragraphSpacingOverride: null,
-          ),
-          child: Localizations.override(
-            context: context,
-            locale: locale,
-            child: DefaultTextStyle(
-              style: const TextStyle(fontSize: 11),
-              softWrap: ambientSoftWrap,
-              maxLines: ambientMaxLines,
-              textHeightBehavior: heightBehavior,
-              child: Stack(
-                children: [
-                  for (final (i, text) in texts.indexed)
-                    Positioned(
-                      left: 0,
-                      top: 0,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: width,
-                          maxHeight: i == 0 ? height : double.infinity,
-                        ),
-                        child: text,
-                      ),
+    key: UniqueKey(),
+    builder: (context) => MediaQuery(
+      data: MediaQuery.of(context).applyTextStyleOverrides(
+        lineHeightScaleFactorOverride: spacing?.line,
+        letterSpacingOverride: spacing?.letter,
+        wordSpacingOverride: spacing?.word,
+        paragraphSpacingOverride: null,
+      ),
+      child: Localizations.override(
+        context: context,
+        locale: locale,
+        child: DefaultTextStyle(
+          style: const TextStyle(fontSize: 11),
+          softWrap: ambientSoftWrap,
+          maxLines: ambientMaxLines,
+          textHeightBehavior: heightBehavior,
+          child: Stack(
+            children: [
+              for (final (i, text) in texts.indexed)
+                Positioned(
+                  left: 0,
+                  top: 0,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: width,
+                      maxHeight: i == 0 ? height : double.infinity,
                     ),
-                ],
-              ),
-            ),
+                    child: text,
+                  ),
+                ),
+            ],
           ),
         ),
-      );
+      ),
+    ),
+  );
 
   Widget plainText(double size, {Key? key, int? dotsAfter}) => Text(
-        key: key ?? ValueKey(size),
-        text,
-        style: style.copyWith(fontSize: size),
-        maxLines: dotsAfter ?? maxLines,
-        // With dots and without a limit, a Text stops after the first line. To see how
-        // high the text gets, it has to go on.
-        overflow: overflow == TextOverflow.ellipsis &&
-                dotsAfter == null &&
-                effectiveMaxLines == null &&
-                ambientSoftWrap
-            ? TextOverflow.clip
-            : overflow,
-      );
+    key: key ?? ValueKey(size),
+    text,
+    style: style.copyWith(fontSize: size),
+    maxLines: dotsAfter ?? maxLines,
+    // With dots and without a limit, a Text stops after the first line. To see how
+    // high the text gets, it has to go on.
+    overflow:
+        overflow == TextOverflow.ellipsis &&
+            dotsAfter == null &&
+            effectiveMaxLines == null &&
+            ambientSoftWrap
+        ? TextOverflow.clip
+        : overflow,
+  );
 
   /// Whether all of a drawn text can be seen, without a word that is broken.
   bool fits(RenderParagraph paragraph) =>
@@ -297,18 +302,18 @@ class _Setup {
 
   @override
   String toString() => {
-        'text': text,
-        'style': style,
-        'sizes': '${sizes.first} to ${sizes.last}, step $step',
-        'space': '$width×$height',
-        'maxLines': '$maxLines in $ambientMaxLines',
-        'overflow': overflow,
-        'softWrap': ambientSoftWrap,
-        'scaler': scaler,
-        'bold': isBold,
-        'direction': direction,
-        'locale': locale,
-        'heightBehavior': heightBehavior,
-        'spacing': spacing,
-      }.toString();
+    'text': text,
+    'style': style,
+    'sizes': '${sizes.first} to ${sizes.last}, step $step',
+    'space': '$width×$height',
+    'maxLines': '$maxLines in $ambientMaxLines',
+    'overflow': overflow,
+    'softWrap': ambientSoftWrap,
+    'scaler': scaler,
+    'bold': isBold,
+    'direction': direction,
+    'locale': locale,
+    'heightBehavior': heightBehavior,
+    'spacing': spacing,
+  }.toString();
 }

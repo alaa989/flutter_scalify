@@ -19,8 +19,9 @@ void main() {
   };
 
   for (final MapEntry(key: name, value: widget) in nested.entries) {
-    testWidgets('T04 16.fz outside $name keeps its value while that exists',
-        (tester) async {
+    testWidgets('T04 16.fz outside $name keeps its value while that exists', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(390, 844));
       await harness.pumpApp(_Page(nested: widget));
       final page = tester.state<_PageState>(find.byType(_Page));
@@ -37,8 +38,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('T04 16.fz outside $name keeps its value after that is gone',
-        (tester) async {
+    testWidgets('T04 16.fz outside $name keeps its value after that is gone', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(390, 844));
       await harness.pumpApp(_Page(nested: widget));
       final page = tester.state<_PageState>(find.byType(_Page));
@@ -54,14 +56,14 @@ void main() {
 }
 
 Map<String, double> _sizesOutside(Harness harness) => {
-      'text on the page': harness.fontSizeOf(find.text('Outside')),
-      '16.fz without a context': 16.fz,
-    };
+  'text on the page': harness.fontSizeOf(find.text('Outside')),
+  '16.fz without a context': 16.fz,
+};
 
 Map<String, Matcher> _both(double size) => {
-      'text on the page': closeTo(size, 0.1),
-      '16.fz without a context': closeTo(size, 0.1),
-    };
+  'text on the page': closeTo(size, 0.1),
+  '16.fz without a context': closeTo(size, 0.1),
+};
 
 class _Page extends StatefulWidget {
   const _Page({required this.nested});

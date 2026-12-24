@@ -101,8 +101,10 @@ class ScalifyProvider extends StatefulWidget {
     this.child,
     this.builder,
     this.config = const ScalifyConfig(),
-  }) : assert(child != null || builder != null,
-            'Either child or builder must be provided');
+  }) : assert(
+         child != null || builder != null,
+         'Either child or builder must be provided',
+       );
 
   /// The data of the nearest provider above [context].
   ///
@@ -187,7 +189,8 @@ class _ScalifyProviderState extends State<ScalifyProvider>
     if (data != null) {
       _window = window;
     } else {
-      data = ResponsiveData.maybeFromSize(_window ?? Size.zero, config) ??
+      data =
+          ResponsiveData.maybeFromSize(_window ?? Size.zero, config) ??
           ResponsiveData.atDesignSize(config);
     }
 

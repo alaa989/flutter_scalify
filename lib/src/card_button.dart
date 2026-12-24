@@ -53,46 +53,44 @@ class _CardButtonState extends State<CardButton> {
 
   @override
   Widget build(BuildContext context) => _ButtonSemantics(
+    onTap: _tap,
+    label: widget.label,
+    textDirection: Directionality.of(context),
+    child: FocusableActionDetector(
+      focusNode: _focusNode,
+      actions: _actions,
+      mouseCursor: SystemMouseCursors.click,
+      onShowFocusHighlight: (isShown) => setState(() => _showsFocus = isShown),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
         onTap: _tap,
-        label: widget.label,
-        textDirection: Directionality.of(context),
-        child: FocusableActionDetector(
-          focusNode: _focusNode,
-          actions: _actions,
-          mouseCursor: SystemMouseCursors.click,
-          onShowFocusHighlight: (isShown) =>
-              setState(() => _showsFocus = isShown),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            excludeFromSemantics: true,
-            onTap: _tap,
-            child: ConstrainedBox(
-              constraints:
-                  const BoxConstraints(minHeight: CardButton.minHeight),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  DecoratedBox(
-                    position: DecorationPosition.foreground,
-                    decoration: BoxDecoration(
-                      border: _showsFocus ? widget.focusBorder : null,
-                    ),
-                    child: widget.child,
-                  ),
-                ],
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: CardButton.minHeight),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: BoxDecoration(
+                  border: _showsFocus ? widget.focusBorder : null,
+                ),
+                child: widget.child,
               ),
-            ),
+            ],
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 /// Leaves a key alone that was meant for something inside the button, like a text field.
 class _ButtonAction<T extends Intent> extends CallbackAction<T> {
   _ButtonAction(this._focusNode, VoidCallback onTap)
-      : super(onInvoke: (_) => onTap());
+    : super(onInvoke: (_) => onTap());
 
   final FocusNode _focusNode;
 
@@ -125,8 +123,7 @@ class _ButtonSemantics extends SingleChildRenderObjectWidget {
   void updateRenderObject(
     BuildContext context,
     _RenderButtonSemantics renderObject,
-  ) =>
-      renderObject.update(onTap, label, textDirection);
+  ) => renderObject.update(onTap, label, textDirection);
 }
 
 class _RenderButtonSemantics extends RenderProxyBox {

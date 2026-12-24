@@ -51,20 +51,23 @@ void main() {
     final without = await binding.countIn(tester);
 
     Widget build(int i) => ScalifyDebugOverlay(
-          child: ResponsiveNavigation(
-            destinations: destinations,
-            selectedIndex: i % 2,
-            onChanged: (_) {},
-            body: AnimatedResponsiveTransition(
-              mobile: Text('small $i'),
-              tablet: Text('large $i'),
-            ),
-          ),
-        );
+      child: ResponsiveNavigation(
+        destinations: destinations,
+        selectedIndex: i % 2,
+        onChanged: (_) {},
+        body: AnimatedResponsiveTransition(
+          mobile: Text('small $i'),
+          tablet: Text('large $i'),
+        ),
+      ),
+    );
     page.value = build(0);
     final once = await binding.countIn(tester);
-    expect(once, without + 2,
-        reason: 'one of the navigation, one of the panel');
+    expect(
+      once,
+      without + 2,
+      reason: 'one of the navigation, one of the panel',
+    );
 
     for (var i = 1; i <= 60; i++) {
       page.value = build(i);

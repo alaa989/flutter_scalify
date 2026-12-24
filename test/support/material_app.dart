@@ -22,10 +22,10 @@ AppShell materialApp({
   bool hasEndDrawer = false,
 }) {
   ThemeData theme(Brightness brightness) => ThemeData(
-        brightness: brightness,
-        platform: platform,
-        useMaterial3: useMaterial3,
-      );
+    brightness: brightness,
+    platform: platform,
+    useMaterial3: useMaterial3,
+  );
   return (builder, home) {
     final page = hasScaffold
         ? Scaffold(
@@ -79,7 +79,10 @@ final Finder badges = find.byType(Badge);
 /// Four places for a navigation. The third has a badge, and the last is not in the sidebar.
 const List<NavDestination> destinations = [
   NavDestination(
-      icon: Icons.home_outlined, selectedIcon: Icons.home, label: 'Home'),
+    icon: Icons.home_outlined,
+    selectedIcon: Icons.home,
+    label: 'Home',
+  ),
   NavDestination(icon: Icons.search, label: 'Search'),
   NavDestination(icon: Icons.notifications, label: 'Alerts', badge: 5),
   NavDestination(icon: Icons.person, label: 'Profile', showInSidebar: false),
@@ -90,11 +93,10 @@ Widget badgeTheme({
   required Color background,
   required Color text,
   required Widget child,
-}) =>
-    BadgeTheme(
-      data: BadgeThemeData(backgroundColor: background, textColor: text),
-      child: child,
-    );
+}) => BadgeTheme(
+  data: BadgeThemeData(backgroundColor: background, textColor: text),
+  child: child,
+);
 
 /// The colors of the theme at [context] that a navigation uses.
 ({Color surface, Color primary, Color error, Color onError}) colorsAt(
@@ -121,14 +123,13 @@ Widget plainSliverAppBar({
   required String title,
   required double height,
   required double fontSize,
-}) =>
-    SliverAppBar(
-      pinned: true,
-      expandedHeight: height,
-      flexibleSpace: FlexibleSpaceBar(
-        title: Text(
-          title,
-          style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.bold),
-        ),
-      ),
-    );
+}) => SliverAppBar(
+  pinned: true,
+  expandedHeight: height,
+  flexibleSpace: FlexibleSpaceBar(
+    title: Text(
+      title,
+      style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.bold),
+    ),
+  ),
+);

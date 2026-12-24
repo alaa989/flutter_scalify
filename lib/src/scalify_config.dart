@@ -101,38 +101,58 @@ class ScalifyConfig {
     this.maxFontSize = 256.0,
     this.watch,
     this.spacing = const SpacingScale(),
-  })  : assert(designWidth > 0 && designWidth < double.infinity,
-            'designWidth must be positive and finite'),
-        assert(designHeight > 0 && designHeight < double.infinity,
-            'designHeight must be positive and finite'),
-        assert(mobileBreakpoint > 0, 'mobileBreakpoint must be positive'),
-        assert(
-            mobileBreakpoint <= tabletBreakpoint &&
-                tabletBreakpoint <= smallDesktopBreakpoint &&
-                smallDesktopBreakpoint <= desktopBreakpoint,
-            'Breakpoints must be in this order: mobileBreakpoint <= '
-            'tabletBreakpoint <= smallDesktopBreakpoint <= desktopBreakpoint'),
-        assert(
-            exactScaleLimit >= 1,
-            'exactScaleLimit must be at least 1, or the design would be '
-            'changed at its own size'),
-        assert(
-            uiGrowth >= 0 && uiGrowth <= 1, 'uiGrowth must be between 0 and 1'),
-        assert(fontGrowth >= 0 && fontGrowth <= 1,
-            'fontGrowth must be between 0 and 1'),
-        assert(axisStretch >= 1, 'axisStretch must be at least 1'),
-        assert(minScale > 0 && minScale < double.infinity,
-            'minScale must be positive and finite'),
-        assert(minScale <= maxScale,
-            'minScale must be less than or equal to maxScale'),
-        assert(minFontScale > 0 && minFontScale < double.infinity,
-            'minFontScale must be positive and finite'),
-        assert(minFontScale <= maxFontScale,
-            'minFontScale must be less than or equal to maxFontScale'),
-        assert(minFontSize >= 0, 'minFontSize must not be negative'),
-        assert(maxFontSize > 0, 'maxFontSize must be positive'),
-        assert(minFontSize <= maxFontSize,
-            'minFontSize must be less than or equal to maxFontSize');
+  }) : assert(
+         designWidth > 0 && designWidth < double.infinity,
+         'designWidth must be positive and finite',
+       ),
+       assert(
+         designHeight > 0 && designHeight < double.infinity,
+         'designHeight must be positive and finite',
+       ),
+       assert(mobileBreakpoint > 0, 'mobileBreakpoint must be positive'),
+       assert(
+         mobileBreakpoint <= tabletBreakpoint &&
+             tabletBreakpoint <= smallDesktopBreakpoint &&
+             smallDesktopBreakpoint <= desktopBreakpoint,
+         'Breakpoints must be in this order: mobileBreakpoint <= '
+         'tabletBreakpoint <= smallDesktopBreakpoint <= desktopBreakpoint',
+       ),
+       assert(
+         exactScaleLimit >= 1,
+         'exactScaleLimit must be at least 1, or the design would be '
+         'changed at its own size',
+       ),
+       assert(
+         uiGrowth >= 0 && uiGrowth <= 1,
+         'uiGrowth must be between 0 and 1',
+       ),
+       assert(
+         fontGrowth >= 0 && fontGrowth <= 1,
+         'fontGrowth must be between 0 and 1',
+       ),
+       assert(axisStretch >= 1, 'axisStretch must be at least 1'),
+       assert(
+         minScale > 0 && minScale < double.infinity,
+         'minScale must be positive and finite',
+       ),
+       assert(
+         minScale <= maxScale,
+         'minScale must be less than or equal to maxScale',
+       ),
+       assert(
+         minFontScale > 0 && minFontScale < double.infinity,
+         'minFontScale must be positive and finite',
+       ),
+       assert(
+         minFontScale <= maxFontScale,
+         'minFontScale must be less than or equal to maxFontScale',
+       ),
+       assert(minFontSize >= 0, 'minFontSize must not be negative'),
+       assert(maxFontSize > 0, 'maxFontSize must be positive'),
+       assert(
+         minFontSize <= maxFontSize,
+         'minFontSize must be less than or equal to maxFontSize',
+       );
 
   /// Creates a copy of this config with the given fields replaced.
   ///
@@ -208,25 +228,25 @@ class ScalifyConfig {
 
   @override
   int get hashCode => Object.hashAll([
-        designWidth,
-        designHeight,
-        mobileBreakpoint,
-        tabletBreakpoint,
-        smallDesktopBreakpoint,
-        desktopBreakpoint,
-        exactScaleLimit,
-        uiGrowth,
-        fontGrowth,
-        axisStretch,
-        minScale,
-        maxScale,
-        minFontScale,
-        maxFontScale,
-        minFontSize,
-        maxFontSize,
-        watch,
-        spacing,
-      ]);
+    designWidth,
+    designHeight,
+    mobileBreakpoint,
+    tabletBreakpoint,
+    smallDesktopBreakpoint,
+    desktopBreakpoint,
+    exactScaleLimit,
+    uiGrowth,
+    fontGrowth,
+    axisStretch,
+    minScale,
+    maxScale,
+    minFontScale,
+    maxFontScale,
+    minFontSize,
+    maxFontSize,
+    watch,
+    spacing,
+  ]);
 }
 
 /// Watch support. Pass one to [ScalifyConfig.watch] to turn it on.
@@ -269,14 +289,20 @@ class ScalifyWatchConfig {
     this.maxAspectRatio = 1.35,
     this.minScale = 0.9,
     this.maxScale = 1.2,
-  })  : assert(designSize > 0 && designSize < double.infinity,
-            'designSize must be positive and finite'),
-        assert(breakpoint > 0, 'breakpoint must be positive'),
-        assert(maxAspectRatio >= 1, 'maxAspectRatio must be at least 1'),
-        assert(minScale > 0 && minScale < double.infinity,
-            'minScale must be positive and finite'),
-        assert(minScale <= maxScale,
-            'minScale must be less than or equal to maxScale');
+  }) : assert(
+         designSize > 0 && designSize < double.infinity,
+         'designSize must be positive and finite',
+       ),
+       assert(breakpoint > 0, 'breakpoint must be positive'),
+       assert(maxAspectRatio >= 1, 'maxAspectRatio must be at least 1'),
+       assert(
+         minScale > 0 && minScale < double.infinity,
+         'minScale must be positive and finite',
+       ),
+       assert(
+         minScale <= maxScale,
+         'minScale must be less than or equal to maxScale',
+       );
 
   @override
   bool operator ==(Object other) {
@@ -293,11 +319,11 @@ class ScalifyWatchConfig {
 
   @override
   int get hashCode => Object.hash(
-        isRound,
-        designSize,
-        breakpoint,
-        maxAspectRatio,
-        minScale,
-        maxScale,
-      );
+    isRound,
+    designSize,
+    breakpoint,
+    maxAspectRatio,
+    minScale,
+    maxScale,
+  );
 }

@@ -77,11 +77,7 @@ class ScalifySection extends StatelessWidget {
   final ScalifyConfig? config;
 
   /// Creates a [ScalifySection].
-  const ScalifySection({
-    super.key,
-    required this.child,
-    this.config,
-  });
+  const ScalifySection({super.key, required this.child, this.config});
 
   @override
   Widget build(BuildContext context) {

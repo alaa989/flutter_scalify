@@ -181,8 +181,8 @@ class _MovingCompleter extends ImageStreamCompleter {
   int _shown = 0;
 
   void _show() => setImage(
-        ImageInfo(image: _pictures[_shown++ % _pictures.length].clone()),
-      );
+    ImageInfo(image: _pictures[_shown++ % _pictures.length].clone()),
+  );
 
   @override
   void addListener(ImageStreamListener listener) {

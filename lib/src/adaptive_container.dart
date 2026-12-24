@@ -69,13 +69,13 @@ class AdaptiveContainer extends StatelessWidget {
   }
 
   Widget _widgetFor(QueryTier tier) => switch (tier) {
-        QueryTier.xs => xs,
-        QueryTier.sm => sm ?? xs,
-        QueryTier.md => md ?? sm ?? xs,
-        QueryTier.lg => lg ?? md ?? sm ?? xs,
-        QueryTier.xl => xl ?? lg ?? md ?? sm ?? xs,
-        QueryTier.xxl => xxl ?? xl ?? lg ?? md ?? sm ?? xs,
-      };
+    QueryTier.xs => xs,
+    QueryTier.sm => sm ?? xs,
+    QueryTier.md => md ?? sm ?? xs,
+    QueryTier.lg => lg ?? md ?? sm ?? xs,
+    QueryTier.xl => xl ?? lg ?? md ?? sm ?? xs,
+    QueryTier.xxl => xxl ?? xl ?? lg ?? md ?? sm ?? xs,
+  };
 
   bool _debugCheckEveryWidgetCanAppear() {
     final breakpoints = this.breakpoints ?? ContainerQuery.defaultBreakpoints;

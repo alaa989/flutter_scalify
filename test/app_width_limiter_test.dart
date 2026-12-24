@@ -86,18 +86,18 @@ void main() {
       final harness = Harness(tester, size: const Size(1200, 900));
       var tapsBehind = 0;
       Future<void> pump({Color? color}) => harness.pumpApp(
-            Stack(
-              children: [
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => tapsBehind++,
-                  child: const SizedBox.expand(),
-                ),
-                // The page takes no taps itself.
-                AppWidthLimiter(backgroundColor: color, child: const _Page()),
-              ],
+        Stack(
+          children: [
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => tapsBehind++,
+              child: const SizedBox.expand(),
             ),
-          );
+            // The page takes no taps itself.
+            AppWidthLimiter(backgroundColor: color, child: const _Page()),
+          ],
+        ),
+      );
 
       await pump(color: _grey);
       await tester.tapAt(const Offset(50, 400));
@@ -146,8 +146,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('creates horizontal scroll when width < minWidth',
-        (tester) async {
+    testWidgets('creates horizontal scroll when width < minWidth', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(300, 812));
       await harness.pumpApp(
         const AppWidthLimiter(maxWidth: 1400, minWidth: 360, child: _Page()),
@@ -185,8 +186,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('scrolls from the right in right-to-left languages',
-        (tester) async {
+    testWidgets('scrolls from the right in right-to-left languages', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(300, 812));
       await harness.setDirection(TextDirection.rtl);
       await harness.pumpApp(
@@ -200,8 +202,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('uses RepaintBoundary for performance when limiting',
-        (tester) async {
+    testWidgets('uses RepaintBoundary for performance when limiting', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(1500, 800));
       final painter = _PaintCounter();
       await harness.pumpApp(
@@ -237,10 +240,10 @@ void main() {
 
     test('settings that contradict each other are rejected', () {
       AppWidthLimiter build(Map<Symbol, Object> settings) => Function.apply(
-            AppWidthLimiter.new,
-            const [],
-            {#child: const SizedBox(), ...settings},
-          ) as AppWidthLimiter;
+        AppWidthLimiter.new,
+        const [],
+        {#child: const SizedBox(), ...settings},
+      ) as AppWidthLimiter;
 
       for (final (name, settings) in const <(String, Map<Symbol, double>)>[
         ('maxWidth', {#maxWidth: 0}),
@@ -257,8 +260,11 @@ void main() {
         expect(
           () => build(settings),
           throwsA(
-            isA<AssertionError>()
-                .having((error) => error.message, 'message', contains(name)),
+            isA<AssertionError>().having(
+              (error) => error.message,
+              'message',
+              contains(name),
+            ),
           ),
           reason: '$settings',
         );
@@ -300,8 +306,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('is as strict as its parent, on both sides of the limit',
-        (tester) async {
+    testWidgets('is as strict as its parent, on both sides of the limit', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(900, 600));
       const page = SizedBox(key: Key('page'), width: 50, height: 30);
       Rect rect() => tester.getRect(find.byKey(const Key('page')));
@@ -325,26 +332,26 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('hides no list of the page from an app bar above it',
-        (tester) async {
+    testWidgets('hides no list of the page from an app bar above it', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(800, 600));
       final depths = <int>{};
       Widget page({double? minWidth}) => NotificationListener<Notification>(
-            onNotification: (notification) {
-              if (notification
-                  case ViewportNotificationMixin(:final int depth)) {
-                depths.add(depth);
-              }
-              return false;
-            },
-            child: AppWidthLimiter(
-              minWidth: minWidth,
-              child: ListView.builder(
-                itemCount: 50,
-                itemBuilder: (context, index) => const SizedBox(height: 50),
-              ),
-            ),
-          );
+        onNotification: (notification) {
+          if (notification case ViewportNotificationMixin(:final int depth)) {
+            depths.add(depth);
+          }
+          return false;
+        },
+        child: AppWidthLimiter(
+          minWidth: minWidth,
+          child: ListView.builder(
+            itemCount: 50,
+            itemBuilder: (context, index) => const SizedBox(height: 50),
+          ),
+        ),
+      );
       // An app bar only listens to lists of depth 0. Wider and narrower than the
       // smallest width, and without one.
       for (final minWidth in const [null, 360.0, 900.0]) {
@@ -382,8 +389,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('a small page hears of the same insets as a large one',
-        (tester) async {
+    testWidgets('a small page hears of the same insets as a large one', (
+      tester,
+    ) async {
       // The body of a scaffold may be smaller than its space. The page counts as large
       // as it can get, so its content doesn't decide.
       final harness = Harness(tester, size: const Size(900, 400));
@@ -421,71 +429,73 @@ void main() {
     });
 
     testWidgets(
-        'its page counts from where it is, also if the limiter sticks out',
-        (tester) async {
-      final harness = Harness(tester, size: const Size(600, 400));
-      await harness.setSafeArea(const EdgeInsets.only(left: 23));
-      // The limiter starts 5 pixels outside of the window. Its page is 107 wide and
-      // starts 20 pixels further to the right.
-      await harness.pumpApp(
-        const Stack(
-          children: [
-            Positioned(
-              left: -5,
-              width: 147,
-              top: 0,
-              height: 100,
-              child: AppWidthLimiter(
-                maxWidth: 107,
-                child: SizedBox.expand(key: Key('page')),
+      'its page counts from where it is, also if the limiter sticks out',
+      (tester) async {
+        final harness = Harness(tester, size: const Size(600, 400));
+        await harness.setSafeArea(const EdgeInsets.only(left: 23));
+        // The limiter starts 5 pixels outside of the window. Its page is 107 wide and
+        // starts 20 pixels further to the right.
+        await harness.pumpApp(
+          const Stack(
+            children: [
+              Positioned(
+                left: -5,
+                width: 147,
+                top: 0,
+                height: 100,
+                child: AppWidthLimiter(
+                  maxWidth: 107,
+                  child: SizedBox.expand(key: Key('page')),
+                ),
               ),
-            ),
-          ],
-        ),
-      );
-      await tester.pump();
-      await tester.pump();
-      final page = find.byKey(const Key('page'));
-      expect(tester.getRect(page), const Rect.fromLTWH(15, 0, 107, 100));
-      expect(MediaQuery.paddingOf(tester.element(page)).left, 23 - 15);
-      harness.expectNoLayoutErrors();
-    });
-
-    testWidgets(
-        'its page counts from where it is, also if only its margin moves',
-        (tester) async {
-      // Without the frame around it, the limiter begins farther to the left, and keeps
-      // more space free. So its page stays where it is.
-      final harness = Harness(tester, size: const Size(844, 390));
-      await harness.setSafeArea(const EdgeInsets.symmetric(horizontal: 47));
-      final frame = ValueNotifier<double>(20);
-      addTearDown(frame.dispose);
-      await harness.pumpApp(
-        ValueListenableBuilder(
-          valueListenable: frame,
-          builder: (context, width, child) => Padding(
-            padding: EdgeInsets.symmetric(horizontal: width),
-            child: child,
+            ],
           ),
-          child: const AppWidthLimiter(
-            maxWidth: 800,
-            horizontalPadding: 0,
-            child: SizedBox.expand(key: Key('page')),
-          ),
-        ),
-      );
-      await tester.pump();
-      for (final width in const <double>[20, 0, 10, 0]) {
-        frame.value = width;
+        );
         await tester.pump();
         await tester.pump();
         final page = find.byKey(const Key('page'));
-        final insets = MediaQuery.paddingOf(tester.element(page));
-        expect(tester.getRect(page).left, 22);
-        expect(insets, const EdgeInsets.symmetric(horizontal: 25));
-      }
-      harness.expectNoLayoutErrors();
-    });
+        expect(tester.getRect(page), const Rect.fromLTWH(15, 0, 107, 100));
+        expect(MediaQuery.paddingOf(tester.element(page)).left, 23 - 15);
+        harness.expectNoLayoutErrors();
+      },
+    );
+
+    testWidgets(
+      'its page counts from where it is, also if only its margin moves',
+      (tester) async {
+        // Without the frame around it, the limiter begins farther to the left, and keeps
+        // more space free. So its page stays where it is.
+        final harness = Harness(tester, size: const Size(844, 390));
+        await harness.setSafeArea(const EdgeInsets.symmetric(horizontal: 47));
+        final frame = ValueNotifier<double>(20);
+        addTearDown(frame.dispose);
+        await harness.pumpApp(
+          ValueListenableBuilder(
+            valueListenable: frame,
+            builder: (context, width, child) => Padding(
+              padding: EdgeInsets.symmetric(horizontal: width),
+              child: child,
+            ),
+            child: const AppWidthLimiter(
+              maxWidth: 800,
+              horizontalPadding: 0,
+              child: SizedBox.expand(key: Key('page')),
+            ),
+          ),
+        );
+        await tester.pump();
+        for (final width in const <double>[20, 0, 10, 0]) {
+          frame.value = width;
+          await tester.pump();
+          await tester.pump();
+          final page = find.byKey(const Key('page'));
+          final insets = MediaQuery.paddingOf(tester.element(page));
+          expect(tester.getRect(page).left, 22);
+          expect(insets, const EdgeInsets.symmetric(horizontal: 25));
+        }
+        harness.expectNoLayoutErrors();
+      },
+    );
 
     testWidgets('has no margin where nothing limits its width', (tester) async {
       final harness = Harness(tester, size: const Size(1400, 600));

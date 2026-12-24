@@ -17,8 +17,9 @@ import '../support/harness.dart';
 // its own frame.
 
 void main() {
-  testWidgets('T22 panes side by side keep only the cutout on their own side',
-      (tester) async {
+  testWidgets('T22 panes side by side keep only the cutout on their own side', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(844, 390));
     await harness.setSafeArea(const EdgeInsets.fromLTRB(47, 0, 47, 21));
     await _show(harness, const _Panes(['left', 'right']));
@@ -30,16 +31,17 @@ void main() {
     expect(_safe(tester, 'right'), _ltrb(0, 0, 47, 21));
 
     // The same for the edges where the system takes over a swipe.
-    tester.view.systemGestureInsets =
-        const FakeViewPadding(left: 24 * 3, right: 30 * 3, bottom: 32 * 3);
+    tester.view.systemGestureInsets = const FakeViewPadding(
+      left: 24 * 3,
+      right: 30 * 3,
+      bottom: 32 * 3,
+    );
     await tester.pump();
     expect(_insets(tester, 'left').systemGestureInsets, _ltrb(24, 0, 0, 32));
     expect(_insets(tester, 'right').systemGestureInsets, _ltrb(0, 0, 30, 32));
 
     // Upright, both touch the top and the bottom.
-    await harness.rotate(
-      safeArea: const EdgeInsets.only(top: 47, bottom: 34),
-    );
+    await harness.rotate(safeArea: const EdgeInsets.only(top: 47, bottom: 34));
     for (final pane in ['left', 'right']) {
       expect(_insets(tester, pane).padding, _ltrb(0, 47, 0, 34), reason: pane);
       expect(_insets(tester, pane).viewPadding, _ltrb(0, 47, 0, 34));
@@ -53,8 +55,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T22 panes in a plain row know their side, whatever is in them',
-      (tester) async {
+  testWidgets('T22 panes in a plain row know their side, whatever is in them', (
+    tester,
+  ) async {
     // The example of the documentation. Without `stretch`, the row fixes only the width
     // of its children. So they are in the middle, and as high as their content.
     final harness = Harness(tester, size: const Size(844, 390));
@@ -94,8 +97,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T22 only the pane in the middle keeps no cutout, also in RTL',
-      (tester) async {
+  testWidgets('T22 only the pane in the middle keeps no cutout, also in RTL', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(1100, 500));
     await harness.setSafeArea(const EdgeInsets.fromLTRB(47, 10, 30, 21));
     await _show(harness, const _Panes(['a', 'b', 'c']));
@@ -113,8 +117,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T22 stacked sections share the notch, the bar and the keyboard',
-      (tester) async {
+  testWidgets('T22 stacked sections share the notch, the bar and the keyboard', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(390, 844));
     await harness.setSafeArea(const EdgeInsets.only(top: 47, bottom: 34));
     await _show(
@@ -160,8 +165,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T22 a section as large as the window keeps every inset',
-      (tester) async {
+  testWidgets('T22 a section as large as the window keeps every inset', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(390, 844));
     await harness.setSafeArea(const EdgeInsets.fromLTRB(5, 47, 6, 34));
     await harness.pumpApp(const _Section('all'));
@@ -178,45 +184,58 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T22 a section that moves follows, and one that is away has none',
-      (tester) async {
-    final harness = Harness(tester, size: const Size(390, 844));
-    await harness.setSafeArea(const EdgeInsets.only(top: 47, bottom: 34));
-    final top = ValueNotifier<double>(0);
-    addTearDown(top.dispose);
-    // The boundary keeps the section from being painted again as it moves.
-    await _show(
-      harness,
-      ValueListenableBuilder(
-        valueListenable: top,
-        builder: (context, top, child) => Stack(
-          children: [
-            Positioned(left: 0, right: 0, top: top, height: 300, child: child!),
-          ],
+  testWidgets(
+    'T22 a section that moves follows, and one that is away has none',
+    (tester) async {
+      final harness = Harness(tester, size: const Size(390, 844));
+      await harness.setSafeArea(const EdgeInsets.only(top: 47, bottom: 34));
+      final top = ValueNotifier<double>(0);
+      addTearDown(top.dispose);
+      // The boundary keeps the section from being painted again as it moves.
+      await _show(
+        harness,
+        ValueListenableBuilder(
+          valueListenable: top,
+          builder: (context, top, child) => Stack(
+            children: [
+              Positioned(
+                left: 0,
+                right: 0,
+                top: top,
+                height: 300,
+                child: child!,
+              ),
+            ],
+          ),
+          child: const RepaintBoundary(child: _Section('card')),
         ),
-        child: const RepaintBoundary(child: _Section('card')),
-      ),
-    );
-    expect(_insets(tester, 'card').padding, _ltrb(0, 47, 0, 0));
+      );
+      expect(_insets(tester, 'card').padding, _ltrb(0, 47, 0, 0));
 
-    for (final (position, expected) in [
-      (20.0, _ltrb(0, 27, 0, 0)),
-      (300.0, EdgeInsets.zero),
-      (530.0, _ltrb(0, 0, 0, 20)),
-      (544.0, _ltrb(0, 0, 0, 34)),
-      (0.0, _ltrb(0, 47, 0, 0)),
-    ]) {
-      top.value = position;
-      await tester.pump();
-      await tester.pump();
-      expect(_insets(tester, 'card').padding, expected, reason: 'at $position');
-      expect(tester.binding.hasScheduledFrame, false, reason: 'at $position');
-    }
-    harness.expectNoLayoutErrors();
-  });
+      for (final (position, expected) in [
+        (20.0, _ltrb(0, 27, 0, 0)),
+        (300.0, EdgeInsets.zero),
+        (530.0, _ltrb(0, 0, 0, 20)),
+        (544.0, _ltrb(0, 0, 0, 34)),
+        (0.0, _ltrb(0, 47, 0, 0)),
+      ]) {
+        top.value = position;
+        await tester.pump();
+        await tester.pump();
+        expect(
+          _insets(tester, 'card').padding,
+          expected,
+          reason: 'at $position',
+        );
+        expect(tester.binding.hasScheduledFrame, false, reason: 'at $position');
+      }
+      harness.expectNoLayoutErrors();
+    },
+  );
 
-  testWidgets('T22 a section inside a section counts from that one',
-      (tester) async {
+  testWidgets('T22 a section inside a section counts from that one', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(1000, 600));
     await harness.setSafeArea(const EdgeInsets.fromLTRB(40, 40, 40, 40));
     await _show(
@@ -253,8 +272,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T22 a section inside one without a fixed height',
-      (tester) async {
+  testWidgets('T22 a section inside one without a fixed height', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(390, 844));
     await harness.setSafeArea(const EdgeInsets.only(top: 47));
     // The outer one is as high as its content, so it counts as the whole column. The
@@ -286,8 +306,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T22 a section inside a limiter counts from the page',
-      (tester) async {
+  testWidgets('T22 a section inside a limiter counts from the page', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(1040, 400));
     await harness.setSafeArea(const EdgeInsets.symmetric(horizontal: 47));
     // The page can be 1000 wide, with 20 free on both sides. It takes 980 of them, so
@@ -336,8 +357,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T22 a section inside parts that are as large as their content',
-      (tester) async {
+  testWidgets('T22 a section inside parts that are as large as their content', (
+    tester,
+  ) async {
     // Each of these may take all the space in the next one. So from the inner section
     // to the edge of the window, there are the margins of both limiters.
     final harness = Harness(tester, size: const Size(844, 390));
@@ -387,8 +409,11 @@ void main() {
             child: Padding(
               key: Key('middle'),
               padding: EdgeInsets.only(left: 5),
-              child:
-                  SizedBox(width: 100, height: 100, child: _Section('inner')),
+              child: SizedBox(
+                width: 100,
+                height: 100,
+                child: _Section('inner'),
+              ),
             ),
           ),
         ),
@@ -400,18 +425,19 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T22 a MediaQuery that only takes insets away is no window',
-      (tester) async {
+  testWidgets('T22 a MediaQuery that only takes insets away is no window', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(390, 844));
     await harness.setSafeArea(const EdgeInsets.fromLTRB(20, 47, 20, 34));
     // Flutter's scaffold does this around its body, which can be as small as this.
     Widget withoutTop(Widget child) => Builder(
-          builder: (context) => MediaQuery.removePadding(
-            context: context,
-            removeTop: true,
-            child: child,
-          ),
-        );
+      builder: (context) => MediaQuery.removePadding(
+        context: context,
+        removeTop: true,
+        child: child,
+      ),
+    );
     for (final body in [
       SizedBox(height: 200, child: withoutTop(const _Section('body'))),
       withoutTop(const SizedBox(height: 200, child: _Section('body'))),
@@ -428,20 +454,21 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T22 a section inside a simulated window counts from that one',
-      (tester) async {
+  testWidgets('T22 a section inside a simulated window counts from that one', (
+    tester,
+  ) async {
     // Like a device preview: a smaller window with insets of its own, somewhere on the
     // screen.
     final harness = Harness(tester, size: const Size(1000, 900));
     const device = Size(300, 600);
     Widget window(Widget child) => MediaQuery(
-          data: const MediaQueryData(
-            size: device,
-            padding: EdgeInsets.fromLTRB(40, 30, 10, 20),
-            viewPadding: EdgeInsets.fromLTRB(40, 30, 10, 20),
-          ),
-          child: child,
-        );
+      data: const MediaQueryData(
+        size: device,
+        padding: EdgeInsets.fromLTRB(40, 30, 10, 20),
+        viewPadding: EdgeInsets.fromLTRB(40, 30, 10, 20),
+      ),
+      child: child,
+    );
     Widget box(Widget child) => SizedBox.fromSize(size: device, child: child);
     const app = ScalifyProvider(
       child: Column(
@@ -466,32 +493,33 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T22 a section that sticks out of its box hears what is there',
-      (tester) async {
+  testWidgets('T22 a section that sticks out of its box hears what is there', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(390, 844));
     await harness.setSafeArea(const EdgeInsets.only(top: 47, bottom: 34));
     // Suggestions below a search field, which are much higher than the field.
     Widget page(double height) => Column(
-          children: [
-            const SizedBox(height: 100),
-            SizedBox(
-              height: 56,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Positioned(
-                    top: 56,
-                    left: 0,
-                    right: 0,
-                    child: ScalifySection(
-                      child: SizedBox(key: const Key('list'), height: height),
-                    ),
-                  ),
-                ],
+      children: [
+        const SizedBox(height: 100),
+        SizedBox(
+          height: 56,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                top: 56,
+                left: 0,
+                right: 0,
+                child: ScalifySection(
+                  child: SizedBox(key: const Key('list'), height: height),
+                ),
               ),
-            ),
-          ],
-        );
+            ],
+          ),
+        ),
+      ],
+    );
     await _show(harness, page(600));
     await harness.setKeyboard(336);
     expect(tester.getRect(find.byKey(const Key('list'))).bottom, 756);
@@ -523,8 +551,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T22 a section that is rotated hears what a plain page hears',
-      (tester) async {
+  testWidgets('T22 a section that is rotated hears what a plain page hears', (
+    tester,
+  ) async {
     // Its left side can be at the top of the window. Flutter doesn't turn the insets.
     final harness = Harness(tester, size: const Size(390, 844));
     await harness.setSafeArea(const EdgeInsets.fromLTRB(5, 47, 6, 34));
@@ -554,8 +583,9 @@ void main() {
 
   for (final direction in Axis.values) {
     final name = direction == Axis.horizontal ? 'row' : 'column';
-    testWidgets('T22 two sections in a $name do not move each other forever',
-        (tester) async {
+    testWidgets('T22 two sections in a $name do not move each other forever', (
+      tester,
+    ) async {
       // With an inset across the line, the first one gets shorter, so the second one
       // moves closer to the edge. There, it hears of an inset too, and gets larger
       // across. That puts the first one in the middle, away from the inset. So it would
@@ -564,9 +594,9 @@ void main() {
       final harness = Harness(tester, size: const Size(600, 700));
       await harness.setSafeArea(const EdgeInsets.fromLTRB(47, 47, 0, 0));
       Widget box(double along, double across) => SizedBox(
-            width: isRow ? along : across,
-            height: isRow ? across : along,
-          );
+        width: isRow ? along : across,
+        height: isRow ? across : along,
+      );
       await _show(
         harness,
         Align(
@@ -581,8 +611,9 @@ void main() {
                   child: Builder(
                     key: const Key('first'),
                     builder: (context) {
-                      final EdgeInsets(:left, :top) =
-                          MediaQuery.paddingOf(context);
+                      final EdgeInsets(:left, :top) = MediaQuery.paddingOf(
+                        context,
+                      );
                       return box((isRow ? top : left) > 0 ? 40 : 100, 100);
                     },
                   ),
@@ -595,8 +626,9 @@ void main() {
                   child: Builder(
                     key: const Key('second'),
                     builder: (context) {
-                      final EdgeInsets(:left, :top) =
-                          MediaQuery.paddingOf(context);
+                      final EdgeInsets(:left, :top) = MediaQuery.paddingOf(
+                        context,
+                      );
                       return box(100, (isRow ? left : top) > 0 ? 300 : 60);
                     },
                   ),
@@ -617,16 +649,17 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('T22 a section in a $name that gets larger with its children',
-        (tester) async {
+    testWidgets('T22 a section in a $name that gets larger with its children', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(600, 700));
       await harness.setSafeArea(const EdgeInsets.fromLTRB(47, 47, 0, 0));
       // The part is 100 pixels large across the row or column, and 80 along it. The
       // other child makes the whole 200 pixels large, so the part begins at 100.
       Widget box({double? along, double? across, Widget? child}) =>
           direction == Axis.horizontal
-              ? SizedBox(width: along, height: across, child: child)
-              : SizedBox(width: across, height: along, child: child);
+          ? SizedBox(width: along, height: across, child: child)
+          : SizedBox(width: across, height: along, child: child);
 
       const section = ScalifySection(
         child: SizedBox(key: Key('picture'), width: 80, height: 80),
@@ -690,7 +723,10 @@ void main() {
         ScalifySection(child: SizedBox(key: Key(name), height: 60));
     const title = SizedBox(width: 200, height: 30);
     final row = Row(
-      children: [Expanded(child: card('a')), Expanded(child: card('b'))],
+      children: [
+        Expanded(child: card('a')),
+        Expanded(child: card('b')),
+      ],
     );
     for (final MapEntry(key: name, value: page) in {
       'in a row': row,
@@ -717,10 +753,7 @@ void main() {
         child: Column(children: [title, row, const SizedBox(height: 900)]),
       ),
       'in a row in a column in the middle': Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [title, row],
-        ),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [title, row]),
       ),
       'in a row in a list': ListView(children: [title, row]),
       'in a row in a list in a column': Column(
@@ -756,15 +789,16 @@ void main() {
     }
   });
 
-  testWidgets('T22 cards above each other in a row know their sides',
-      (tester) async {
+  testWidgets('T22 cards above each other in a row know their sides', (
+    tester,
+  ) async {
     // They are as wide as their content, on an upright phone. The column always takes all
     // the height, and with that, the row does too.
     final harness = Harness(tester, size: const Size(390, 844));
     await harness.setSafeArea(const EdgeInsets.only(top: 47, bottom: 34));
     Widget card(String name) => Expanded(
-          child: ScalifySection(child: SizedBox(key: Key(name), width: 60)),
-        );
+      child: ScalifySection(child: SizedBox(key: Key(name), width: 60)),
+    );
     await _show(
       harness,
       Align(
@@ -782,40 +816,42 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T22 a section in a row that lines up its text stays where it is',
-      (tester) async {
-    // If the section keeps more free above its text, the row moves the section up, so
-    // that the text stays on the line. There, more of it is covered, and so on. So its
-    // place says nothing here, although its size is fixed.
-    final harness = Harness(tester, size: const Size(600, 600));
-    await harness.setSafeArea(const EdgeInsets.only(top: 47));
-    await _show(harness, const SizedBox());
-    for (final size in const <double>[40, 80, 120]) {
-      await harness.pumpApp(
-        Align(
-          key: ValueKey(size),
-          alignment: Alignment.topLeft,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              const SizedBox(
-                width: 100,
-                height: 70,
-                child: ScalifySection(
-                  child: SafeArea(key: Key('label'), child: Text('label')),
+  testWidgets(
+    'T22 a section in a row that lines up its text stays where it is',
+    (tester) async {
+      // If the section keeps more free above its text, the row moves the section up, so
+      // that the text stays on the line. There, more of it is covered, and so on. So its
+      // place says nothing here, although its size is fixed.
+      final harness = Harness(tester, size: const Size(600, 600));
+      await harness.setSafeArea(const EdgeInsets.only(top: 47));
+      await _show(harness, const SizedBox());
+      for (final size in const <double>[40, 80, 120]) {
+        await harness.pumpApp(
+          Align(
+            key: ValueKey(size),
+            alignment: Alignment.topLeft,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                const SizedBox(
+                  width: 100,
+                  height: 70,
+                  child: ScalifySection(
+                    child: SafeArea(key: Key('label'), child: Text('label')),
+                  ),
                 ),
-              ),
-              Text('text', style: TextStyle(fontSize: size)),
-            ],
+                Text('text', style: TextStyle(fontSize: size)),
+              ],
+            ),
           ),
-        ),
-      );
-      expect(tester.binding.hasScheduledFrame, false, reason: '$size');
-      expect(_insets(tester, 'label').padding, _ltrb(0, 47, 0, 0));
-    }
-    harness.expectNoLayoutErrors();
-  });
+        );
+        expect(tester.binding.hasScheduledFrame, false, reason: '$size');
+        expect(_insets(tester, 'label').padding, _ltrb(0, 47, 0, 0));
+      }
+      harness.expectNoLayoutErrors();
+    },
+  );
 
   testWidgets('T22 two sections in a stack in a column settle', (tester) async {
     // The narrow one gets higher if it hears of the inset on the left, and the low one
@@ -824,11 +860,11 @@ void main() {
     final harness = Harness(tester, size: const Size(600, 700));
     await harness.setSafeArea(const EdgeInsets.fromLTRB(47, 47, 0, 0));
     Widget reacting(Size Function(EdgeInsets padding) size) => ScalifySection(
-          child: Builder(
-            builder: (context) =>
-                SizedBox.fromSize(size: size(MediaQuery.paddingOf(context))),
-          ),
-        );
+      child: Builder(
+        builder: (context) =>
+            SizedBox.fromSize(size: size(MediaQuery.paddingOf(context))),
+      ),
+    );
     await _show(
       harness,
       Align(
@@ -860,8 +896,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T22 the sections in a list only hear what reaches the list',
-      (tester) async {
+  testWidgets('T22 the sections in a list only hear what reaches the list', (
+    tester,
+  ) async {
     // Nothing demands how large the list is, but it takes all the space that is left.
     final harness = Harness(tester, size: const Size(390, 844));
     await harness.setSafeArea(const EdgeInsets.only(top: 47, bottom: 34));
@@ -925,8 +962,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T22 scrolling and page transitions change no inset',
-      (tester) async {
+  testWidgets('T22 scrolling and page transitions change no inset', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(390, 844));
     await harness.setSafeArea(const EdgeInsets.only(top: 47, bottom: 34));
     final shift = ValueNotifier(Offset.zero);
@@ -962,8 +1000,7 @@ void main() {
 
     expectInsets('at the start');
     for (final offset in const <double>[300, 580, 700, 956, 0]) {
-      Scrollable.of(tester.element(find.byKey(const Key('first'))))
-          .position
+      Scrollable.of(tester.element(find.byKey(const Key('first')))).position
           .jumpTo(offset);
       await tester.pump();
       await tester.pump();
@@ -979,58 +1016,63 @@ void main() {
   });
 
   testWidgets(
-      'T22 as high as its content in a list, it counts as all of the list',
-      (tester) async {
-    final harness = Harness(tester, size: const Size(390, 844));
-    await harness.setSafeArea(const EdgeInsets.only(top: 47, bottom: 34));
-    await _show(harness, const SizedBox());
-    await harness.pumpApp(
-      const Column(
-        children: [
-          Expanded(
-            child: CustomScrollView(
-              slivers: [
-                SliverToBoxAdapter(
-                  child: ScalifySection(
-                    child: SizedBox(key: Key('direct'), height: 200),
-                  ),
-                ),
-                SliverPadding(
-                  padding: EdgeInsets.all(8),
-                  sliver: SliverToBoxAdapter(
-                    child: Column(
-                      children: [
-                        ScalifySection(
-                          child: SizedBox(key: Key('in a column'), height: 200),
-                        ),
-                        SizedBox(height: 300),
-                      ],
+    'T22 as high as its content in a list, it counts as all of the list',
+    (tester) async {
+      final harness = Harness(tester, size: const Size(390, 844));
+      await harness.setSafeArea(const EdgeInsets.only(top: 47, bottom: 34));
+      await _show(harness, const SizedBox());
+      await harness.pumpApp(
+        const Column(
+          children: [
+            Expanded(
+              child: CustomScrollView(
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: ScalifySection(
+                      child: SizedBox(key: Key('direct'), height: 200),
                     ),
                   ),
-                ),
-              ],
+                  SliverPadding(
+                    padding: EdgeInsets.all(8),
+                    sliver: SliverToBoxAdapter(
+                      child: Column(
+                        children: [
+                          ScalifySection(
+                            child: SizedBox(
+                              key: Key('in a column'),
+                              height: 200,
+                            ),
+                          ),
+                          SizedBox(height: 300),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
-      ),
-    );
-    // Right in the first frame, and it stays that way.
-    for (var frame = 1; frame <= 3; frame++) {
-      for (final name in const ['direct', 'in a column']) {
-        expect(
-          _insets(tester, name).padding,
-          _ltrb(0, 47, 0, 34),
-          reason: '$name, frame $frame',
-        );
+          ],
+        ),
+      );
+      // Right in the first frame, and it stays that way.
+      for (var frame = 1; frame <= 3; frame++) {
+        for (final name in const ['direct', 'in a column']) {
+          expect(
+            _insets(tester, name).padding,
+            _ltrb(0, 47, 0, 34),
+            reason: '$name, frame $frame',
+          );
+        }
+        await tester.pump();
       }
-      await tester.pump();
-    }
-    expect(tester.binding.hasScheduledFrame, false);
-    harness.expectNoLayoutErrors();
-  });
+      expect(tester.binding.hasScheduledFrame, false);
+      harness.expectNoLayoutErrors();
+    },
+  );
 
-  testWidgets('T22 an item that a list keeps alive also keeps its insets',
-      (tester) async {
+  testWidgets('T22 an item that a list keeps alive also keeps its insets', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(844, 390));
     await harness.setSafeArea(const EdgeInsets.only(left: 47));
     final controller = ScrollController();
@@ -1067,8 +1109,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T22 a menu that a section opens is like one without sections',
-      (tester) async {
+  testWidgets('T22 a menu that a section opens is like one without sections', (
+    tester,
+  ) async {
     // Flutter puts it above the page, and gives it the size of the section and the
     // insets of the window. How far away the edges are for such a mix can't be known, so
     // a section in it keeps all of the insets.
@@ -1134,96 +1177,106 @@ void main() {
       ),
     ),
   ]) {
-    testWidgets('T22 a section adds no errors to those of a broken page $place',
-        (tester) async {
-      // A list in a column needs an Expanded around it. Without that, the column has no
-      // size, and neither has anything around it that needs to know it.
-      final harness = Harness(tester, size: const Size(390, 844));
-      final errors = <FlutterErrorDetails>[];
-      final original = FlutterError.onError;
-      FlutterError.onError = errors.add;
-      try {
-        await _show(harness, page);
-        await tester.pump();
-        const content = Key('content');
-        expect(find.byKey(content, skipOffstage: false), findsOneWidget);
-        await harness.pumpWidget(const SizedBox());
-      } finally {
-        FlutterError.onError = original;
-      }
-      expect('${errors.first.exception}', contains('unbounded height'));
-      final own = errors.where(
-        (error) => '${error.stack}'.contains('package:flutter_scalify/'),
-      );
-      expect(own, isEmpty);
-    });
+    testWidgets(
+      'T22 a section adds no errors to those of a broken page $place',
+      (tester) async {
+        // A list in a column needs an Expanded around it. Without that, the column has no
+        // size, and neither has anything around it that needs to know it.
+        final harness = Harness(tester, size: const Size(390, 844));
+        final errors = <FlutterErrorDetails>[];
+        final original = FlutterError.onError;
+        FlutterError.onError = errors.add;
+        try {
+          await _show(harness, page);
+          await tester.pump();
+          const content = Key('content');
+          expect(find.byKey(content, skipOffstage: false), findsOneWidget);
+          await harness.pumpWidget(const SizedBox());
+        } finally {
+          FlutterError.onError = original;
+        }
+        expect('${errors.first.exception}', contains('unbounded height'));
+        final own = errors.where(
+          (error) => '${error.stack}'.contains('package:flutter_scalify/'),
+        );
+        expect(own, isEmpty);
+      },
+    );
   }
 
-  testWidgets('T22 the cells of a grid keep only the cutout on their own side',
-      (tester) async {
-    final harness = Harness(tester, size: const Size(844, 390));
-    await harness.setSafeArea(const EdgeInsets.symmetric(horizontal: 47));
-    await _show(
-      harness,
-      GridView.count(
-        crossAxisCount: 2,
-        childAspectRatio: 2,
-        children: const [
-          _Section('a'), _Section('b'), _Section('c'), _Section('d'), //
-        ],
-      ),
-    );
-    for (final (cell, expected) in [
-      ('a', _ltrb(47, 0, 0, 0)),
-      ('b', _ltrb(0, 0, 47, 0)),
-      ('c', _ltrb(47, 0, 0, 0)),
-      ('d', _ltrb(0, 0, 47, 0)),
-    ]) {
-      expect(_insets(tester, cell).padding, expected, reason: cell);
-    }
-    harness.expectNoLayoutErrors();
-  });
+  testWidgets(
+    'T22 the cells of a grid keep only the cutout on their own side',
+    (tester) async {
+      final harness = Harness(tester, size: const Size(844, 390));
+      await harness.setSafeArea(const EdgeInsets.symmetric(horizontal: 47));
+      await _show(
+        harness,
+        GridView.count(
+          crossAxisCount: 2,
+          childAspectRatio: 2,
+          children: const [
+            _Section('a'), _Section('b'), _Section('c'), _Section('d'), //
+          ],
+        ),
+      );
+      for (final (cell, expected) in [
+        ('a', _ltrb(47, 0, 0, 0)),
+        ('b', _ltrb(0, 0, 47, 0)),
+        ('c', _ltrb(47, 0, 0, 0)),
+        ('d', _ltrb(0, 0, 47, 0)),
+      ]) {
+        expect(_insets(tester, cell).padding, expected, reason: cell);
+      }
+      harness.expectNoLayoutErrors();
+    },
+  );
 
   testWidgets(
-      'T22 a section as high as its content settles, and covers nothing',
-      (tester) async {
-    // The SafeArea inside makes the section higher, which moves its edges. That has no
-    // influence on its insets, so the first frame is right already.
-    const window = Rect.fromLTRB(0, 0, 390, 900);
-    const free = Rect.fromLTRB(0, 60, 390, 810);
-    final harness = Harness(tester, size: window.size);
-    await harness.setSafeArea(const EdgeInsets.only(top: 60, bottom: 90));
-    await _show(harness, const SizedBox());
+    'T22 a section as high as its content settles, and covers nothing',
+    (tester) async {
+      // The SafeArea inside makes the section higher, which moves its edges. That has no
+      // influence on its insets, so the first frame is right already.
+      const window = Rect.fromLTRB(0, 0, 390, 900);
+      const free = Rect.fromLTRB(0, 60, 390, 810);
+      final harness = Harness(tester, size: window.size);
+      await harness.setSafeArea(const EdgeInsets.only(top: 60, bottom: 90));
+      await _show(harness, const SizedBox());
 
-    for (final alignment in const [
-      Alignment.topCenter, Alignment(0, -0.5), Alignment.center, //
-      Alignment(0, 0.8), Alignment.bottomCenter,
-    ]) {
-      for (var height = 20.0; height <= 750; height += 10) {
-        await harness.pumpApp(
-          Align(
-            key: ValueKey((alignment, height)),
-            alignment: alignment,
-            child: ScalifySection(
-              child: SafeArea(
-                child: SizedBox(key: const Key('content'), height: height),
+      for (final alignment in const [
+        Alignment.topCenter, Alignment(0, -0.5), Alignment.center, //
+        Alignment(0, 0.8), Alignment.bottomCenter,
+      ]) {
+        for (var height = 20.0; height <= 750; height += 10) {
+          await harness.pumpApp(
+            Align(
+              key: ValueKey((alignment, height)),
+              alignment: alignment,
+              child: ScalifySection(
+                child: SafeArea(
+                  child: SizedBox(key: const Key('content'), height: height),
+                ),
               ),
             ),
-          ),
-        );
-        final reason = '$height at $alignment';
-        expect(tester.binding.hasScheduledFrame, false, reason: reason);
-        final content = tester.getRect(find.byKey(const Key('content')));
-        expect(content.top, greaterThanOrEqualTo(free.top), reason: reason);
-        expect(content.bottom, lessThanOrEqualTo(free.bottom), reason: reason);
-        expect(content.height, height, reason: reason);
+          );
+          final reason = '$height at $alignment';
+          expect(tester.binding.hasScheduledFrame, false, reason: reason);
+          final content = tester.getRect(find.byKey(const Key('content')));
+          expect(content.top, greaterThanOrEqualTo(free.top), reason: reason);
+          expect(
+            content.bottom,
+            lessThanOrEqualTo(free.bottom),
+            reason: reason,
+          );
+          expect(content.height, height, reason: reason);
+        }
       }
-    }
-    harness.expectNoLayoutErrors();
-  });
+      harness.expectNoLayoutErrors();
+    },
+  );
 
-  testWidgets('T22 a section that may be smaller counts as all of its space',
-      (tester) async {
+  testWidgets('T22 a section that may be smaller counts as all of its space', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(844, 390));
     await harness.setSafeArea(const EdgeInsets.symmetric(horizontal: 47));
     // However wide the content is and wherever that puts it: the space for it starts 16
@@ -1263,38 +1316,44 @@ void main() {
   });
 
   testWidgets(
-      'T22 a header as high as its content is like one without a section',
-      (tester) async {
-    final harness = Harness(tester, size: const Size(390, 844));
-    await harness.setSafeArea(const EdgeInsets.only(top: 47, bottom: 34));
-    Future<double> heightOf(Widget header) async {
-      await harness.pumpApp(
-        Column(children: [header, const Expanded(child: _Section('rest'))]),
-      );
-      final top = tester.getRect(find.byKey(const Key('rest'))).top;
-      await tester.pump();
-      // The first frame was right, and the section below is exact.
-      expect(tester.getRect(find.byKey(const Key('rest'))).top, top);
-      expect(_insets(tester, 'rest').padding, _ltrb(0, 0, 0, 34));
-      expect(tester.binding.hasScheduledFrame, false);
-      return top;
-    }
+    'T22 a header as high as its content is like one without a section',
+    (tester) async {
+      final harness = Harness(tester, size: const Size(390, 844));
+      await harness.setSafeArea(const EdgeInsets.only(top: 47, bottom: 34));
+      Future<double> heightOf(Widget header) async {
+        await harness.pumpApp(
+          Column(
+            children: [
+              header,
+              const Expanded(child: _Section('rest')),
+            ],
+          ),
+        );
+        final top = tester.getRect(find.byKey(const Key('rest'))).top;
+        await tester.pump();
+        // The first frame was right, and the section below is exact.
+        expect(tester.getRect(find.byKey(const Key('rest'))).top, top);
+        expect(_insets(tester, 'rest').padding, _ltrb(0, 0, 0, 34));
+        expect(tester.binding.hasScheduledFrame, false);
+        return top;
+      }
 
-    const content = SizedBox(height: 56);
-    for (final (header, height) in const [
-      (SafeArea(child: content), 47 + 56 + 34),
-      (SafeArea(bottom: false, child: content), 47 + 56),
-    ]) {
-      expect(await heightOf(header), height);
-      expect(await heightOf(ScalifySection(child: header)), height);
-    }
-    // With a height of its own, it knows that the bar at the bottom is far away.
-    await heightOf(
-      const SizedBox(height: 47 + 56, child: _Section('header')),
-    );
-    expect(_insets(tester, 'header').padding, _ltrb(0, 47, 0, 0));
-    harness.expectNoLayoutErrors();
-  });
+      const content = SizedBox(height: 56);
+      for (final (header, height) in const [
+        (SafeArea(child: content), 47 + 56 + 34),
+        (SafeArea(bottom: false, child: content), 47 + 56),
+      ]) {
+        expect(await heightOf(header), height);
+        expect(await heightOf(ScalifySection(child: header)), height);
+      }
+      // With a height of its own, it knows that the bar at the bottom is far away.
+      await heightOf(
+        const SizedBox(height: 47 + 56, child: _Section('header')),
+      );
+      expect(_insets(tester, 'header').padding, _ltrb(0, 47, 0, 0));
+      harness.expectNoLayoutErrors();
+    },
+  );
 
   group('T22 content that reacts to an inset', () {
     // A form that hides its logo while the keyboard is open gets shorter. Then the
@@ -1306,23 +1365,22 @@ void main() {
       'in the middle': (part) => Center(child: part),
       'in a column': (part) => Column(children: [part]),
       'in a column in a column': (part) => Column(
-            children: [
-              Column(children: [part]),
-            ],
-          ),
+        children: [
+          Column(children: [part]),
+        ],
+      ),
       'in a column that is as high as its children': (part) => Center(
-            child: Column(mainAxisSize: MainAxisSize.min, children: [part]),
-          ),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [part]),
+      ),
       'beside another one': (part) => Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(width: 150, height: 100),
-              Expanded(child: part),
-            ],
-          ),
-      'in a wrap': (part) => Wrap(
-            children: [const SizedBox(width: 180, height: 50), part],
-          ),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(width: 150, height: 100),
+          Expanded(child: part),
+        ],
+      ),
+      'in a wrap': (part) =>
+          Wrap(children: [const SizedBox(width: 180, height: 50), part]),
     };
     for (final MapEntry(key: name, value: place) in places.entries) {
       for (final isSection in const [true, false]) {
@@ -1355,38 +1413,39 @@ void main() {
 
     for (final direction in TextDirection.values) {
       testWidgets(
-          'a SafeArea that moves a section to the next line, ${direction.name}',
-          (tester) async {
-        final isLtr = direction == TextDirection.ltr;
-        final harness = Harness(tester, size: const Size(400, 800));
-        await harness.setDirection(direction);
-        await _show(
-          harness,
-          const Wrap(
-            children: [
-              SizedBox(width: 200, height: 50),
-              ScalifySection(
-                child: SafeArea(
-                  child: SizedBox(key: Key('card'), width: 180, height: 50),
+        'a SafeArea that moves a section to the next line, ${direction.name}',
+        (tester) async {
+          final isLtr = direction == TextDirection.ltr;
+          final harness = Harness(tester, size: const Size(400, 800));
+          await harness.setDirection(direction);
+          await _show(
+            harness,
+            const Wrap(
+              children: [
+                SizedBox(width: 200, height: 50),
+                ScalifySection(
+                  child: SafeArea(
+                    child: SizedBox(key: Key('card'), width: 180, height: 50),
+                  ),
                 ),
-              ),
-            ],
-          ),
-        );
-        final card = find.byKey(const Key('card'));
-        expect(tester.getRect(card).top, 0);
+              ],
+            ),
+          );
+          final card = find.byKey(const Key('card'));
+          expect(tester.getRect(card).top, 0);
 
-        // With 30 more pixels, the section doesn't fit on the first line any more.
-        await harness.setSafeArea(
-          EdgeInsets.only(left: isLtr ? 0 : 30, right: isLtr ? 30 : 0),
-        );
-        for (var frame = 1; frame <= 3; frame++) {
-          expect(tester.getRect(card).top, 50, reason: 'frame $frame');
-          expect(tester.binding.hasScheduledFrame, false);
-          await tester.pump();
-        }
-        harness.expectNoLayoutErrors();
-      });
+          // With 30 more pixels, the section doesn't fit on the first line any more.
+          await harness.setSafeArea(
+            EdgeInsets.only(left: isLtr ? 0 : 30, right: isLtr ? 30 : 0),
+          );
+          for (var frame = 1; frame <= 3; frame++) {
+            expect(tester.getRect(card).top, 50, reason: 'frame $frame');
+            expect(tester.binding.hasScheduledFrame, false);
+            await tester.pump();
+          }
+          harness.expectNoLayoutErrors();
+        },
+      );
     }
 
     for (final (phone, window, insets) in const [
@@ -1394,11 +1453,12 @@ void main() {
       (
         'an Android phone',
         Size(393, 851),
-        EdgeInsets.only(top: 24, bottom: 48)
+        EdgeInsets.only(top: 24, bottom: 48),
       ),
     ]) {
-      testWidgets('a picture that makes the text beside it higher, on $phone',
-          (tester) async {
+      testWidgets('a picture that makes the text beside it higher, on $phone', (
+        tester,
+      ) async {
         // The picture has a height, and from that comes its width. If its SafeArea
         // makes it smaller, there is more space for the text, which needs fewer lines
         // then. So the row gets lower, and that moves the picture.
@@ -1415,7 +1475,8 @@ void main() {
           for (final ratio in const [1.0, 1.5, 2.0]) {
             for (final height in const [100.0, 150.0, 200.0]) {
               for (var words = 12; words <= 60; words += 6) {
-                final reason = '$alignment, $turns quarter turns, $ratio, '
+                final reason =
+                    '$alignment, $turns quarter turns, $ratio, '
                     '$height, $words words';
                 await harness.pumpApp(
                   Align(
@@ -1451,8 +1512,9 @@ void main() {
       });
     }
 
-    testWidgets('a text that leaves less space for the picture below it',
-        (tester) async {
+    testWidgets('a text that leaves less space for the picture below it', (
+      tester,
+    ) async {
       // The text has a width, and from that comes its height. If its SafeArea makes it
       // narrower, it gets higher, and there is less space for the picture, which gets
       // narrower too. The column is as wide as the wider one, so that moves the text.
@@ -1502,8 +1564,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('a text above a picture in a card, beside another picture',
-        (tester) async {
+    testWidgets('a text above a picture in a card, beside another picture', (
+      tester,
+    ) async {
       // The text has a fixed width, but the card around it doesn't: it is as wide as its
       // picture, which gets the height that the text leaves. The wider the card is, the
       // smaller is the picture beside it, and with that the row, which moves the card.
@@ -1514,14 +1577,15 @@ void main() {
       final messages = await debugMessagesDuring(() async {
         for (final place in const [
           Alignment.topCenter,
-          Alignment.bottomCenter
+          Alignment.bottomCenter,
         ]) {
           for (final height in const [130.0, 180.0, 240.0]) {
             for (final width in const [80.0, 100.0, 140.0]) {
               for (final ratio in const [0.7, 1.2, 1.8]) {
                 for (final other in const [0.7, 1.2, 1.8]) {
                   for (final words in const [3, 6, 9]) {
-                    final reason = '$place, $height, $width, $ratio, $other, '
+                    final reason =
+                        '$place, $height, $width, $ratio, $other, '
                         '$words words';
                     final picture = AspectRatio(aspectRatio: ratio);
                     await harness.pumpApp(
@@ -1572,8 +1636,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('a section of a fixed width that jumps to another column',
-        (tester) async {
+    testWidgets('a section of a fixed width that jumps to another column', (
+      tester,
+    ) async {
       // In a vertical wrap, the height decides in which column it is. The notch makes
       // this content higher, so that it only fits into the second one, away from the
       // notch.
@@ -1613,61 +1678,66 @@ void main() {
 
   for (final isSection in const [true, false]) {
     testWidgets(
-        'T22 a ${isSection ? 'section' : 'limiter'} on a page that was covered '
-        'while the device was rotated', (tester) async {
-      final harness = Harness(tester, size: const Size(390, 844));
-      await harness.setSafeArea(const EdgeInsets.only(top: 47, bottom: 34));
-      const content = _Content(key: Key('page'));
-      await _show(
-        harness,
-        isSection
-            ? const ScalifySection(child: content)
-            : const AppWidthLimiter(child: content),
-      );
-      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
-      navigator.push(
-        PageRouteBuilder<void>(
-          pageBuilder: (context, animation, _) => const SizedBox.expand(),
-        ),
-      );
-      await tester.pumpAndSettle();
-      await harness.rotate(safeArea: const EdgeInsets.fromLTRB(47, 0, 40, 21));
-      await tester.pump();
-
-      navigator.pop();
-      for (var frame = 1; frame <= 3; frame++) {
-        await tester.pump();
-        expect(
-          _insets(tester, 'page').padding,
-          _ltrb(47, 0, 40, 21),
-          reason: 'frame $frame',
+      'T22 a ${isSection ? 'section' : 'limiter'} on a page that was covered '
+      'while the device was rotated',
+      (tester) async {
+        final harness = Harness(tester, size: const Size(390, 844));
+        await harness.setSafeArea(const EdgeInsets.only(top: 47, bottom: 34));
+        const content = _Content(key: Key('page'));
+        await _show(
+          harness,
+          isSection
+              ? const ScalifySection(child: content)
+              : const AppWidthLimiter(child: content),
         );
-      }
-      await tester.pumpAndSettle();
-      harness.expectNoLayoutErrors();
-    });
+        final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+        navigator.push(
+          PageRouteBuilder<void>(
+            pageBuilder: (context, animation, _) => const SizedBox.expand(),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await harness.rotate(
+          safeArea: const EdgeInsets.fromLTRB(47, 0, 40, 21),
+        );
+        await tester.pump();
+
+        navigator.pop();
+        for (var frame = 1; frame <= 3; frame++) {
+          await tester.pump();
+          expect(
+            _insets(tester, 'page').padding,
+            _ltrb(47, 0, 40, 21),
+            reason: 'frame $frame',
+          );
+        }
+        await tester.pumpAndSettle();
+        harness.expectNoLayoutErrors();
+      },
+    );
   }
 
-  testWidgets('T22 a section that moves while the animations are paused',
-      (tester) async {
+  testWidgets('T22 a section that moves while the animations are paused', (
+    tester,
+  ) async {
     // Flutter pauses the animations of a covered page. But an app can also do that with
     // a page that is on the screen.
     final harness = Harness(tester, size: const Size(844, 390));
     await harness.setSafeArea(const EdgeInsets.symmetric(horizontal: 47));
     Widget page(double left) => TickerMode(
-          enabled: false,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(width: left),
-              const Expanded(child: _Section('pane')),
-            ],
-          ),
-        );
+      enabled: false,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(width: left),
+          const Expanded(child: _Section('pane')),
+        ],
+      ),
+    );
     for (final (left, inset) in const [
       (300.0, 0.0),
       (0.0, 47.0),
-      (40.0, 7.0)
+      (40.0, 7.0),
     ]) {
       await _show(harness, page(left));
       expect(_insets(tester, 'pane').padding.left, inset, reason: 'at $left');
@@ -1757,8 +1827,9 @@ void main() {
       });
     }
 
-    testWidgets('although the keyboard always covers a part of it',
-        (tester) async {
+    testWidgets('although the keyboard always covers a part of it', (
+      tester,
+    ) async {
       // This form asks for more than 100 pixels. Without its logo, only 12 are covered.
       final harness = Harness(tester, size: const Size(390, 844));
       await _show(
@@ -1856,8 +1927,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('is something else than one that lifts it above the keyboard',
-        (tester) async {
+    testWidgets('is something else than one that lifts it above the keyboard', (
+      tester,
+    ) async {
       // What sheets with a text field do: they keep free what the keyboard covers, in
       // every frame of its way.
       final harness = Harness(tester, size: const Size(390, 844));
@@ -1890,8 +1962,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('is something else than a sheet that is dragged up and down',
-        (tester) async {
+    testWidgets('is something else than a sheet that is dragged up and down', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(390, 844));
       await harness.setSafeArea(const EdgeInsets.only(top: 47));
       // On Android, a swipe from the top can begin below the status bar.
@@ -1955,8 +2028,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('is something else than a limiter that moves in its margin',
-        (tester) async {
+    testWidgets('is something else than a limiter that moves in its margin', (
+      tester,
+    ) async {
       // On each side, 50 pixels stay free. That is more than the cutout needs.
       final harness = Harness(tester, size: const Size(844, 390));
       await harness.setSafeArea(const EdgeInsets.only(left: 47));
@@ -1996,8 +2070,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('is something else than one that is moved often',
-        (tester) async {
+    testWidgets('is something else than one that is moved often', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(390, 844));
       await harness.setSafeArea(const EdgeInsets.only(top: 47));
       final top = ValueNotifier<double>(0), left = ValueNotifier<double>(0);
@@ -2065,8 +2140,9 @@ void main() {
       state: DisplayFeatureState.postureFlat,
     );
 
-    testWidgets('a hinge between two panes is in neither of them',
-        (tester) async {
+    testWidgets('a hinge between two panes is in neither of them', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: window);
       tester.view.displayFeatures = const [hinge];
       await _show(
@@ -2091,8 +2167,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('a hinge inside a section is where the section sees it',
-        (tester) async {
+    testWidgets('a hinge inside a section is where the section sees it', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: window);
       tester.view.displayFeatures = const [hinge];
       await _show(
@@ -2123,55 +2200,57 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('a hinge stays where it is, whatever a section hears of insets',
-        (tester) async {
-      // After a circle, this card still hears of the status bar. But the hinge is where
-      // the card really is.
-      final harness = Harness(tester, size: const Size(673, 841));
-      await harness.setSafeArea(const EdgeInsets.only(top: 47));
-      tester.view.displayFeatures = const [
-        DisplayFeature(
-          bounds: Rect.fromLTRB(0, 410.5, 673, 430.5),
-          type: DisplayFeatureType.hinge,
-          state: DisplayFeatureState.postureFlat,
-        ),
-      ];
-      final top = ValueNotifier<double>(0);
-      addTearDown(top.dispose);
-      await _show(
-        harness,
-        ValueListenableBuilder(
-          valueListenable: top,
-          builder: (context, place, child) => Stack(
-            children: [
-              Positioned(
-                left: 0,
-                right: 0,
-                top: place,
-                height: 600,
-                child: child!,
-              ),
-            ],
+    testWidgets(
+      'a hinge stays where it is, whatever a section hears of insets',
+      (tester) async {
+        // After a circle, this card still hears of the status bar. But the hinge is where
+        // the card really is.
+        final harness = Harness(tester, size: const Size(673, 841));
+        await harness.setSafeArea(const EdgeInsets.only(top: 47));
+        tester.view.displayFeatures = const [
+          DisplayFeature(
+            bounds: Rect.fromLTRB(0, 410.5, 673, 430.5),
+            type: DisplayFeatureType.hinge,
+            state: DisplayFeatureState.postureFlat,
           ),
-          child: const _Section('card'),
-        ),
-      );
-      await debugMessagesDuring(() async {
-        for (var i = 0; i < 12; i++) {
-          for (final place in const <double>[0, 100]) {
-            top.value = place;
-            await tester.pump();
-            await tester.pump();
+        ];
+        final top = ValueNotifier<double>(0);
+        addTearDown(top.dispose);
+        await _show(
+          harness,
+          ValueListenableBuilder(
+            valueListenable: top,
+            builder: (context, place, child) => Stack(
+              children: [
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: place,
+                  height: 600,
+                  child: child!,
+                ),
+              ],
+            ),
+            child: const _Section('card'),
+          ),
+        );
+        await debugMessagesDuring(() async {
+          for (var i = 0; i < 12; i++) {
+            for (final place in const <double>[0, 100]) {
+              top.value = place;
+              await tester.pump();
+              await tester.pump();
+            }
           }
-        }
-      });
-      expect(_insets(tester, 'card').padding.top, 47);
-      expect(
-        _insets(tester, 'card').displayFeatures.single.bounds,
-        const Rect.fromLTRB(0, 310.5, 673, 330.5),
-      );
-      harness.expectNoLayoutErrors();
-    });
+        });
+        expect(_insets(tester, 'card').padding.top, 47);
+        expect(
+          _insets(tester, 'card').displayFeatures.single.bounds,
+          const Rect.fromLTRB(0, 310.5, 673, 330.5),
+        );
+        harness.expectNoLayoutErrors();
+      },
+    );
 
     testWidgets('folding, unfolding and splitting the screen', (tester) async {
       // The same phone: folded, open, in a split screen, and rotated.
@@ -2251,11 +2330,9 @@ class _Panes extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final name in names) Expanded(child: _Section(name)),
-        ],
-      );
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [for (final name in names) Expanded(child: _Section(name))],
+  );
 }
 
 /// An item of a list that stays in the tree while it is scrolled away.
@@ -2364,31 +2441,30 @@ class _LogoAboveFormState extends State<_LogoAboveForm> {
 
   @override
   Widget build(BuildContext context) => Column(
-        children: [
-          // The keys keep the section. Without them, it would be a new one each time.
-          if (!_isCovered)
-            SizedBox(key: const Key('logo'), height: widget.logo),
-          SizedBox(
-            key: const Key('place of the form'),
-            height: widget.form,
-            child: ScalifySection(
-              child: Builder(
-                key: const Key('form'),
-                builder: (context) {
-                  final keyboard = MediaQuery.viewInsetsOf(context).bottom;
-                  final isCovered = keyboard > widget.mayCover;
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    if (mounted && isCovered != _isCovered) {
-                      setState(() => _isCovered = isCovered);
-                    }
-                  });
-                  return const SizedBox.expand();
-                },
-              ),
-            ),
+    children: [
+      // The keys keep the section. Without them, it would be a new one each time.
+      if (!_isCovered) SizedBox(key: const Key('logo'), height: widget.logo),
+      SizedBox(
+        key: const Key('place of the form'),
+        height: widget.form,
+        child: ScalifySection(
+          child: Builder(
+            key: const Key('form'),
+            builder: (context) {
+              final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+              final isCovered = keyboard > widget.mayCover;
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted && isCovered != _isCovered) {
+                  setState(() => _isCovered = isCovered);
+                }
+              });
+              return const SizedBox.expand();
+            },
           ),
-        ],
-      );
+        ),
+      ),
+    ],
+  );
 }
 
 /// A limiter that keeps more space free as soon as its page hears of a cutout.
@@ -2404,21 +2480,21 @@ class _LimiterForCutoutsState extends State<_LimiterForCutouts> {
 
   @override
   Widget build(BuildContext context) => AppWidthLimiter(
-        maxWidth: 800,
-        horizontalPadding: _hasCutout ? 60 : 0,
-        child: Builder(
-          key: const Key('page'),
-          builder: (context) {
-            final hasCutout = MediaQuery.paddingOf(context).left > 0;
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted && hasCutout != _hasCutout) {
-                setState(() => _hasCutout = hasCutout);
-              }
-            });
-            return const SizedBox.expand();
-          },
-        ),
-      );
+    maxWidth: 800,
+    horizontalPadding: _hasCutout ? 60 : 0,
+    child: Builder(
+      key: const Key('page'),
+      builder: (context) {
+        final hasCutout = MediaQuery.paddingOf(context).left > 0;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && hasCutout != _hasCutout) {
+            setState(() => _hasCutout = hasCutout);
+          }
+        });
+        return const SizedBox.expand();
+      },
+    ),
+  );
 }
 
 /// Hides a part of itself while the keyboard is open.

@@ -32,11 +32,14 @@ class MyApp extends StatelessWidget {
           ),
         );
 
-        final TextTheme concreteBaseTextTheme =
-            Typography.material2021().englishLike.merge(base.textTheme);
+        final TextTheme concreteBaseTextTheme = Typography.material2021()
+            .englishLike
+            .merge(base.textTheme);
 
-        final scale = ScalifyProvider.of(context, aspect: ScalifyAspect.scale)
-            .scaleFactor;
+        final scale = ScalifyProvider.of(
+          context,
+          aspect: ScalifyAspect.scale,
+        ).scaleFactor;
 
         final theme = base.copyWith(
           textTheme: concreteBaseTextTheme.apply(fontSizeFactor: scale),
@@ -100,8 +103,10 @@ class ScalifyShowcaseScreen extends StatelessWidget {
                   14.sbw,
                   Text(
                     "Scalify UI Kit",
-                    style:
-                        TextStyle(fontSize: 28.fz, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontSize: 28.fz,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ],
               ),
@@ -122,7 +127,7 @@ class ScalifyShowcaseScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-              )
+              ),
             ],
           ),
           SliverToBoxAdapter(
@@ -136,28 +141,39 @@ class ScalifyShowcaseScreen extends StatelessWidget {
                     padding: 12.p,
                     margin: 10.pb,
                     decoration: BoxDecoration(
-                        color: Colors.green.shade50,
-                        border: Border.all(color: Colors.green.shade200),
-                        borderRadius: 8.br),
+                      color: Colors.green.shade50,
+                      border: Border.all(color: Colors.green.shade200),
+                      borderRadius: 8.br,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text("1. Auto-Swap Dimensions: ENABLED ✅",
-                            style: TextStyle(
-                                color: Colors.green.shade800,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16.fz)),
+                        Text(
+                          "1. Auto-Swap Dimensions: ENABLED ✅",
+                          style: TextStyle(
+                            color: Colors.green.shade800,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16.fz,
+                          ),
+                        ),
                         4.sbh,
                         Text(
-                            "Rotate your device! Design width/height will utilize landscape space intelligently.",
-                            style: TextStyle(
-                                color: Colors.green.shade700, fontSize: 14.fz)),
+                          "Rotate your device! Design width/height will utilize landscape space intelligently.",
+                          style: TextStyle(
+                            color: Colors.green.shade700,
+                            fontSize: 14.fz,
+                          ),
+                        ),
                       ],
                     ),
                   ),
-                  Text("2. Fractional Scaling (42.pw)",
-                      style: TextStyle(
-                          fontWeight: FontWeight.bold, fontSize: 16.fz)),
+                  Text(
+                    "2. Fractional Scaling (42.pw)",
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16.fz,
+                    ),
+                  ),
                   8.sbh,
                   Row(
                     children: [
@@ -165,14 +181,18 @@ class ScalifyShowcaseScreen extends StatelessWidget {
                         child: Container(
                           height: 50.h,
                           decoration: BoxDecoration(
-                              color: Colors.purple.shade300,
-                              borderRadius: 8.br),
+                            color: Colors.purple.shade300,
+                            borderRadius: 8.br,
+                          ),
                           alignment: Alignment.center,
-                          child: Text("42% Width",
-                              style: TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14.fz)),
+                          child: Text(
+                            "42% Width",
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14.fz,
+                            ),
+                          ),
                         ),
                       ),
                       12.sbw,
@@ -180,28 +200,38 @@ class ScalifyShowcaseScreen extends StatelessWidget {
                         child: Container(
                           height: 50.h,
                           decoration: BoxDecoration(
-                              color: Colors.purple.shade300,
-                              borderRadius: 8.br),
+                            color: Colors.purple.shade300,
+                            borderRadius: 8.br,
+                          ),
                           alignment: Alignment.center,
-                          child: Text("42% Width",
-                              style: TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14.fz)),
+                          child: Text(
+                            "42% Width",
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14.fz,
+                            ),
+                          ),
                         ),
                       ),
                     ],
                   ),
                   16.sbh,
-                  Text("3. Context API (Reactive)",
-                      style: TextStyle(
-                          fontWeight: FontWeight.bold, fontSize: 16.fz)),
+                  Text(
+                    "3. Context API (Reactive)",
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16.fz,
+                    ),
+                  ),
                   8.sbh,
                   Container(
                     width: context.w(375),
                     padding: 16.p,
                     decoration: BoxDecoration(
-                        color: Colors.teal.shade100, borderRadius: 8.br),
+                      color: Colors.teal.shade100,
+                      borderRadius: 8.br,
+                    ),
                     child: Row(
                       children: [
                         Icon(Icons.monitor_heart, color: Colors.teal.shade800),
@@ -210,7 +240,9 @@ class ScalifyShowcaseScreen extends StatelessWidget {
                           child: Text(
                             "I use context.w()! Resize window to see me adapt instantly.",
                             style: TextStyle(
-                                color: Colors.teal.shade900, fontSize: 15.fz),
+                              color: Colors.teal.shade900,
+                              fontSize: 15.fz,
+                            ),
                           ),
                         ),
                       ],
@@ -223,16 +255,21 @@ class ScalifyShowcaseScreen extends StatelessWidget {
                       padding: 12.p,
                       margin: 10.pb,
                       decoration: BoxDecoration(
-                          color: Colors.orange.shade100, borderRadius: 8.br),
+                        color: Colors.orange.shade100,
+                        borderRadius: 8.br,
+                      ),
                       child: Row(
                         children: [
                           const Icon(Icons.phone_android, color: Colors.orange),
                           8.sbw,
                           Expanded(
-                            child: Text("Visible only on Mobile!",
-                                style: TextStyle(
-                                    color: Colors.orange.shade900,
-                                    fontSize: 16.fz)),
+                            child: Text(
+                              "Visible only on Mobile!",
+                              style: TextStyle(
+                                color: Colors.orange.shade900,
+                                fontSize: 16.fz,
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -241,7 +278,9 @@ class ScalifyShowcaseScreen extends StatelessWidget {
                   Container(
                     padding: 16.p,
                     decoration: BoxDecoration(
-                        color: Colors.blue.shade50, borderRadius: 12.br),
+                      color: Colors.blue.shade50,
+                      borderRadius: 12.br,
+                    ),
                     child: ResponsiveLayout(
                       portrait: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -251,7 +290,9 @@ class ScalifyShowcaseScreen extends StatelessWidget {
                           Text(
                             "Portrait Mode Active",
                             style: TextStyle(
-                                fontWeight: FontWeight.bold, fontSize: 20.fz),
+                              fontWeight: FontWeight.bold,
+                              fontSize: 20.fz,
+                            ),
                             textAlign: TextAlign.center,
                           ),
                         ],
@@ -265,7 +306,9 @@ class ScalifyShowcaseScreen extends StatelessWidget {
                             child: Text(
                               "Landscape Mode Active",
                               style: TextStyle(
-                                  fontWeight: FontWeight.bold, fontSize: 20.fz),
+                                fontWeight: FontWeight.bold,
+                                fontSize: 20.fz,
+                              ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -305,8 +348,9 @@ class ScalifyShowcaseScreen extends StatelessWidget {
                                     Text(
                                       "ResponsiveBuilder Logic",
                                       style: TextStyle(
-                                          fontSize: 21.fz,
-                                          fontWeight: FontWeight.bold),
+                                        fontSize: 21.fz,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -314,8 +358,9 @@ class ScalifyShowcaseScreen extends StatelessWidget {
                                     Text(
                                       "W: ${data.size.width.toInt()}px | Type: ${data.screenType.name}",
                                       style: TextStyle(
-                                          fontSize: 18.fz,
-                                          color: Colors.grey.shade600),
+                                        fontSize: 18.fz,
+                                        color: Colors.grey.shade600,
+                                      ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -333,7 +378,8 @@ class ScalifyShowcaseScreen extends StatelessWidget {
                   _buildProfileHeader(context),
                   30.sbh,
                   const _SectionHeader(
-                      title: "2. ADAPTIVE CARDS (LAYOUT CHANGE)"),
+                    title: "2. ADAPTIVE CARDS (LAYOUT CHANGE)",
+                  ),
                   Text(
                     "Cards change layout (Row/Column) based on their own width.",
                     style: TextStyle(color: Colors.grey[600], fontSize: 19.fz),
@@ -369,8 +415,7 @@ class ScalifyShowcaseScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   30.sbh,
-                  const _SectionHeader(
-                      title: "3. SCALIFYBOX GRID"),
+                  const _SectionHeader(title: "3. SCALIFYBOX GRID"),
                   Text(
                     "Items scale geometrically. Ideal for complex UI that shouldn't break.",
                     style: TextStyle(color: Colors.grey[600], fontSize: 19.fz),
@@ -405,7 +450,8 @@ class ScalifyShowcaseScreen extends StatelessWidget {
                 children: [
                   30.sbh,
                   const _SectionHeader(
-                      title: "4. AUTO-FIT GRID (API & LAZY LOAD)"),
+                    title: "4. AUTO-FIT GRID (API & LAZY LOAD)",
+                  ),
                   Text(
                     "Items lazy load and wrap automatically based on minWidth.",
                     style: TextStyle(color: Colors.grey[600], fontSize: 19.fz),
@@ -440,11 +486,16 @@ class ScalifyShowcaseScreen extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.cloud_download,
-                            color: Colors.blueGrey, size: 28),
+                        const Icon(
+                          Icons.cloud_download,
+                          color: Colors.blueGrey,
+                          size: 28,
+                        ),
                         const SizedBox(height: 4),
-                        Text("API Item $index",
-                            style: const TextStyle(fontSize: 15)),
+                        Text(
+                          "API Item $index",
+                          style: const TextStyle(fontSize: 15),
+                        ),
                       ],
                     ),
                   ),
@@ -460,7 +511,8 @@ class ScalifyShowcaseScreen extends StatelessWidget {
                 children: [
                   30.sbh,
                   const _SectionHeader(
-                      title: "5. SCALIFY SECTION (SPLIT SCALING)"),
+                    title: "5. SCALIFY SECTION (SPLIT SCALING)",
+                  ),
                   Text(
                     "Each panel scales independently based on its own width, not the screen width.",
                     style: TextStyle(color: Colors.grey[600], fontSize: 19.fz),
@@ -507,11 +559,14 @@ class ScalifyShowcaseScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text("Auto-Resize (shrinks to fit):",
-                            style: TextStyle(
-                                fontSize: 13.fz,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.deepPurple.shade700)),
+                        Text(
+                          "Auto-Resize (shrinks to fit):",
+                          style: TextStyle(
+                            fontSize: 13.fz,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.deepPurple.shade700,
+                          ),
+                        ),
                         8.sbh,
                         Container(
                           width: double.infinity,
@@ -523,20 +578,24 @@ class ScalifyShowcaseScreen extends StatelessWidget {
                           child: ResponsiveText(
                             'This is a very long heading that will automatically shrink to fit the available width',
                             style: TextStyle(
-                                fontSize: 22.fz,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.deepPurple),
+                              fontSize: 22.fz,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.deepPurple,
+                            ),
                             autoResize: true,
                             minFontSize: 10,
                             maxLines: 1,
                           ),
                         ),
                         16.sbh,
-                        Text("Short Text for Mobile:",
-                            style: TextStyle(
-                                fontSize: 13.fz,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.deepPurple.shade700)),
+                        Text(
+                          "Short Text for Mobile:",
+                          style: TextStyle(
+                            fontSize: 13.fz,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.deepPurple.shade700,
+                          ),
+                        ),
                         8.sbh,
                         Container(
                           padding: 12.p,
@@ -548,8 +607,9 @@ class ScalifyShowcaseScreen extends StatelessWidget {
                             'Welcome to our Premium Shopping Experience',
                             shortText: 'Welcome! 👋',
                             style: TextStyle(
-                                fontSize: 18.fz,
-                                color: Colors.deepPurple.shade800),
+                              fontSize: 18.fz,
+                              color: Colors.deepPurple.shade800,
+                            ),
                           ),
                         ),
                       ],
@@ -573,11 +633,14 @@ class ScalifyShowcaseScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text("Spacing.gap (SizedBox shortcuts):",
-                            style: TextStyle(
-                                fontSize: 13.fz,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.amber.shade900)),
+                        Text(
+                          "Spacing.gap (SizedBox shortcuts):",
+                          style: TextStyle(
+                            fontSize: 13.fz,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.amber.shade900,
+                          ),
+                        ),
                         Spacing.sm.gap,
                         const _SpacingDemoRow(label: 'xs', spacing: Spacing.xs),
                         Spacing.xs.gap,
@@ -589,11 +652,14 @@ class ScalifyShowcaseScreen extends StatelessWidget {
                         Spacing.xs.gap,
                         const _SpacingDemoRow(label: 'xl', spacing: Spacing.xl),
                         Spacing.md.gap,
-                        Text("Spacing.insets (Padding shortcuts):",
-                            style: TextStyle(
-                                fontSize: 13.fz,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.amber.shade900)),
+                        Text(
+                          "Spacing.insets (Padding shortcuts):",
+                          style: TextStyle(
+                            fontSize: 13.fz,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.amber.shade900,
+                          ),
+                        ),
                         Spacing.sm.gap,
                         Container(
                           padding: Spacing.lg.insets,
@@ -605,7 +671,9 @@ class ScalifyShowcaseScreen extends StatelessWidget {
                           child: Text(
                             "Spacing.lg.insets → EdgeInsets.all(24 * scale)",
                             style: TextStyle(
-                                fontSize: 13.fz, color: Colors.amber.shade800),
+                              fontSize: 13.fz,
+                              color: Colors.amber.shade800,
+                            ),
                           ),
                         ),
                       ],
@@ -641,8 +709,10 @@ class ScalifyShowcaseScreen extends StatelessWidget {
                           '📏 Scaled Spacing',
                         ])
                           Chip(
-                            label:
-                                Text(label, style: TextStyle(fontSize: 12.fz)),
+                            label: Text(
+                              label,
+                              style: TextStyle(fontSize: 12.fz),
+                            ),
                             backgroundColor: Colors.white,
                             side: BorderSide(color: Colors.cyan.shade200),
                           ),
@@ -660,9 +730,7 @@ class ScalifyShowcaseScreen extends StatelessWidget {
                   10.sbh,
                   Container(
                     height: 150.s,
-                    decoration: BoxDecoration(
-                      borderRadius: 12.br,
-                    ),
+                    decoration: BoxDecoration(borderRadius: 12.br),
                     clipBehavior: Clip.antiAlias,
                     child: ResponsiveImage(
                       mobile: const NetworkImage(
@@ -680,12 +748,19 @@ class ScalifyShowcaseScreen extends StatelessWidget {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.image,
-                                  size: 32.iz, color: Colors.grey),
+                              Icon(
+                                Icons.image,
+                                size: 32.iz,
+                                color: Colors.grey,
+                              ),
                               4.sbh,
-                              Text("Loading...",
-                                  style: TextStyle(
-                                      fontSize: 12.fz, color: Colors.grey)),
+                              Text(
+                                "Loading...",
+                                style: TextStyle(
+                                  fontSize: 12.fz,
+                                  color: Colors.grey,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -693,8 +768,11 @@ class ScalifyShowcaseScreen extends StatelessWidget {
                       errorWidget: Container(
                         color: Colors.red.shade50,
                         child: Center(
-                          child: Icon(Icons.broken_image,
-                              size: 32.iz, color: Colors.red.shade300),
+                          child: Icon(
+                            Icons.broken_image,
+                            size: 32.iz,
+                            color: Colors.red.shade300,
+                          ),
                         ),
                       ),
                       borderRadius: BorderRadius.circular(12),
@@ -704,7 +782,8 @@ class ScalifyShowcaseScreen extends StatelessWidget {
                   // ── 11. AnimatedResponsiveTransition ──────────
                   30.sbh,
                   const _SectionHeader(
-                      title: "11. ANIMATED RESPONSIVE TRANSITION"),
+                    title: "11. ANIMATED RESPONSIVE TRANSITION",
+                  ),
                   Text(
                     "Smooth animations between responsive layouts on resize.",
                     style: TextStyle(color: Colors.grey[600], fontSize: 14.fz),
@@ -722,15 +801,21 @@ class ScalifyShowcaseScreen extends StatelessWidget {
                       ),
                       child: Row(
                         children: [
-                          Icon(Icons.phone_android,
-                              size: 28.iz, color: Colors.pink),
+                          Icon(
+                            Icons.phone_android,
+                            size: 28.iz,
+                            color: Colors.pink,
+                          ),
                           12.sbw,
                           Expanded(
-                            child: Text("📱 Mobile Layout",
-                                style: TextStyle(
-                                    fontSize: 16.fz,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.pink.shade800)),
+                            child: Text(
+                              "📱 Mobile Layout",
+                              style: TextStyle(
+                                fontSize: 16.fz,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.pink.shade800,
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -744,24 +829,33 @@ class ScalifyShowcaseScreen extends StatelessWidget {
                       ),
                       child: Row(
                         children: [
-                          Icon(Icons.tablet_mac,
-                              size: 36.iz, color: Colors.blue),
+                          Icon(
+                            Icons.tablet_mac,
+                            size: 36.iz,
+                            color: Colors.blue,
+                          ),
                           16.sbw,
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text("📱 Tablet Layout",
-                                    style: TextStyle(
-                                        fontSize: 18.fz,
-                                        fontWeight: FontWeight.bold,
-                                        color: Colors.blue.shade800)),
+                                Text(
+                                  "📱 Tablet Layout",
+                                  style: TextStyle(
+                                    fontSize: 18.fz,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.blue.shade800,
+                                  ),
+                                ),
                                 4.sbh,
-                                Text("Extra details visible on tablet!",
-                                    style: TextStyle(
-                                        fontSize: 13.fz,
-                                        color: Colors.blue.shade600)),
+                                Text(
+                                  "Extra details visible on tablet!",
+                                  style: TextStyle(
+                                    fontSize: 13.fz,
+                                    color: Colors.blue.shade600,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -772,35 +866,40 @@ class ScalifyShowcaseScreen extends StatelessWidget {
                       padding: 24.p,
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                          colors: [
-                            Colors.green.shade50,
-                            Colors.teal.shade50,
-                          ],
+                          colors: [Colors.green.shade50, Colors.teal.shade50],
                         ),
                         borderRadius: 12.br,
                         border: Border.all(color: Colors.green.shade200),
                       ),
                       child: Row(
                         children: [
-                          Icon(Icons.desktop_mac,
-                              size: 42.iz, color: Colors.green),
+                          Icon(
+                            Icons.desktop_mac,
+                            size: 42.iz,
+                            color: Colors.green,
+                          ),
                           20.sbw,
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text("🖥️ Desktop Layout",
-                                    style: TextStyle(
-                                        fontSize: 20.fz,
-                                        fontWeight: FontWeight.bold,
-                                        color: Colors.green.shade800)),
+                                Text(
+                                  "🖥️ Desktop Layout",
+                                  style: TextStyle(
+                                    fontSize: 20.fz,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.green.shade800,
+                                  ),
+                                ),
                                 4.sbh,
                                 Text(
-                                    "Full desktop experience with extra content area!",
-                                    style: TextStyle(
-                                        fontSize: 14.fz,
-                                        color: Colors.green.shade600)),
+                                  "Full desktop experience with extra content area!",
+                                  style: TextStyle(
+                                    fontSize: 14.fz,
+                                    color: Colors.green.shade600,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -810,10 +909,13 @@ class ScalifyShowcaseScreen extends StatelessWidget {
                               color: Colors.green.shade100,
                               borderRadius: 8.br,
                             ),
-                            child: Text("Extra Panel",
-                                style: TextStyle(
-                                    fontSize: 12.fz,
-                                    color: Colors.green.shade700)),
+                            child: Text(
+                              "Extra Panel",
+                              style: TextStyle(
+                                fontSize: 12.fz,
+                                color: Colors.green.shade700,
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -876,15 +978,19 @@ class ScalifyShowcaseScreen extends StatelessWidget {
                       ),
                       child: Column(
                         children: [
-                          Icon(Icons.aspect_ratio,
-                              size: 32.iz, color: Colors.deepOrange),
+                          Icon(
+                            Icons.aspect_ratio,
+                            size: 32.iz,
+                            color: Colors.deepOrange,
+                          ),
                           8.sbh,
                           ResponsiveText(
                             'Constrained to max-width per screen type',
                             style: TextStyle(
-                                fontSize: 14.fz,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.deepOrange.shade800),
+                              fontSize: 14.fz,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.deepOrange.shade800,
+                            ),
                             autoResize: true,
                             minFontSize: 10,
                             maxLines: 1,
@@ -894,8 +1000,9 @@ class ScalifyShowcaseScreen extends StatelessWidget {
                             builder: (ctx, data) => Text(
                               'mobile: 300px | tablet: 450px | desktop: 600px',
                               style: TextStyle(
-                                  fontSize: 11.fz,
-                                  color: Colors.deepOrange.shade600),
+                                fontSize: 11.fz,
+                                color: Colors.deepOrange.shade600,
+                              ),
                             ),
                           ),
                         ],
@@ -932,7 +1039,11 @@ class ScalifyShowcaseScreen extends StatelessWidget {
         color: Colors.white,
         borderRadius: 16.br,
         boxShadow: const [
-          BoxShadow(color: Colors.black12, blurRadius: 10, offset: Offset(0, 4))
+          BoxShadow(
+            color: Colors.black12,
+            blurRadius: 10,
+            offset: Offset(0, 4),
+          ),
         ],
       ),
       child: ResponsiveFlex(
@@ -958,30 +1069,28 @@ class ScalifyShowcaseScreen extends StatelessWidget {
                 child: Tooltip(
                   message: 'Contact user',
                   child: Semantics(
-                      button: true,
-                      label: 'Contact the user',
-                      child: ElevatedButton(
-                        onPressed: () {},
-                        style: ElevatedButton.styleFrom(
-                          padding: [16, 12].p,
-                          backgroundColor: Colors.indigo,
-                          foregroundColor: Colors.white,
+                    button: true,
+                    label: 'Contact the user',
+                    child: ElevatedButton(
+                      onPressed: () {},
+                      style: ElevatedButton.styleFrom(
+                        padding: [16, 12].p,
+                        backgroundColor: Colors.indigo,
+                        foregroundColor: Colors.white,
+                      ),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.message, size: 16.iz),
+                            6.sbw,
+                            Text("Contact", style: TextStyle(fontSize: 16.fz)),
+                          ],
                         ),
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.message, size: 16.iz),
-                              6.sbw,
-                              Text(
-                                "Contact",
-                                style: TextStyle(fontSize: 16.fz),
-                              ),
-                            ],
-                          ),
-                        ),
-                      )),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             )
@@ -1005,7 +1114,7 @@ class ScalifyShowcaseScreen extends StatelessWidget {
                   ),
                 ),
               ),
-            )
+            ),
         ],
       ),
     );
@@ -1015,8 +1124,9 @@ class ScalifyShowcaseScreen extends StatelessWidget {
     final isMobile = context.responsiveData.isSmallScreen;
 
     return Column(
-      crossAxisAlignment:
-          isMobile ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+      crossAxisAlignment: isMobile
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
@@ -1035,9 +1145,9 @@ class ScalifyShowcaseScreen extends StatelessWidget {
           runSpacing: 4.s,
           children: const [
             _Badge(text: "Pro Member"),
-            _Badge(text: "Available for Hire")
+            _Badge(text: "Available for Hire"),
           ],
-        )
+        ),
       ],
     );
   }
@@ -1067,14 +1177,23 @@ class _AdaptiveProductCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.shopping_bag,
-                      color: Colors.indigo, size: 32),
+                  const Icon(
+                    Icons.shopping_bag,
+                    color: Colors.indigo,
+                    size: 32,
+                  ),
                   const SizedBox(height: 8),
-                  Text("Product $index",
-                      style: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.bold)),
-                  const Text("\$99",
-                      style: TextStyle(fontSize: 14, color: Colors.green)),
+                  Text(
+                    "Product $index",
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const Text(
+                    "\$99",
+                    style: TextStyle(fontSize: 14, color: Colors.green),
+                  ),
                 ],
               ),
             );
@@ -1087,14 +1206,23 @@ class _AdaptiveProductCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.shopping_bag,
-                      color: Colors.indigo, size: 40),
+                  const Icon(
+                    Icons.shopping_bag,
+                    color: Colors.indigo,
+                    size: 40,
+                  ),
                   const SizedBox(height: 8),
-                  Text("Product $index",
-                      style: const TextStyle(
-                          fontSize: 18, fontWeight: FontWeight.bold)),
-                  const Text("\$99.00",
-                      style: TextStyle(fontSize: 15, color: Colors.green)),
+                  Text(
+                    "Product $index",
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const Text(
+                    "\$99.00",
+                    style: TextStyle(fontSize: 15, color: Colors.green),
+                  ),
                 ],
               ),
             );
@@ -1106,10 +1234,14 @@ class _AdaptiveProductCard extends StatelessWidget {
                 width: 50,
                 height: 50,
                 decoration: BoxDecoration(
-                    color: Colors.indigo.shade50,
-                    borderRadius: BorderRadius.circular(8)),
-                child: const Icon(Icons.shopping_bag,
-                    color: Colors.indigo, size: 24),
+                  color: Colors.indigo.shade50,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(
+                  Icons.shopping_bag,
+                  color: Colors.indigo,
+                  size: 24,
+                ),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -1118,15 +1250,21 @@ class _AdaptiveProductCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text("Premium Product $index",
-                        style: const TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.bold),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis),
-                    const Text("High quality item description...",
-                        style: TextStyle(fontSize: 13, color: Colors.grey),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis),
+                    Text(
+                      "Premium Product $index",
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const Text(
+                      "High quality item description...",
+                      style: TextStyle(fontSize: 13, color: Colors.grey),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ],
                 ),
               ),
@@ -1165,28 +1303,38 @@ class _ScalifyBoxGridItem extends StatelessWidget {
             borderRadius: ls.br(12),
             boxShadow: [
               BoxShadow(
-                  color: Colors.black.withAlpha(10),
-                  blurRadius: ls.s(8),
-                  offset: Offset(0, ls.s(4)))
+                color: Colors.black.withAlpha(10),
+                blurRadius: ls.s(8),
+                offset: Offset(0, ls.s(4)),
+              ),
             ],
           ),
           padding: ls.p(8),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.dashboard_customize_rounded,
-                  color: Colors.indigo, size: ls.iz(40)),
+              Icon(
+                Icons.dashboard_customize_rounded,
+                color: Colors.indigo,
+                size: ls.iz(40),
+              ),
               ls.sbh(8),
-              Text("Item #${index + 1}",
-                  style: TextStyle(
-                      fontWeight: FontWeight.bold, fontSize: ls.fz(12)),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis),
+              Text(
+                "Item #${index + 1}",
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: ls.fz(12),
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
               ls.sbh(2),
-              Text("ScalifyBox",
-                  style: TextStyle(color: Colors.grey, fontSize: ls.fz(9)),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis),
+              Text(
+                "ScalifyBox",
+                style: TextStyle(color: Colors.grey, fontSize: ls.fz(9)),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ],
           ),
         );
@@ -1200,14 +1348,17 @@ class _Badge extends StatelessWidget {
   const _Badge({required this.text});
   @override
   Widget build(BuildContext context) => Container(
-        padding: [8, 4].p,
-        decoration: BoxDecoration(
-            color: Colors.grey.shade100,
-            borderRadius: 4.br,
-            border: Border.all(color: Colors.grey.shade300)),
-        child: Text(text,
-            style: TextStyle(fontSize: 10.fz, color: Colors.grey.shade700)),
-      );
+    padding: [8, 4].p,
+    decoration: BoxDecoration(
+      color: Colors.grey.shade100,
+      borderRadius: 4.br,
+      border: Border.all(color: Colors.grey.shade300),
+    ),
+    child: Text(
+      text,
+      style: TextStyle(fontSize: 10.fz, color: Colors.grey.shade700),
+    ),
+  );
 }
 
 class _SectionHeader extends StatelessWidget {
@@ -1215,14 +1366,17 @@ class _SectionHeader extends StatelessWidget {
   const _SectionHeader({required this.title});
   @override
   Widget build(BuildContext context) => Padding(
-        padding: 10.pb,
-        child: Text(title,
-            style: TextStyle(
-                fontSize: context.fz(24),
-                fontWeight: FontWeight.bold,
-                letterSpacing: 1.2,
-                color: Colors.blueGrey)),
-      );
+    padding: 10.pb,
+    child: Text(
+      title,
+      style: TextStyle(
+        fontSize: context.fz(24),
+        fontWeight: FontWeight.bold,
+        letterSpacing: 1.2,
+        color: Colors.blueGrey,
+      ),
+    ),
+  );
 }
 
 /// Demonstrates ScalifySection — responsive split with nested navigation.
@@ -1256,15 +1410,9 @@ class _SplitSectionDemoState extends State<_SplitSectionDemo> {
   Widget _buildSplitView() {
     return Row(
       children: [
-        Expanded(
-          flex: 3,
-          child: ScalifySection(child: _buildSidebar()),
-        ),
+        Expanded(flex: 3, child: ScalifySection(child: _buildSidebar())),
         Container(width: 1, color: Colors.grey.shade300),
-        Expanded(
-          flex: 7,
-          child: ScalifySection(child: _buildMainContent()),
-        ),
+        Expanded(flex: 7, child: ScalifySection(child: _buildMainContent())),
       ],
     );
   }
@@ -1303,70 +1451,85 @@ class _SplitSectionDemoState extends State<_SplitSectionDemo> {
   }
 
   Widget _buildSidebar() {
-    return Builder(builder: (context) {
-      final data = ScalifyProvider.of(context);
-      return Container(
-        color: Colors.indigo.shade50,
-        padding: EdgeInsets.all(context.s(12)),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.view_sidebar,
-                size: context.iz(28), color: Colors.indigo),
-            SizedBox(height: context.s(8)),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text("Sidebar Panel",
+    return Builder(
+      builder: (context) {
+        final data = ScalifyProvider.of(context);
+        return Container(
+          color: Colors.indigo.shade50,
+          padding: EdgeInsets.all(context.s(12)),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.view_sidebar,
+                size: context.iz(28),
+                color: Colors.indigo,
+              ),
+              SizedBox(height: context.s(8)),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  "Sidebar Panel",
                   style: TextStyle(
                     fontSize: context.fz(16),
                     fontWeight: FontWeight.bold,
                     color: Colors.indigo.shade800,
-                  )),
-            ),
-            SizedBox(height: context.s(6)),
-            Container(
-              padding: EdgeInsets.symmetric(
-                  horizontal: context.s(8), vertical: context.s(4)),
-              decoration: BoxDecoration(
-                color: Colors.indigo.shade100,
-                borderRadius: BorderRadius.circular(context.r(6)),
+                  ),
+                ),
               ),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text("W: ${data.size.width.toInt()}px",
+              SizedBox(height: context.s(6)),
+              Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: context.s(8),
+                  vertical: context.s(4),
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.indigo.shade100,
+                  borderRadius: BorderRadius.circular(context.r(6)),
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    "W: ${data.size.width.toInt()}px",
                     style: TextStyle(
                       fontSize: context.fz(13),
                       fontWeight: FontWeight.w600,
                       color: Colors.indigo.shade700,
-                    )),
+                    ),
+                  ),
+                ),
               ),
-            ),
-            SizedBox(height: context.s(4)),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text("Scale: ${data.scaleWidth.toStringAsFixed(2)}",
+              SizedBox(height: context.s(4)),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  "Scale: ${data.scaleWidth.toStringAsFixed(2)}",
                   style: TextStyle(
                     fontSize: context.fz(11),
                     color: Colors.indigo.shade400,
-                  )),
-            ),
-          ],
-        ),
-      );
-    });
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   Widget _buildMainContent() {
-    return Builder(builder: (context) {
-      final data = ScalifyProvider.of(context);
-      return Container(
-        color: Colors.teal.shade50,
-        padding: EdgeInsets.all(context.s(12)),
-        child: _selectedItem == null
-            ? _listView(context, data)
-            : _detailView(context, data),
-      );
-    });
+    return Builder(
+      builder: (context) {
+        final data = ScalifyProvider.of(context);
+        return Container(
+          color: Colors.teal.shade50,
+          padding: EdgeInsets.all(context.s(12)),
+          child: _selectedItem == null
+              ? _listView(context, data)
+              : _detailView(context, data),
+        );
+      },
+    );
   }
 
   Widget _listView(BuildContext context, ResponsiveData data) {
@@ -1375,12 +1538,14 @@ class _SplitSectionDemoState extends State<_SplitSectionDemo> {
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
-          child: Text("Content — ${data.size.width.toInt()}px",
-              style: TextStyle(
-                fontSize: context.fz(15),
-                fontWeight: FontWeight.bold,
-                color: Colors.teal.shade800,
-              )),
+          child: Text(
+            "Content — ${data.size.width.toInt()}px",
+            style: TextStyle(
+              fontSize: context.fz(15),
+              fontWeight: FontWeight.bold,
+              color: Colors.teal.shade800,
+            ),
+          ),
         ),
         SizedBox(height: context.s(8)),
         Expanded(
@@ -1399,17 +1564,26 @@ class _SplitSectionDemoState extends State<_SplitSectionDemo> {
                     padding: EdgeInsets.all(context.s(10)),
                     child: Row(
                       children: [
-                        Icon(Icons.article_outlined,
-                            size: context.iz(20), color: Colors.teal),
+                        Icon(
+                          Icons.article_outlined,
+                          size: context.iz(20),
+                          color: Colors.teal,
+                        ),
                         SizedBox(width: context.s(8)),
                         Expanded(
-                          child: Text("Item ${index + 1} — Tap for detail",
-                              style: TextStyle(
-                                  fontSize: context.fz(13),
-                                  color: Colors.teal.shade700)),
+                          child: Text(
+                            "Item ${index + 1} — Tap for detail",
+                            style: TextStyle(
+                              fontSize: context.fz(13),
+                              color: Colors.teal.shade700,
+                            ),
+                          ),
                         ),
-                        Icon(Icons.chevron_right,
-                            size: context.iz(18), color: Colors.teal.shade300),
+                        Icon(
+                          Icons.chevron_right,
+                          size: context.iz(18),
+                          color: Colors.teal.shade300,
+                        ),
                       ],
                     ),
                   ),
@@ -1433,52 +1607,71 @@ class _SplitSectionDemoState extends State<_SplitSectionDemo> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.arrow_back,
-                      size: context.iz(18), color: Colors.teal.shade700),
+                  Icon(
+                    Icons.arrow_back,
+                    size: context.iz(18),
+                    color: Colors.teal.shade700,
+                  ),
                   SizedBox(width: context.s(4)),
-                  Text("Back",
-                      style: TextStyle(
-                          fontSize: context.fz(13),
-                          color: Colors.teal.shade700,
-                          fontWeight: FontWeight.w600)),
+                  Text(
+                    "Back",
+                    style: TextStyle(
+                      fontSize: context.fz(13),
+                      color: Colors.teal.shade700,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ],
               ),
             ),
             const Spacer(),
             Container(
               padding: EdgeInsets.symmetric(
-                  horizontal: context.s(6), vertical: context.s(2)),
+                horizontal: context.s(6),
+                vertical: context.s(2),
+              ),
               decoration: BoxDecoration(
                 color: Colors.teal.shade100,
                 borderRadius: BorderRadius.circular(context.r(4)),
               ),
-              child: Text("W: ${data.size.width.toInt()}px",
-                  style: TextStyle(
-                      fontSize: context.fz(11), color: Colors.teal.shade600)),
+              child: Text(
+                "W: ${data.size.width.toInt()}px",
+                style: TextStyle(
+                  fontSize: context.fz(11),
+                  color: Colors.teal.shade600,
+                ),
+              ),
             ),
           ],
         ),
         const Spacer(),
-        Icon(Icons.check_circle,
-            size: context.iz(40), color: Colors.teal.shade400),
+        Icon(
+          Icons.check_circle,
+          size: context.iz(40),
+          color: Colors.teal.shade400,
+        ),
         SizedBox(height: context.s(8)),
         FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text("Detail: Item ${_selectedItem! + 1}",
-              style: TextStyle(
-                fontSize: context.fz(18),
-                fontWeight: FontWeight.bold,
-                color: Colors.teal.shade800,
-              )),
+          child: Text(
+            "Detail: Item ${_selectedItem! + 1}",
+            style: TextStyle(
+              fontSize: context.fz(18),
+              fontWeight: FontWeight.bold,
+              color: Colors.teal.shade800,
+            ),
+          ),
         ),
         SizedBox(height: context.s(6)),
         FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text("Split stays fixed! ✅",
-              style: TextStyle(
-                fontSize: context.fz(14),
-                color: Colors.teal.shade600,
-              )),
+          child: Text(
+            "Split stays fixed! ✅",
+            style: TextStyle(
+              fontSize: context.fz(14),
+              color: Colors.teal.shade600,
+            ),
+          ),
         ),
         const Spacer(),
       ],
@@ -1517,15 +1710,20 @@ class _TabBtn extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon,
-                size: 16.iz, color: isActive ? Colors.indigo : Colors.grey),
+            Icon(
+              icon,
+              size: 16.iz,
+              color: isActive ? Colors.indigo : Colors.grey,
+            ),
             SizedBox(width: 4.s),
-            Text(label,
-                style: TextStyle(
-                  fontSize: 13.fz,
-                  fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
-                  color: isActive ? Colors.indigo : Colors.grey,
-                )),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 13.fz,
+                fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
+                color: isActive ? Colors.indigo : Colors.grey,
+              ),
+            ),
           ],
         ),
       ),
@@ -1548,11 +1746,14 @@ class _ScaleComparisonDemo extends StatelessWidget {
                 children: [
                   FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text("✅ height: 48.s",
-                        style: TextStyle(
-                            fontSize: 13.fz,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.green.shade700)),
+                    child: Text(
+                      "✅ height: 48.s",
+                      style: TextStyle(
+                        fontSize: 13.fz,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.green.shade700,
+                      ),
+                    ),
                   ),
                   6.sbh,
                   SizedBox(
@@ -1566,8 +1767,10 @@ class _ScaleComparisonDemo extends StatelessWidget {
                       ),
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
-                        child:
-                            Text("Buy Now", style: TextStyle(fontSize: 16.fz)),
+                        child: Text(
+                          "Buy Now",
+                          style: TextStyle(fontSize: 16.fz),
+                        ),
                       ),
                     ),
                   ),
@@ -1580,11 +1783,14 @@ class _ScaleComparisonDemo extends StatelessWidget {
                 children: [
                   FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text("⚠️ height: 48.h",
-                        style: TextStyle(
-                            fontSize: 13.fz,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.orange.shade700)),
+                    child: Text(
+                      "⚠️ height: 48.h",
+                      style: TextStyle(
+                        fontSize: 13.fz,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.orange.shade700,
+                      ),
+                    ),
                   ),
                   6.sbh,
                   SizedBox(
@@ -1598,8 +1804,10 @@ class _ScaleComparisonDemo extends StatelessWidget {
                       ),
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
-                        child:
-                            Text("Buy Now", style: TextStyle(fontSize: 16.fz)),
+                        child: Text(
+                          "Buy Now",
+                          style: TextStyle(fontSize: 16.fz),
+                        ),
                       ),
                     ),
                   ),
@@ -1616,11 +1824,14 @@ class _ScaleComparisonDemo extends StatelessWidget {
                 children: [
                   FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text("✅ height: 48.s",
-                        style: TextStyle(
-                            fontSize: 13.fz,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.green.shade700)),
+                    child: Text(
+                      "✅ height: 48.s",
+                      style: TextStyle(
+                        fontSize: 13.fz,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.green.shade700,
+                      ),
+                    ),
                   ),
                   6.sbh,
                   SizedBox(
@@ -1631,7 +1842,9 @@ class _ScaleComparisonDemo extends StatelessWidget {
                         prefixIcon: const Icon(Icons.search),
                         border: OutlineInputBorder(borderRadius: 8.br),
                         contentPadding: EdgeInsets.symmetric(
-                            horizontal: 12.w, vertical: 8.s),
+                          horizontal: 12.w,
+                          vertical: 8.s,
+                        ),
                       ),
                       style: TextStyle(fontSize: 14.fz),
                     ),
@@ -1645,11 +1858,14 @@ class _ScaleComparisonDemo extends StatelessWidget {
                 children: [
                   FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text("⚠️ height: 48.h",
-                        style: TextStyle(
-                            fontSize: 13.fz,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.orange.shade700)),
+                    child: Text(
+                      "⚠️ height: 48.h",
+                      style: TextStyle(
+                        fontSize: 13.fz,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.orange.shade700,
+                      ),
+                    ),
                   ),
                   6.sbh,
                   SizedBox(
@@ -1660,7 +1876,9 @@ class _ScaleComparisonDemo extends StatelessWidget {
                         prefixIcon: const Icon(Icons.search),
                         border: OutlineInputBorder(borderRadius: 8.br),
                         contentPadding: EdgeInsets.symmetric(
-                            horizontal: 12.w, vertical: 8.h),
+                          horizontal: 12.w,
+                          vertical: 8.h,
+                        ),
                       ),
                       style: TextStyle(fontSize: 14.fz),
                     ),
@@ -1679,14 +1897,19 @@ class _ScaleComparisonDemo extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(Icons.info_outline,
-                  color: Colors.blue.shade700, size: 18.iz),
+              Icon(
+                Icons.info_outline,
+                color: Colors.blue.shade700,
+                size: 18.iz,
+              ),
               8.sbw,
               Expanded(
                 child: Text(
                   "Resize the window — .s stays proportional while .h may shrink on wide screens.",
-                  style:
-                      TextStyle(fontSize: 12.fz, color: Colors.blue.shade800),
+                  style: TextStyle(
+                    fontSize: 12.fz,
+                    color: Colors.blue.shade800,
+                  ),
                 ),
               ),
             ],
@@ -1713,11 +1936,14 @@ class _SpacingDemoRow extends StatelessWidget {
       children: [
         SizedBox(
           width: 30.w,
-          child: Text(label,
-              style: TextStyle(
-                  fontSize: 12.fz,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.amber.shade800)),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 12.fz,
+              fontWeight: FontWeight.bold,
+              color: Colors.amber.shade800,
+            ),
+          ),
         ),
         Expanded(
           child: Container(
@@ -1729,8 +1955,10 @@ class _SpacingDemoRow extends StatelessWidget {
           ),
         ),
         8.sbw,
-        Text('${spacing.value.toStringAsFixed(0)}px',
-            style: TextStyle(fontSize: 11.fz, color: Colors.amber.shade700)),
+        Text(
+          '${spacing.value.toStringAsFixed(0)}px',
+          style: TextStyle(fontSize: 11.fz, color: Colors.amber.shade700),
+        ),
       ],
     );
   }
@@ -1763,18 +1991,23 @@ class _NavigationPreviewState extends State<_NavigationPreview> {
         destinations: const [
           NavDestination(icon: Icons.home, label: 'Home'),
           NavDestination(
-              icon: Icons.search, selectedIcon: Icons.search, label: 'Search'),
+            icon: Icons.search,
+            selectedIcon: Icons.search,
+            label: 'Search',
+          ),
           NavDestination(
-              icon: Icons.notifications_outlined,
-              selectedIcon: Icons.notifications,
-              label: 'Alerts',
-              badge: 5),
+            icon: Icons.notifications_outlined,
+            selectedIcon: Icons.notifications,
+            label: 'Alerts',
+            badge: 5,
+          ),
           // Profile: shown in bottom nav, hidden in sidebar (moved to footer)
           NavDestination(
-              icon: Icons.person_outline,
-              selectedIcon: Icons.person,
-              label: 'Profile',
-              showInSidebar: false),
+            icon: Icons.person_outline,
+            selectedIcon: Icons.person,
+            label: 'Profile',
+            showInSidebar: false,
+          ),
         ],
         selectedIndex: _navIndex,
         onChanged: (i) => setState(() => _navIndex = i),
@@ -1783,25 +2016,29 @@ class _NavigationPreviewState extends State<_NavigationPreview> {
           index: _navIndex,
           children: [
             _NestedNav(
-                navKey: _navigatorKeys[0],
-                tabLabel: 'Home',
-                tabColor: Colors.blue,
-                tabIcon: Icons.home),
+              navKey: _navigatorKeys[0],
+              tabLabel: 'Home',
+              tabColor: Colors.blue,
+              tabIcon: Icons.home,
+            ),
             _NestedNav(
-                navKey: _navigatorKeys[1],
-                tabLabel: 'Search',
-                tabColor: Colors.green,
-                tabIcon: Icons.search),
+              navKey: _navigatorKeys[1],
+              tabLabel: 'Search',
+              tabColor: Colors.green,
+              tabIcon: Icons.search,
+            ),
             _NestedNav(
-                navKey: _navigatorKeys[2],
-                tabLabel: 'Alerts',
-                tabColor: Colors.orange,
-                tabIcon: Icons.notifications),
+              navKey: _navigatorKeys[2],
+              tabLabel: 'Alerts',
+              tabColor: Colors.orange,
+              tabIcon: Icons.notifications,
+            ),
             _NestedNav(
-                navKey: _navigatorKeys[3],
-                tabLabel: 'Profile',
-                tabColor: Colors.purple,
-                tabIcon: Icons.person),
+              navKey: _navigatorKeys[3],
+              tabLabel: 'Profile',
+              tabColor: Colors.purple,
+              tabIcon: Icons.person,
+            ),
           ],
         ),
 
@@ -1812,9 +2049,10 @@ class _NavigationPreviewState extends State<_NavigationPreview> {
               color: Colors.white,
               boxShadow: [
                 BoxShadow(
-                    color: Colors.black.withAlpha(20),
-                    blurRadius: 10,
-                    offset: const Offset(0, -2))
+                  color: Colors.black.withAlpha(20),
+                  blurRadius: 10,
+                  offset: const Offset(0, -2),
+                ),
               ],
             ),
             child: Row(
@@ -1826,15 +2064,18 @@ class _NavigationPreviewState extends State<_NavigationPreview> {
                   onTap: () => onChanged(i),
                   behavior: HitTestBehavior.opaque,
                   child: Padding(
-                    padding:
-                        EdgeInsets.symmetric(vertical: 8.s, horizontal: 12.w),
+                    padding: EdgeInsets.symmetric(
+                      vertical: 8.s,
+                      horizontal: 12.w,
+                    ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         AnimatedContainer(
                           duration: const Duration(milliseconds: 200),
                           padding: EdgeInsets.symmetric(
-                              horizontal: isActive ? 16.w : 0),
+                            horizontal: isActive ? 16.w : 0,
+                          ),
                           decoration: BoxDecoration(
                             color: isActive
                                 ? Colors.indigo.withAlpha(25)
@@ -1855,8 +2096,9 @@ class _NavigationPreviewState extends State<_NavigationPreview> {
                           d.label,
                           style: TextStyle(
                             fontSize: 10.fz,
-                            fontWeight:
-                                isActive ? FontWeight.bold : FontWeight.normal,
+                            fontWeight: isActive
+                                ? FontWeight.bold
+                                : FontWeight.normal,
                             color: isActive ? Colors.indigo : Colors.grey,
                           ),
                         ),
@@ -1877,13 +2119,16 @@ class _NavigationPreviewState extends State<_NavigationPreview> {
               Icon(Icons.layers, size: 24, color: Colors.indigo),
               SizedBox(width: 8),
               Expanded(
-                child: Text('Scalify App',
-                    style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.indigo),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis),
+                child: Text(
+                  'Scalify App',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.indigo,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ],
           ),
@@ -1906,8 +2151,11 @@ class _NavigationPreviewState extends State<_NavigationPreview> {
                 CircleAvatar(
                   radius: 16,
                   backgroundColor: Colors.indigo.shade100,
-                  child:
-                      const Icon(Icons.person, size: 18, color: Colors.indigo),
+                  child: const Icon(
+                    Icons.person,
+                    size: 18,
+                    color: Colors.indigo,
+                  ),
                 ),
                 const SizedBox(width: 10),
                 const Expanded(
@@ -1915,13 +2163,19 @@ class _NavigationPreviewState extends State<_NavigationPreview> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text('Alaa Hassan',
-                          style: TextStyle(
-                              fontSize: 13, fontWeight: FontWeight.w600),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis),
-                      Text('Pro Member',
-                          style: TextStyle(fontSize: 10, color: Colors.grey)),
+                      Text(
+                        'Alaa Hassan',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        'Pro Member',
+                        style: TextStyle(fontSize: 10, color: Colors.grey),
+                      ),
                     ],
                   ),
                 ),
@@ -1993,14 +2247,19 @@ class _TabListPage extends StatelessWidget {
               children: [
                 Icon(icon, size: 24.iz, color: color),
                 SizedBox(width: 8.w),
-                Text(label,
-                    style: TextStyle(
-                        fontSize: 16.fz,
-                        fontWeight: FontWeight.bold,
-                        color: color.shade800)),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 16.fz,
+                    fontWeight: FontWeight.bold,
+                    color: color.shade800,
+                  ),
+                ),
                 const Spacer(),
-                Text('Tap item → push detail',
-                    style: TextStyle(fontSize: 10.fz, color: color.shade400)),
+                Text(
+                  'Tap item → push detail',
+                  style: TextStyle(fontSize: 10.fz, color: color.shade400),
+                ),
               ],
             ),
           ),
@@ -2018,14 +2277,16 @@ class _TabListPage extends StatelessWidget {
                       borderRadius: BorderRadius.circular(8),
                       onTap: () {
                         // Push detail page — sidebar stays fixed!
-                        navKey.currentState?.push(MaterialPageRoute<void>(
-                          builder: (_) => _TabDetailPage(
-                            parentLabel: label,
-                            itemIndex: index,
-                            color: color,
-                            navKey: navKey,
+                        navKey.currentState?.push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => _TabDetailPage(
+                              parentLabel: label,
+                              itemIndex: index,
+                              color: color,
+                              navKey: navKey,
+                            ),
                           ),
-                        ));
+                        );
                       },
                       child: Padding(
                         padding: EdgeInsets.all(10.s),
@@ -2034,20 +2295,30 @@ class _TabListPage extends StatelessWidget {
                             CircleAvatar(
                               radius: 14.s,
                               backgroundColor: color.shade100,
-                              child: Text('${index + 1}',
-                                  style: TextStyle(
-                                      fontSize: 11.fz,
-                                      color: color.shade800,
-                                      fontWeight: FontWeight.bold)),
+                              child: Text(
+                                '${index + 1}',
+                                style: TextStyle(
+                                  fontSize: 11.fz,
+                                  color: color.shade800,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                             ),
                             SizedBox(width: 8.w),
                             Expanded(
-                              child: Text('$label Item ${index + 1}',
-                                  style: TextStyle(
-                                      fontSize: 13.fz, color: color.shade700)),
+                              child: Text(
+                                '$label Item ${index + 1}',
+                                style: TextStyle(
+                                  fontSize: 13.fz,
+                                  color: color.shade700,
+                                ),
+                              ),
                             ),
-                            Icon(Icons.chevron_right,
-                                size: 18.iz, color: color.shade300),
+                            Icon(
+                              Icons.chevron_right,
+                              size: 18.iz,
+                              color: color.shade300,
+                            ),
                           ],
                         ),
                       ),
@@ -2094,14 +2365,20 @@ class _TabDetailPage extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.arrow_back,
-                          size: 18.iz, color: color.shade800),
+                      Icon(
+                        Icons.arrow_back,
+                        size: 18.iz,
+                        color: color.shade800,
+                      ),
                       SizedBox(width: 4.w),
-                      Text('Back',
-                          style: TextStyle(
-                              fontSize: 13.fz,
-                              fontWeight: FontWeight.w600,
-                              color: color.shade800)),
+                      Text(
+                        'Back',
+                        style: TextStyle(
+                          fontSize: 13.fz,
+                          fontWeight: FontWeight.w600,
+                          color: color.shade800,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -2116,14 +2393,19 @@ class _TabDetailPage extends StatelessWidget {
                 children: [
                   Icon(Icons.check_circle, size: 40.iz, color: color),
                   SizedBox(height: 8.s),
-                  Text('$parentLabel — Detail #${itemIndex + 1}',
-                      style: TextStyle(
-                          fontSize: 16.fz,
-                          fontWeight: FontWeight.bold,
-                          color: color.shade800)),
+                  Text(
+                    '$parentLabel — Detail #${itemIndex + 1}',
+                    style: TextStyle(
+                      fontSize: 16.fz,
+                      fontWeight: FontWeight.bold,
+                      color: color.shade800,
+                    ),
+                  ),
                   SizedBox(height: 4.s),
-                  Text('Sidebar stays fixed! ✅',
-                      style: TextStyle(fontSize: 12.fz, color: color.shade600)),
+                  Text(
+                    'Sidebar stays fixed! ✅',
+                    style: TextStyle(fontSize: 12.fz, color: color.shade600),
+                  ),
                 ],
               ),
             ),

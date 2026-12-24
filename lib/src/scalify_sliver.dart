@@ -132,8 +132,11 @@ class ScalifySliverAppBar extends StatelessWidget {
 
   /// The width that [FlexibleSpaceBar] keeps free for the back button, but on both sides, and
   /// the height below its title.
-  static const _centeredTitlePadding =
-      EdgeInsets.only(left: 72, right: 72, bottom: _titleBottom);
+  static const _centeredTitlePadding = EdgeInsets.only(
+    left: 72,
+    right: 72,
+    bottom: _titleBottom,
+  );
   static const _titleBottom = 16.0;
 
   @override
@@ -158,8 +161,10 @@ class ScalifySliverAppBar extends StatelessWidget {
     final lineHeight = _measureLine(context, style);
     final titleInsets = titlePadding?.vertical ?? _titleBottom;
     // Flutter's one and a half, or as much as fits into a low bar.
-    final titleScale =
-        ((expandedHeight - titleInsets) / lineHeight).clamp(1.0, 1.5);
+    final titleScale = ((expandedHeight - titleInsets) / lineHeight).clamp(
+      1.0,
+      1.5,
+    );
 
     return SliverAppBar(
       expandedHeight: expandedHeight,
@@ -201,8 +206,9 @@ class ScalifySliverAppBar extends StatelessWidget {
   /// The height of one line of the title in the closed bar.
   double _measureLine(BuildContext context, TextStyle style) {
     final theme = Theme.of(context);
-    final textTheme =
-        theme.useMaterial3 ? theme.textTheme : theme.primaryTextTheme;
+    final textTheme = theme.useMaterial3
+        ? theme.textTheme
+        : theme.primaryTextTheme;
     final painter = TextPainter(
       text: TextSpan(
         text: title,
@@ -236,8 +242,8 @@ class _Title extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bar =
-        context.dependOnInheritedWidgetOfExactType<FlexibleSpaceBarSettings>()!;
+    final bar = context
+        .dependOnInheritedWidgetOfExactType<FlexibleSpaceBarSettings>()!;
     // From 0 for an open bar to 1 for a closed one. The title shrinks with it.
     final closed = clampDouble(
       1 - (bar.currentExtent - bar.minExtent) / (bar.maxExtent - bar.minExtent),
@@ -309,12 +315,12 @@ class ScalifySliverHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => context.valueByScreen(
-        mobile: mobile,
-        tablet: tablet,
-        smallDesktop: smallDesktop,
-        desktop: desktop,
-        largeDesktop: largeDesktop,
-      );
+    mobile: mobile,
+    tablet: tablet,
+    smallDesktop: smallDesktop,
+    desktop: desktop,
+    largeDesktop: largeDesktop,
+  );
 }
 
 /// A [SliverPersistentHeader] that shrinks while the page scrolls, with a height for each class
@@ -356,7 +362,8 @@ class ScalifySliverPersistentHeader extends StatelessWidget {
     BuildContext context,
     double shrinkOffset,
     bool overlapsContent,
-  ) builder;
+  )
+  builder;
 
   /// The full height on phones and watches, and on every larger class without one of its own.
   final double mobileMaxHeight;
@@ -439,15 +446,14 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
     BuildContext context,
     double shrinkOffset,
     bool overlapsContent,
-  ) =>
-      SizedBox.expand(
-        // With a context of its own, the content is built again when something that it looks up
-        // changes. With the context of the sliver, Flutter forgets that if the sliver gets a new
-        // widget in the same frame.
-        child: Builder(
-          builder: (context) => builder(context, shrinkOffset, overlapsContent),
-        ),
-      );
+  ) => SizedBox.expand(
+    // With a context of its own, the content is built again when something that it looks up
+    // changes. With the context of the sliver, Flutter forgets that if the sliver gets a new
+    // widget in the same frame.
+    child: Builder(
+      builder: (context) => builder(context, shrinkOffset, overlapsContent),
+    ),
+  );
 
   /// Like every widget with a builder. Comparing the builders is no way to save this: the same
   /// method of the same state is equal to itself, whatever the state has become since.

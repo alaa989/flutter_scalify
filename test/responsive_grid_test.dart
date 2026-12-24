@@ -84,8 +84,10 @@ void main() {
         for (final useSliver in [false, true]) {
           final children = _tiles(2);
           Widget page() {
-            final grid =
-                ResponsiveGrid(useSliver: useSliver, children: children);
+            final grid = ResponsiveGrid(
+              useSliver: useSliver,
+              children: children,
+            );
             return useSliver ? CustomScrollView(slivers: [grid]) : grid;
           }
 
@@ -101,14 +103,17 @@ void main() {
         }
       });
 
-      testWidgets('tiles with a key keep their state in a new order',
-          (tester) async {
+      testWidgets('tiles with a key keep their state in a new order', (
+        tester,
+      ) async {
         final harness = Harness(tester, size: _phone);
         const tiles = [_Tile(key: Key('a')), _Tile(key: Key('b'))];
         for (final useSliver in [false, true]) {
           Widget page(List<Widget> children) {
-            final grid =
-                ResponsiveGrid(useSliver: useSliver, children: children);
+            final grid = ResponsiveGrid(
+              useSliver: useSliver,
+              children: children,
+            );
             return useSliver ? CustomScrollView(slivers: [grid]) : grid;
           }
 
@@ -149,8 +154,9 @@ void main() {
         expect(built, {for (var i = 0; i < built.length; i++) i});
       });
 
-      testWidgets('scaleMinItemWidth: false uses logical pixels',
-          (tester) async {
+      testWidgets('scaleMinItemWidth: false uses logical pixels', (
+        tester,
+      ) async {
         final harness = Harness(tester, size: _phone);
         for (final (isScaled, columns) in const [(true, 3), (false, 2)]) {
           await harness.pumpApp(
@@ -189,10 +195,7 @@ void main() {
           Offset(0, 50 + width + 8),
         ].indexed) {
           final rect = tester.getRect(find.byKey(ValueKey(i)));
-          expect(
-            rect.topLeft,
-            within<Offset>(distance: 0.001, from: corner),
-          );
+          expect(rect.topLeft, within<Offset>(distance: 0.001, from: corner));
           expect(rect.width, closeTo(width, 0.001));
         }
 
@@ -250,8 +253,7 @@ void main() {
         final scale = ResponsiveData.maybeFromSize(
           const Size(1280, 720),
           const ScalifyConfig(),
-        )!
-            .scaleFactor;
+        )!.scaleFactor;
         final [first, second] = [
           for (final i in [0, 1]) tester.getRect(find.byKey(Key('tile $i'))),
         ];
@@ -280,9 +282,7 @@ void main() {
       testWidgets('shrinkWrap and physics are applied', (tester) async {
         final harness = Harness(tester, size: _phone);
         await harness.pumpApp(
-          Align(
-            child: ResponsiveGrid(shrinkWrap: true, children: _tiles(4)),
-          ),
+          Align(child: ResponsiveGrid(shrinkWrap: true, children: _tiles(4))),
         );
         expect(tester.getSize(find.byType(ResponsiveGrid)).height, 300);
 
@@ -297,8 +297,9 @@ void main() {
         expect(tester.getTopLeft(find.byKey(const Key('tile 0'))).dy, 0);
       });
 
-      testWidgets('screen readers hear how many tiles there are',
-          (tester) async {
+      testWidgets('screen readers hear how many tiles there are', (
+        tester,
+      ) async {
         final harness = Harness(tester, size: _phone);
         for (final grid in [
           ResponsiveGrid(children: _tiles(30)),
@@ -326,7 +327,8 @@ void main() {
         });
         expect(builds.ofType(ResponsiveGrid), 0);
         // The tiles still follow the width.
-        final gap = 10 *
+        final gap =
+            10 *
             tester
                 .element(find.byKey(const Key('tile 0')))
                 .responsiveData
@@ -388,13 +390,16 @@ void main() {
 }
 
 Matcher _failsWith(String message) => throwsA(
-      isA<AssertionError>()
-          .having((error) => error.message, 'message', contains(message)),
-    );
+  isA<AssertionError>().having(
+    (error) => error.message,
+    'message',
+    contains(message),
+  ),
+);
 
 List<Widget> _tiles(int count) => [
-      for (var i = 0; i < count; i++) SizedBox(key: Key('tile $i')),
-    ];
+  for (var i = 0; i < count; i++) SizedBox(key: Key('tile $i')),
+];
 
 /// How many tiles stand beside the first one, including itself.
 int _columnsOf(WidgetTester tester) {

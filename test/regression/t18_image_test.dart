@@ -19,8 +19,9 @@ void main() {
   });
 
   for (final pixelRatio in const [1.0, 2.0, 3.0]) {
-    testWidgets('T18 at $pixelRatio, it decodes the pixels of the screen',
-        (tester) async {
+    testWidgets('T18 at $pixelRatio, it decodes the pixels of the screen', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _window, pixelRatio: pixelRatio);
       final picture = MemoryImage(testPicture(1200, 600));
       // Every way to give a size, with the size that is seen in the end.
@@ -58,8 +59,9 @@ void main() {
 
         // BoxFit.cover: the picture is twice as wide as high, and fills the space.
         final width_ = math.max(seen.width, seen.height * 2) * pixelRatio;
-        final expected =
-            width_ >= 1200 ? const Size(1200, 600) : Size(width_, width_ / 2);
+        final expected = width_ >= 1200
+            ? const Size(1200, 600)
+            : Size(width_, width_ / 2);
         expect(
           decodedSize(tester),
           within<Size>(distance: 1, from: expected),
@@ -69,8 +71,9 @@ void main() {
     });
   }
 
-  testWidgets('T18 it never distorts the picture, whatever its space and fit',
-      (tester) async {
+  testWidgets('T18 it never distorts the picture, whatever its space and fit', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: _window, pixelRatio: 2);
     // A wide space, a high one and a square, for a wide picture and a high one.
     for (final (pixels, natural) in const [
@@ -123,8 +126,9 @@ void main() {
     }
   });
 
-  testWidgets('T18 a picture that would have to grow is decoded as it is',
-      (tester) async {
+  testWidgets('T18 a picture that would have to grow is decoded as it is', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: _window);
     await harness.pumpApp(
       Center(
@@ -141,56 +145,89 @@ void main() {
     expect(decodedSize(tester), const Size(50, 40));
   });
 
-  testWidgets('T18 it works where one or both directions have no end',
-      (tester) async {
+  testWidgets('T18 it works where one or both directions have no end', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: _window, pixelRatio: 2);
     final picture = MemoryImage(testPicture(1600, 800));
     for (final (name, widthFree, heightFree, width, height, seen, decoded)
         in const [
-      ('in a list', false, true, null, null, Size(375, 187.5), Size(750, 375)),
-      (
-        'in a list',
-        false,
-        true,
-        double.infinity,
-        null,
-        Size(375, 187.5),
-        Size(750, 375)
-      ), //
-      ('in a list', false, true, 100.0, null, Size(100, 50), Size(200, 100)),
-      ('in a row', true, false, null, null, Size(1600, 800), Size(1600, 800)),
-      ('in a row', true, false, null, 100.0, Size(200, 100), Size(400, 200)),
-      ('in both', true, true, null, null, Size(1600, 800), Size(1600, 800)),
-      ('in both', true, true, 100.0, null, Size(100, 50), Size(200, 100)),
-      // An endless picture can't be drawn. It gets the size that it has by itself.
-      (
-        'in both',
-        true,
-        true,
-        double.infinity,
-        double.infinity,
-        Size(1600, 800),
-        Size(1600, 800)
-      ), //
-      (
-        'in both',
-        true,
-        true,
-        double.infinity,
-        100.0,
-        Size(200, 100),
-        Size(400, 200)
-      ), //
-      (
-        'in both',
-        true,
-        true,
-        100.0,
-        double.infinity,
-        Size(100, 50),
-        Size(200, 100)
-      ), //
-    ]) {
+          (
+            'in a list',
+            false,
+            true,
+            null,
+            null,
+            Size(375, 187.5),
+            Size(750, 375),
+          ),
+          (
+            'in a list',
+            false,
+            true,
+            double.infinity,
+            null,
+            Size(375, 187.5),
+            Size(750, 375),
+          ), //
+          (
+            'in a list',
+            false,
+            true,
+            100.0,
+            null,
+            Size(100, 50),
+            Size(200, 100),
+          ),
+          (
+            'in a row',
+            true,
+            false,
+            null,
+            null,
+            Size(1600, 800),
+            Size(1600, 800),
+          ),
+          (
+            'in a row',
+            true,
+            false,
+            null,
+            100.0,
+            Size(200, 100),
+            Size(400, 200),
+          ),
+          ('in both', true, true, null, null, Size(1600, 800), Size(1600, 800)),
+          ('in both', true, true, 100.0, null, Size(100, 50), Size(200, 100)),
+          // An endless picture can't be drawn. It gets the size that it has by itself.
+          (
+            'in both',
+            true,
+            true,
+            double.infinity,
+            double.infinity,
+            Size(1600, 800),
+            Size(1600, 800),
+          ), //
+          (
+            'in both',
+            true,
+            true,
+            double.infinity,
+            100.0,
+            Size(200, 100),
+            Size(400, 200),
+          ), //
+          (
+            'in both',
+            true,
+            true,
+            100.0,
+            double.infinity,
+            Size(100, 50),
+            Size(200, 100),
+          ), //
+        ]) {
       final reason = '$name, $width×$height';
       await harness.pumpApp(
         Center(
@@ -223,8 +260,9 @@ void main() {
     }
   });
 
-  testWidgets('T18 it changes the number of pixels and nothing else',
-      (tester) async {
+  testWidgets('T18 it changes the number of pixels and nothing else', (
+    tester,
+  ) async {
     // A picture made for 3×, on a phone with 2.75× like the Redmi Note 8.
     final harness = Harness(tester, size: _window, pixelRatio: 2.75);
     for (final scale in const [1.0, 3.0]) {
@@ -264,8 +302,9 @@ void main() {
     }
   });
 
-  testWidgets('T18 what is drawn is the picture, and not a part of it',
-      (tester) async {
+  testWidgets('T18 what is drawn is the picture, and not a part of it', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: _window, pixelRatio: 2);
     await harness.pumpApp(
       Center(
@@ -292,8 +331,9 @@ void main() {
     }
   });
 
-  testWidgets('T18 a new size is decoded once it stands still, and rarely',
-      (tester) async {
+  testWidgets('T18 a new size is decoded once it stands still, and rarely', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(300, 900), pixelRatio: 2);
     final picture = CountedImage(testPicture(2400, 1200));
     await harness.pumpApp(
@@ -343,8 +383,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T18 a panel that opens and closes decodes it once',
-      (tester) async {
+  testWidgets('T18 a panel that opens and closes decodes it once', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: _window, pixelRatio: 2);
     final picture = CountedImage(testPicture(1200, 600));
     final width = ValueNotifier<double>(0);
@@ -381,7 +422,7 @@ void main() {
         0.0,
         0.0,
         40.0,
-        300.0
+        300.0,
       ]) {
         width.value = next;
         await tester.pump();
@@ -394,8 +435,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T18 the same picture has other pixels in every place',
-      (tester) async {
+  testWidgets('T18 the same picture has other pixels in every place', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: _window, pixelRatio: 2);
     final picture = MemoryImage(testPicture(1200, 600));
     const places = [
@@ -425,8 +467,9 @@ void main() {
     }
   });
 
-  testWidgets('T18 a ResizeImage keeps the size that it was given',
-      (tester) async {
+  testWidgets('T18 a ResizeImage keeps the size that it was given', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: _window);
     await harness.pumpApp(
       Center(
@@ -445,88 +488,94 @@ void main() {
   });
 
   testWidgets(
-      'T18 where the picture decides about the space, it is right at once',
-      (tester) async {
-    // A table asks its cells how wide they want to be. Nobody knows that before the picture
-    // is there.
-    final harness = Harness(tester, size: _window, pixelRatio: 2);
-    final picture = CountedImage(testPicture(300, 120));
-    await harness.pumpApp(
-      Align(
-        alignment: Alignment.topLeft,
-        child: Table(
-          defaultColumnWidth: const IntrinsicColumnWidth(),
-          children: [
-            TableRow(
-              children: [ResponsiveImage(mobile: picture, autoOptimize: true)],
-            ),
-          ],
-        ),
-      ),
-    );
-    await showPictures(tester);
-    await tester.pump();
-    expect(tester.getSize(find.byType(RawImage)), const Size(300, 120));
-    expect(picture.decodes, 1);
-  });
-
-  testWidgets('T18 it comes to rest when a parent only asks once for its size',
-      (tester) async {
-    // An IntrinsicWidth asks for the size, unless its own parent demands a width.
-    final harness = Harness(tester, size: _window, pixelRatio: 2);
-    final picture = CountedImage(testPicture(333, 211));
-    Future<void> show({required double? width}) => harness.pumpApp(
-          Center(
-            child: SizedBox(
-              width: width,
-              child: IntrinsicWidth(
-                child: ResponsiveImage(mobile: picture, autoOptimize: true),
+    'T18 where the picture decides about the space, it is right at once',
+    (tester) async {
+      // A table asks its cells how wide they want to be. Nobody knows that before the picture
+      // is there.
+      final harness = Harness(tester, size: _window, pixelRatio: 2);
+      final picture = CountedImage(testPicture(300, 120));
+      await harness.pumpApp(
+        Align(
+          alignment: Alignment.topLeft,
+          child: Table(
+            defaultColumnWidth: const IntrinsicColumnWidth(),
+            children: [
+              TableRow(
+                children: [
+                  ResponsiveImage(mobile: picture, autoOptimize: true),
+                ],
               ),
+            ],
+          ),
+        ),
+      );
+      await showPictures(tester);
+      await tester.pump();
+      expect(tester.getSize(find.byType(RawImage)), const Size(300, 120));
+      expect(picture.decodes, 1);
+    },
+  );
+
+  testWidgets(
+    'T18 it comes to rest when a parent only asks once for its size',
+    (tester) async {
+      // An IntrinsicWidth asks for the size, unless its own parent demands a width.
+      final harness = Harness(tester, size: _window, pixelRatio: 2);
+      final picture = CountedImage(testPicture(333, 211));
+      Future<void> show({required double? width}) => harness.pumpApp(
+        Center(
+          child: SizedBox(
+            width: width,
+            child: IntrinsicWidth(
+              child: ResponsiveImage(mobile: picture, autoOptimize: true),
             ),
           ),
-        );
-    await show(width: null);
-    expect(tester.getSize(find.byType(RawImage)), Size.zero);
-    // Now it demands one, and only then the picture arrives.
-    await show(width: 100);
-    await showPictures(tester);
-    // This only returns once nothing wants to be laid out any more.
-    await tester.pumpAndSettle();
-    await showPictures(tester);
-    await tester.pumpAndSettle();
-    expect(tester.getSize(find.byType(RawImage)).width, 100);
-    expect(decodedSize(tester).width, 200);
-    // And back, where the picture decides again.
-    await show(width: null);
-    await tester.pumpAndSettle();
-    await showPictures(tester);
-    await tester.pumpAndSettle();
-    // Asked for its width in 812 pixels of height, it wants more than the window has, like
-    // every image of Flutter.
-    expect(
-      tester.getSize(find.byType(RawImage)),
-      within<Size>(distance: 0.01, from: const Size(375, 375 * 211 / 333)),
-    );
-    harness.expectNoLayoutErrors();
-  });
+        ),
+      );
+      await show(width: null);
+      expect(tester.getSize(find.byType(RawImage)), Size.zero);
+      // Now it demands one, and only then the picture arrives.
+      await show(width: 100);
+      await showPictures(tester);
+      // This only returns once nothing wants to be laid out any more.
+      await tester.pumpAndSettle();
+      await showPictures(tester);
+      await tester.pumpAndSettle();
+      expect(tester.getSize(find.byType(RawImage)).width, 100);
+      expect(decodedSize(tester).width, 200);
+      // And back, where the picture decides again.
+      await show(width: null);
+      await tester.pumpAndSettle();
+      await showPictures(tester);
+      await tester.pumpAndSettle();
+      // Asked for its width in 812 pixels of height, it wants more than the window has, like
+      // every image of Flutter.
+      expect(
+        tester.getSize(find.byType(RawImage)),
+        within<Size>(distance: 0.01, from: const Size(375, 375 * 211 / 333)),
+      );
+      harness.expectNoLayoutErrors();
+    },
+  );
 
-  testWidgets('T18 another picture while the space is closed is no problem',
-      (tester) async {
+  testWidgets('T18 another picture while the space is closed is no problem', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: _window);
     final pictures = [
       for (final width in const [400, 500])
         CountedImage(testPicture(width, 200)),
     ];
     Future<void> show(CountedImage picture, double width) => harness.pumpApp(
-          Align(
-            alignment: Alignment.topLeft,
-            child: SizedBox(
-              width: width,
-              height: 50,
-              child: ResponsiveImage(mobile: picture, autoOptimize: true),
-            ),
-          ),
-        );
+      Align(
+        alignment: Alignment.topLeft,
+        child: SizedBox(
+          width: width,
+          height: 50,
+          child: ResponsiveImage(mobile: picture, autoOptimize: true),
+        ),
+      ),
+    );
     await show(pictures[0], 20);
     await showPictures(tester);
     // It would be decoded again in a moment, but then comes another one, without space.
@@ -542,8 +591,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T18 a picture that moves keeps moving in its own size',
-      (tester) async {
+  testWidgets('T18 a picture that moves keeps moving in its own size', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: _window, pixelRatio: 1);
     for (final autoOptimize in const [false, true]) {
       await harness.pumpApp(
@@ -584,8 +634,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T18 no picture stays in memory once nobody needs it',
-      (tester) async {
+  testWidgets('T18 no picture stays in memory once nobody needs it', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: _window, pixelRatio: 2);
     // Without a cache, a picture ends with the last widget that shows it.
     final cacheSize = imageCache.maximumSizeBytes;

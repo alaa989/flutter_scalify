@@ -61,20 +61,21 @@ class ResponsiveVisibility extends StatelessWidget {
     this.visibleOn,
     this.hiddenOn,
     this.maintainState = false,
-  }) : assert(visibleOn == null || hiddenOn == null,
-            'Provide either visibleOn or hiddenOn, not both.');
+  }) : assert(
+         visibleOn == null || hiddenOn == null,
+         'Provide either visibleOn or hiddenOn, not both.',
+       );
 
   @override
   Widget build(BuildContext context) {
-    final type =
-        ScalifyProvider.of(context, aspect: ScalifyAspect.type).screenType;
+    final type = ScalifyProvider.of(
+      context,
+      aspect: ScalifyAspect.type,
+    ).screenType;
     final isVisible =
         visibleOn?.contains(type) ?? !(hiddenOn?.contains(type) ?? false);
     if (maintainState) {
-      return ShowOne(
-        shown: isVisible ? 0 : 1,
-        children: [child, replacement],
-      );
+      return ShowOne(shown: isVisible ? 0 : 1, children: [child, replacement]);
     }
     return isVisible ? child : replacement;
   }

@@ -71,8 +71,11 @@ void main() {
       });
 
       test('clamps scale to minScale', () {
-        const config =
-            ScalifyConfig(designWidth: 375, designHeight: 812, minScale: 0.8);
+        const config = ScalifyConfig(
+          designWidth: 375,
+          designHeight: 812,
+          minScale: 0.8,
+        );
         final data = _dataOf(const Size(100, 812), config);
 
         expect(data.scaleFactor, 0.8); // 100/375 = 0.267 clamped to 0.8
@@ -80,8 +83,11 @@ void main() {
       });
 
       test('clamps scale to maxScale', () {
-        const config =
-            ScalifyConfig(designWidth: 375, designHeight: 812, maxScale: 2.0);
+        const config = ScalifyConfig(
+          designWidth: 375,
+          designHeight: 812,
+          maxScale: 2.0,
+        );
         // Growth is slow, so only a giant window gets there.
         final data = _dataOf(const Size(20000, 20000), config);
 
@@ -159,10 +165,7 @@ void main() {
         final dampened = _dataOf(const Size(451, 974.4));
         expect(dampened.scaleWidth, 451 / 375);
         expect(dampened.scaleFactor, inExclusiveRange(1.2, 451 / 375));
-        expect(
-          dampened.scaleFont,
-          inExclusiveRange(1.2, dampened.scaleFactor),
-        );
+        expect(dampened.scaleFont, inExclusiveRange(1.2, dampened.scaleFactor));
       });
     });
 
@@ -251,9 +254,8 @@ void main() {
       });
 
       test('isShort tells a rotated phone from a tablet', () {
-        bool isShort(double width, double height) => _dataOf(
-              Size(width, height),
-            ).isShort;
+        bool isShort(double width, double height) =>
+            _dataOf(Size(width, height)).isShort;
 
         expect(isShort(812, 375), true);
         expect(isShort(768, 1024), false);
@@ -313,8 +315,8 @@ void main() {
         // 0.1px apart. 3.1.0 took neighbours for equal, although their hashes
         // differed, and one could be equal to two others that weren't.
         List<ResponsiveData> build() => [
-              for (var i = 0; i <= 80; i++) _dataOf(Size(371 + i / 10, 812)),
-            ];
+          for (var i = 0; i <= 80; i++) _dataOf(Size(371 + i / 10, 812)),
+        ];
         final data = build();
         final again = build();
 
@@ -379,8 +381,7 @@ void main() {
         });
       });
 
-      test('T23 the config counts, even if it changes no size and no scale',
-          () {
+      test('T23 the config counts, even if it changes no size and no scale', () {
         // At exactly 375×812 every scale is 1. 3.1.0 took all of these for its
         // default data there, and dropped the config.
         for (final window in const [Size(375, 812), Size(1280, 720)]) {
@@ -407,13 +408,13 @@ void main() {
       test('T23 equal configs give equal data, in sets and maps too', () {
         // Built anew each time, so that no two of them are the same object.
         ResponsiveData build(double maxFontSize) => _dataOf(
-              const Size(375, 812),
-              ScalifyConfig(
-                watch: ScalifyWatchConfig(breakpoint: maxFontSize + 200),
-                spacing: SpacingScale(md: maxFontSize),
-                maxFontSize: maxFontSize,
-              ),
-            );
+          const Size(375, 812),
+          ScalifyConfig(
+            watch: ScalifyWatchConfig(breakpoint: maxFontSize + 200),
+            spacing: SpacingScale(md: maxFontSize),
+            maxFontSize: maxFontSize,
+          ),
+        );
         final (a, b, c) = (build(20), build(20), build(21));
         expect(a.config, isNot(same(b.config)));
         expect(a, b);
@@ -463,8 +464,9 @@ void main() {
         }
       });
 
-      testWidgets('T20 a window that starts at 0×0 shows the design',
-          (tester) async {
+      testWidgets('T20 a window that starts at 0×0 shows the design', (
+        tester,
+      ) async {
         // A desktop design: a window without a size must not become a phone.
         const design = ScalifyConfig(designWidth: 1440, designHeight: 900);
         final harness = Harness(tester, size: Size.zero);
@@ -474,8 +476,13 @@ void main() {
         expect(atStart.config, design);
         expect(atStart.size, const Size(1440, 900));
         expect(atStart.screenType, ScreenType.desktop);
-        expect(
-            _numbers(), {'w': 100, 'h': 100, 's': 100, 'fz': 100, 'pw': 1440});
+        expect(_numbers(), {
+          'w': 100,
+          'h': 100,
+          's': 100,
+          'fz': 100,
+          'pw': 1440,
+        });
 
         await harness.resize(const Size(960, 1200));
         final sized = _current(tester);
@@ -489,8 +496,9 @@ void main() {
         harness.expectNoLayoutErrors();
       });
 
-      testWidgets('T20 a window that starts at 0×0 already has its settings',
-          (tester) async {
+      testWidgets('T20 a window that starts at 0×0 already has its settings', (
+        tester,
+      ) async {
         // The size and scales are those of the default design. Only the limit
         // tells this config from it.
         final harness = Harness(tester, size: Size.zero);
@@ -507,8 +515,9 @@ void main() {
         harness.expectNoLayoutErrors();
       });
 
-      testWidgets('T20 the last values stay, even if they were 375×812',
-          (tester) async {
+      testWidgets('T20 the last values stay, even if they were 375×812', (
+        tester,
+      ) async {
         // Every scale is 1 in every window, as in the default design.
         const design = ScalifyConfig(
           designWidth: 1440,
@@ -530,8 +539,9 @@ void main() {
         harness.expectNoLayoutErrors();
       });
 
-      testWidgets('T20 a closed section leaves the numbers of the page alone',
-          (tester) async {
+      testWidgets('T20 a closed section leaves the numbers of the page alone', (
+        tester,
+      ) async {
         for (final design in const [Size(414, 896), Size(1440, 900)]) {
           final harness = Harness(tester, size: const Size(390, 844));
           final config = ScalifyConfig(
@@ -561,8 +571,9 @@ void main() {
         }
       });
 
-      testWidgets('T20 without a provider there is no data, at any size',
-          (tester) async {
+      testWidgets('T20 without a provider there is no data, at any size', (
+        tester,
+      ) async {
         final harness = Harness(tester, size: Size.zero);
         await harness.pumpWidget(const _Page());
         final context = tester.element(find.byType(_Page));
@@ -581,17 +592,20 @@ void main() {
             reason: '$window',
           );
           // Numbers have no context. They give the default design.
-          expect(
-            _numbers(),
-            {'w': 100, 'h': 100, 's': 100, 'fz': 100, 'pw': 375},
-            reason: '$window',
-          );
+          expect(_numbers(), {
+            'w': 100,
+            'h': 100,
+            's': 100,
+            'fz': 100,
+            'pw': 375,
+          }, reason: '$window');
         }
         harness.expectNoLayoutErrors();
       });
 
-      testWidgets('T20 a new config applies while the window has no size',
-          (tester) async {
+      testWidgets('T20 a new config applies while the window has no size', (
+        tester,
+      ) async {
         const first = ScalifyConfig(designWidth: 414, designHeight: 896);
         const second = ScalifyConfig(designWidth: 1440, designHeight: 900);
         final harness = Harness(tester, size: Size.zero);
@@ -617,8 +631,9 @@ void main() {
         harness.expectNoLayoutErrors();
       });
 
-      testWidgets('T20 a section that collapses keeps its last values',
-          (tester) async {
+      testWidgets('T20 a section that collapses keeps its last values', (
+        tester,
+      ) async {
         final harness = Harness(tester, size: const Size(1280, 720));
         final width = ValueNotifier<double>(0);
         addTearDown(width.dispose);
@@ -648,8 +663,9 @@ void main() {
         harness.expectNoLayoutErrors();
       });
 
-      testWidgets('T20 a window without a size keeps its last values',
-          (tester) async {
+      testWidgets('T20 a window without a size keeps its last values', (
+        tester,
+      ) async {
         final harness = Harness(tester, size: const Size(390, 844));
         await harness.pumpApp(const _Page());
 
@@ -693,8 +709,9 @@ void main() {
       ),
     };
     for (final MapEntry(key: name, value: config) in configs.entries) {
-      testWidgets('one pixel before, at and after each one, $name config',
-          (tester) async {
+      testWidgets('one pixel before, at and after each one, $name config', (
+        tester,
+      ) async {
         final harness = Harness(tester, size: const Size(320, 700));
         await harness.pumpApp(const _Page(), config: config);
 
@@ -743,8 +760,9 @@ void main() {
   });
 
   group('T30 watches', () {
-    testWidgets('without watch support, the smallest windows are phones',
-        (tester) async {
+    testWidgets('without watch support, the smallest windows are phones', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(200, 200));
       await harness.pumpApp(const _Page());
 
@@ -791,8 +809,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('with it, small phones stay the phones they were',
-        (tester) async {
+    testWidgets('with it, small phones stay the phones they were', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(200, 200));
       await harness.pumpApp(const _Page(), config: _withWatches);
 
@@ -825,7 +844,10 @@ void main() {
             watch: 1,
             mobile: 2,
             spacing: 0,
-            children: [SizedBox(key: Key('tile')), SizedBox()],
+            children: [
+              SizedBox(key: Key('tile')),
+              SizedBox(),
+            ],
           ),
           config: config,
         );
@@ -840,25 +862,30 @@ void main() {
       });
     }
 
-    testWidgets('a grid stops using watch: columns when only the height grows',
-        (tester) async {
-      final harness = Harness(tester, size: const Size(200, 200));
-      await harness.pumpApp(
-        const ResponsiveGrid(
-          watch: 1,
-          mobile: 2,
-          spacing: 0,
-          children: [SizedBox(key: Key('tile')), SizedBox()],
-        ),
-        config: _withWatches,
-      );
-      final tile = find.byKey(const Key('tile'));
-      expect(tester.getSize(tile).width, 200);
+    testWidgets(
+      'a grid stops using watch: columns when only the height grows',
+      (tester) async {
+        final harness = Harness(tester, size: const Size(200, 200));
+        await harness.pumpApp(
+          const ResponsiveGrid(
+            watch: 1,
+            mobile: 2,
+            spacing: 0,
+            children: [
+              SizedBox(key: Key('tile')),
+              SizedBox(),
+            ],
+          ),
+          config: _withWatches,
+        );
+        final tile = find.byKey(const Key('tile'));
+        expect(tester.getSize(tile).width, 200);
 
-      await harness.resize(const Size(200, 400));
-      expect(tester.getSize(tile).width, 100);
-      harness.expectNoLayoutErrors();
-    });
+        await harness.resize(const Size(200, 400));
+        expect(tester.getSize(tile).width, 100);
+        harness.expectNoLayoutErrors();
+      },
+    );
 
     test('a watch is small and nearly square, in both orientations', () {
       const custom = ScalifyConfig(
@@ -910,31 +937,33 @@ void main() {
       expect(scaleAt(249), 1);
     });
 
-    test('content inside roundScreenInset is never cut off by a round screen',
-        () {
-      const round = ScalifyConfig(watch: ScalifyWatchConfig(isRound: true));
-      expect(
-        _dataOf(const Size(200, 200), round).roundScreenInset,
-        closeTo(29.3, 0.05),
-      );
+    test(
+      'content inside roundScreenInset is never cut off by a round screen',
+      () {
+        const round = ScalifyConfig(watch: ScalifyWatchConfig(isRound: true));
+        expect(
+          _dataOf(const Size(200, 200), round).roundScreenInset,
+          closeTo(29.3, 0.05),
+        );
 
-      // Some round screens lack a piece at the bottom.
-      for (final window in const [
-        Size(192, 192),
-        Size(225, 225),
-        Size(213, 193)
-      ]) {
-        final inset = _dataOf(window, round).roundScreenInset;
-        final radius = window.width / 2;
-        final corner = Offset(radius - inset, radius - inset);
-        expect(corner.distance, closeTo(radius, 0.001), reason: '$window');
-      }
+        // Some round screens lack a piece at the bottom.
+        for (final window in const [
+          Size(192, 192),
+          Size(225, 225),
+          Size(213, 193),
+        ]) {
+          final inset = _dataOf(window, round).roundScreenInset;
+          final radius = window.width / 2;
+          final corner = Offset(radius - inset, radius - inset);
+          expect(corner.distance, closeTo(radius, 0.001), reason: '$window');
+        }
 
-      // Only for watches, and only for round ones.
-      expect(_dataOf(const Size(200, 200), _withWatches).roundScreenInset, 0);
-      expect(_dataOf(const Size(240, 427), round).roundScreenInset, 0);
-      expect(_dataOf(const Size(1280, 720), round).roundScreenInset, 0);
-    });
+        // Only for watches, and only for round ones.
+        expect(_dataOf(const Size(200, 200), _withWatches).roundScreenInset, 0);
+        expect(_dataOf(const Size(240, 427), round).roundScreenInset, 0);
+        expect(_dataOf(const Size(1280, 720), round).roundScreenInset, 0);
+      },
+    );
   });
 }
 
@@ -945,20 +974,19 @@ final _defaultDesign = ResponsiveData.atDesignSize(const ScalifyConfig());
 ResponsiveData _dataOf(
   Size window, [
   ScalifyConfig config = const ScalifyConfig(),
-]) =>
-    ResponsiveData.maybeFromSize(window, config)!;
+]) => ResponsiveData.maybeFromSize(window, config)!;
 
 /// Everything that a widget can show, apart from the settings.
 List<Object> _allButConfig(ResponsiveData data) => [
-      data.size, data.screenType, //
-      data.scaleWidth, data.scaleHeight, data.scaleFactor, data.scaleFont,
-    ];
+  data.size, data.screenType, //
+  data.scaleWidth, data.scaleHeight, data.scaleFactor, data.scaleFont,
+];
 
 void _expectNoUsableSize(Size size) => expect(
-      ResponsiveData.maybeFromSize(size, const ScalifyConfig()),
-      isNull,
-      reason: '$size',
-    );
+  ResponsiveData.maybeFromSize(size, const ScalifyConfig()),
+  isNull,
+  reason: '$size',
+);
 
 /// The data that a page gets from its provider.
 ResponsiveData _current(WidgetTester tester) =>
@@ -966,12 +994,12 @@ ResponsiveData _current(WidgetTester tester) =>
 
 /// What the number extensions give, without a context.
 Map<String, double> _numbers() => {
-      'w': 100.w,
-      'h': 100.h,
-      's': 100.s,
-      'fz': 100.fz,
-      'pw': 100.pw,
-    };
+  'w': 100.w,
+  'h': 100.h,
+  's': 100.s,
+  'fz': 100.fz,
+  'pw': 100.pw,
+};
 
 class _Page extends StatelessWidget {
   const _Page();

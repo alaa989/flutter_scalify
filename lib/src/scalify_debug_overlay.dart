@@ -187,10 +187,14 @@ class _DebugPanelState extends State<_DebugPanel> {
         context.findRenderObject()! as RenderCustomSingleChildLayoutBox;
     final panel = area.child!.size;
     setState(() {
-      _top = (_top + delta.dy)
-          .clamp(0, math.max(0, area.size.height - panel.height));
-      _right = (_right - delta.dx)
-          .clamp(0, math.max(0, area.size.width - panel.width));
+      _top = (_top + delta.dy).clamp(
+        0,
+        math.max(0, area.size.height - panel.height),
+      );
+      _right = (_right - delta.dx).clamp(
+        0,
+        math.max(0, area.size.width - panel.width),
+      );
     });
   }
 
@@ -233,8 +237,10 @@ class _DebugPanelState extends State<_DebugPanel> {
                 onPanUpdate: (details) => _move(details.delta),
                 child: ConstrainedBox(
                   // Large enough for a finger, also where it looks smaller.
-                  constraints:
-                      const BoxConstraints(minWidth: 48, minHeight: 48),
+                  constraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 48,
+                  ),
                   child: Align(
                     alignment: Alignment.topRight,
                     widthFactor: 1,
@@ -296,93 +302,87 @@ class _DebugPanelState extends State<_DebugPanel> {
       '×${scale.toStringAsFixed(digits)}';
 
   static Widget _row(String name, String value) => Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(name, style: const TextStyle(color: Colors.white70)),
-          const SizedBox(width: 10),
-          Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
-        ],
-      );
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    children: [
+      Text(name, style: const TextStyle(color: Colors.white70)),
+      const SizedBox(width: 10),
+      Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
+    ],
+  );
 
   static Widget _box({
     required Color color,
     required List<Widget> header,
     required List<Widget> rows,
-  }) =>
-      DecoratedBox(
-        decoration: BoxDecoration(
-          color: const Color(0xDD1A1A2E),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: color, width: 1.5),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x40000000),
-              blurRadius: 12,
-              offset: Offset(0, 4),
+  }) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: const Color(0xDD1A1A2E),
+      borderRadius: BorderRadius.circular(10),
+      border: Border.all(color: color, width: 1.5),
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0x40000000),
+          blurRadius: 12,
+          offset: Offset(0, 4),
+        ),
+      ],
+    ),
+    child: Padding(
+      padding: const EdgeInsets.all(1.5),
+      // As wide as the widest row, and the header with it.
+      child: IntrinsicWidth(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: color.withAlpha(40),
+                borderRadius: BorderRadius.vertical(
+                  top: const Radius.circular(8),
+                  bottom: Radius.circular(rows.isEmpty ? 8 : 0),
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                child: Row(children: header),
+              ),
             ),
+            if (rows.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 4, 8, 6),
+                child: Column(children: rows),
+              ),
           ],
         ),
-        child: Padding(
-          padding: const EdgeInsets.all(1.5),
-          // As wide as the widest row, and the header with it.
-          child: IntrinsicWidth(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: color.withAlpha(40),
-                    borderRadius: BorderRadius.vertical(
-                      top: const Radius.circular(8),
-                      bottom: Radius.circular(rows.isEmpty ? 8 : 0),
-                    ),
-                  ),
-                  child: Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                    child: Row(children: header),
-                  ),
-                ),
-                if (rows.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 4, 8, 6),
-                    child: Column(children: rows),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      );
+      ),
+    ),
+  );
 
   static (String, Color, IconData) _lookOf(ScreenType? type) => switch (type) {
-        null => ('No ScalifyProvider', Colors.white, Icons.link_off),
-        ScreenType.watch => ('WATCH', const Color(0xFFFF6B6B), Icons.watch),
-        ScreenType.mobile => (
-            'MOBILE',
-            const Color(0xFF4ECDC4),
-            Icons.phone_android,
-          ),
-        ScreenType.tablet => (
-            'TABLET',
-            const Color(0xFF45B7D1),
-            Icons.tablet_mac,
-          ),
-        ScreenType.smallDesktop => (
-            'SM-DESKTOP',
-            const Color(0xFFFFA07A),
-            Icons.laptop_mac,
-          ),
-        ScreenType.desktop => (
-            'DESKTOP',
-            const Color(0xFF98D8C8),
-            Icons.desktop_mac,
-          ),
-        ScreenType.largeDesktop => (
-            'LG-DESKTOP',
-            const Color(0xFFC39BD3),
-            Icons.tv,
-          ),
-      };
+    null => ('No ScalifyProvider', Colors.white, Icons.link_off),
+    ScreenType.watch => ('WATCH', const Color(0xFFFF6B6B), Icons.watch),
+    ScreenType.mobile => (
+      'MOBILE',
+      const Color(0xFF4ECDC4),
+      Icons.phone_android,
+    ),
+    ScreenType.tablet => ('TABLET', const Color(0xFF45B7D1), Icons.tablet_mac),
+    ScreenType.smallDesktop => (
+      'SM-DESKTOP',
+      const Color(0xFFFFA07A),
+      Icons.laptop_mac,
+    ),
+    ScreenType.desktop => (
+      'DESKTOP',
+      const Color(0xFF98D8C8),
+      Icons.desktop_mac,
+    ),
+    ScreenType.largeDesktop => (
+      'LG-DESKTOP',
+      const Color(0xFFC39BD3),
+      Icons.tv,
+    ),
+  };
 }
 
 /// Places the panel by its distance from the top and the right, but always in the area.
@@ -406,10 +406,7 @@ class _PanelPlace extends SingleChildLayoutDelegate {
       math.max(0, size.width - childSize.width),
       math.max(0, size.height - childSize.height),
     );
-    return Offset(
-      (free.dx - right).clamp(0, free.dx),
-      top.clamp(0, free.dy),
-    );
+    return Offset((free.dx - right).clamp(0, free.dx), top.clamp(0, free.dy));
   }
 
   @override

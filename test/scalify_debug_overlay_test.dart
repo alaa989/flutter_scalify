@@ -20,7 +20,9 @@ void main() {
         app: materialApp(),
       );
       expect(
-          tester.getRect(find.byKey(const Key('app'))), Offset.zero & _phone);
+        tester.getRect(find.byKey(const Key('app'))),
+        Offset.zero & _phone,
+      );
       harness.expectNoLayoutErrors();
     });
 
@@ -88,8 +90,9 @@ void main() {
       final hit = tester.hitTestOnBinding(panel.center);
       final app = tester.renderObject(find.byKey(const Key('app')));
       expect(hit.path.map((entry) => entry.target), isNot(contains(app)));
-      final beside =
-          tester.hitTestOnBinding(panel.bottomLeft + const Offset(-1, 1));
+      final beside = tester.hitTestOnBinding(
+        panel.bottomLeft + const Offset(-1, 1),
+      );
       expect(beside.path.map((entry) => entry.target), contains(app));
     });
 
@@ -172,5 +175,6 @@ class _Painter extends CustomPainter {
   bool shouldRepaint(_Painter oldDelegate) => false;
 }
 
-List<String?> _texts(WidgetTester tester) =>
-    [for (final text in tester.widgetList<Text>(find.byType(Text))) text.data];
+List<String?> _texts(WidgetTester tester) => [
+  for (final text in tester.widgetList<Text>(find.byType(Text))) text.data,
+];

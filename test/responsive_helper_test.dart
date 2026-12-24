@@ -80,8 +80,9 @@ void main() {
         mobileBreakpoint: 380,
       );
 
-      testWidgets('uses the window and the config of the provider',
-          (tester) async {
+      testWidgets('uses the window and the config of the provider', (
+        tester,
+      ) async {
         final harness = Harness(tester, size: const Size(390, 844));
         await harness.pumpApp(const _HelperText(), config: config);
         // With the default config: mobile, 104.
@@ -144,16 +145,12 @@ void main() {
       });
 
       test('tablet falls back to mobile when not specified', () {
-        final result = tabletHelper.valueByScreen<String>(
-          mobile: 'mobile',
-        );
+        final result = tabletHelper.valueByScreen<String>(mobile: 'mobile');
         expect(result, 'mobile');
       });
 
       test('desktop falls back to smallDesktop → tablet → mobile', () {
-        final result = desktopHelper.valueByScreen<String>(
-          mobile: 'mobile',
-        );
+        final result = desktopHelper.valueByScreen<String>(mobile: 'mobile');
         expect(result, 'mobile');
 
         final result2 = desktopHelper.valueByScreen<String>(
@@ -209,10 +206,7 @@ void main() {
           ResponsiveData.maybeFromSize(const Size(200, 200), config)!,
         );
 
-        expect(
-          watchHelper.valueByScreen<String>(mobile: 'mobile'),
-          'mobile',
-        );
+        expect(watchHelper.valueByScreen<String>(mobile: 'mobile'), 'mobile');
         expect(
           watchHelper.valueByScreen<String>(mobile: 'mobile', watch: 'watch'),
           'watch',

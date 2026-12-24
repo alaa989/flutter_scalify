@@ -194,8 +194,8 @@ class _ResponsiveImageState extends State<ResponsiveImage> {
       errorBuilder: errorWidget == null
           ? null
           : (context, error, stackTrace) => widget.autoOptimize
-              ? InsteadOfPicture(child: errorWidget)
-              : errorWidget,
+                ? InsteadOfPicture(child: errorWidget)
+                : errorWidget,
     );
   }
 }

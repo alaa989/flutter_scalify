@@ -12,8 +12,9 @@ import '../support/roboto.dart';
 void main() {
   setUpAll(() => loadRoboto('Roboto'));
 
-  testWidgets('F65 a badge in the sidebar covers neither icon nor label',
-      (tester) async {
+  testWidgets('F65 a badge in the sidebar covers neither icon nor label', (
+    tester,
+  ) async {
     // Seen in a real window: with text at 2.0×, the number lay on the first letter.
     final harness = Harness(tester, size: const Size(1280, 800));
     await harness.pumpApp(
@@ -56,13 +57,17 @@ void main() {
         final isLtr = direction == TextDirection.ltr;
         expect(badge.overlaps(label), isFalse, reason: '$harness');
         expect(badge.overlaps(icon), isFalse, reason: '$harness');
-        expect(isLtr ? badge.left > label.right : badge.right < label.left,
-            isTrue);
+        expect(
+          isLtr ? badge.left > label.right : badge.right < label.left,
+          isTrue,
+        );
         expect(isLtr ? badge.right : 1280 - badge.left, lessThan(280));
         // Both labels start at the same place.
         final other = tester.getRect(find.text('Home'));
         expect(
-            isLtr ? other.left : other.right, isLtr ? label.left : label.right);
+          isLtr ? other.left : other.right,
+          isLtr ? label.left : label.right,
+        );
       }
     }
     harness.expectNoLayoutErrors();

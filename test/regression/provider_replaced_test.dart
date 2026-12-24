@@ -13,8 +13,9 @@ import '../support/harness.dart';
 // already note that it is in use, and hide it if the package had forgotten that.
 
 void main() {
-  testWidgets('F22 numbers follow after a wrapper around the provider changed',
-      (tester) async {
+  testWidgets('F22 numbers follow after a wrapper around the provider changed', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(390, 844));
     final isWrapped = _notifier();
     await harness.pumpWidget(
@@ -42,25 +43,28 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('F22 numbers follow if the provider and the size change together',
-      (tester) async {
-    final harness = Harness(tester, size: const Size(500, 900));
-    await harness.pumpWidget(_twoLayouts((child) => child));
-    for (final window in const [
-      Size(900, 1200),
-      Size(320, 568),
-      Size(1280, 720),
-    ]) {
-      await harness.resize(window);
-      expect(_drawn(tester), _numbersIn(window), reason: '$window');
-    }
-    await tester.pump();
-    expect(tester.binding.hasScheduledFrame, false);
-    harness.expectNoLayoutErrors();
-  });
+  testWidgets(
+    'F22 numbers follow if the provider and the size change together',
+    (tester) async {
+      final harness = Harness(tester, size: const Size(500, 900));
+      await harness.pumpWidget(_twoLayouts((child) => child));
+      for (final window in const [
+        Size(900, 1200),
+        Size(320, 568),
+        Size(1280, 720),
+      ]) {
+        await harness.resize(window);
+        expect(_drawn(tester), _numbersIn(window), reason: '$window');
+      }
+      await tester.pump();
+      expect(tester.binding.hasScheduledFrame, false);
+      harness.expectNoLayoutErrors();
+    },
+  );
 
-  testWidgets('F22 also below a LayoutBuilder, at the latest one frame later',
-      (tester) async {
+  testWidgets('F22 also below a LayoutBuilder, at the latest one frame later', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(500, 900));
     // Builds its child during the layout, when the provider is long done.
     await harness.pumpWidget(
@@ -100,8 +104,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('F22 a late provider counts even if it changes nothing at first',
-      (tester) async {
+  testWidgets('F22 a late provider counts even if it changes nothing at first', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(375, 812));
     for (final (window, config) in const [
       // The page has the sizes of the design, and these windows give the same.
@@ -129,8 +134,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('F22 a page keeps what it had until the next provider comes',
-      (tester) async {
+  testWidgets('F22 a page keeps what it had until the next provider comes', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(240, 427));
     final isWithout = _notifier();
     await harness.pumpWidget(
@@ -150,8 +156,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('F22 a number that is first used when the provider goes counts',
-      (tester) async {
+  testWidgets('F22 a number that is first used when the provider goes counts', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(375, 812));
     final (isWithout, usesNumber) = (_notifier(), _notifier());
     final page = Center(
@@ -181,8 +188,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('F22 numbers follow if the provider changes again right away',
-      (tester) async {
+  testWidgets('F22 numbers follow if the provider changes again right away', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(390, 844));
     final isWrapped = _notifier();
     await harness.pumpWidget(
@@ -204,8 +212,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('F22 a widget that comes back from outside follows again',
-      (tester) async {
+  testWidgets('F22 a widget that comes back from outside follows again', (
+    tester,
+  ) async {
     // Like a video on a page with a provider of its own: it goes full screen above
     // the page, the phone is rotated, and it comes back.
     final harness = Harness(tester, size: const Size(390, 844));
@@ -220,7 +229,10 @@ void main() {
             ScalifyProvider(
               // Rotating a phone changes nothing for the rest of the page.
               child: Column(
-                children: [SizedBox(width: 10.s), if (!isOutside) video],
+                children: [
+                  SizedBox(width: 10.s),
+                  if (!isOutside) video,
+                ],
               ),
             ),
           ],
@@ -248,8 +260,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('F22 pages with a provider each all follow a rotation',
-      (tester) async {
+  testWidgets('F22 pages with a provider each all follow a rotation', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(390, 844));
     await harness.pumpWidget(
       const TestWidgetsApp(
@@ -270,20 +283,21 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('F9 one of several children can be replaced without a warning',
-      (tester) async {
+  testWidgets('F9 one of several children can be replaced without a warning', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(390, 844));
     // Flutter builds the new provider before it takes the old one away.
     Widget app(double designWidth) => Column(
-          children: [
-            ScalifyProvider(
-              key: ValueKey(designWidth),
-              config: ScalifyConfig(designWidth: designWidth),
-              child: const _Page(),
-            ),
-            const SizedBox(),
-          ],
-        );
+      children: [
+        ScalifyProvider(
+          key: ValueKey(designWidth),
+          config: ScalifyConfig(designWidth: designWidth),
+          child: const _Page(),
+        ),
+        const SizedBox(),
+      ],
+    );
     final printed = await debugMessagesDuring(() async {
       await harness.pumpWidget(app(390));
       expect(_drawn(tester)['100.w'], 100);
@@ -296,25 +310,26 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('F21 a provider that Flutter lost in an error counts no more',
-      (tester) async {
+  testWidgets('F21 a provider that Flutter lost in an error counts no more', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(390, 844));
     // The provider has a MediaQuery of its own, and doesn't see the window. Flutter
     // forgets to remove lost widgets from the ones above, and its debug build then
     // fails by itself later.
     Widget page(List<Widget> children) => Builder(
-          builder: (context) =>
-              Column(mainAxisSize: MainAxisSize.min, children: children),
-        );
+      builder: (context) =>
+          Column(mainAxisSize: MainAxisSize.min, children: children),
+    );
     Widget app(double designWidth, double width) => LookupBoundary(
-          child: MediaQuery(
-            data: MediaQueryData(size: Size(width, 844)),
-            child: ScalifyProvider(
-              config: ScalifyConfig(designWidth: designWidth),
-              child: const _Page(),
-            ),
-          ),
-        );
+      child: MediaQuery(
+        data: MediaQueryData(size: Size(width, 844)),
+        child: ScalifyProvider(
+          config: ScalifyConfig(designWidth: designWidth),
+          child: const _Page(),
+        ),
+      ),
+    );
     for (final put in <Widget Function(Widget)>[
       (page) => Center(child: page),
       // Below this one, Flutter even goes on to draw what it lost.
@@ -335,8 +350,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('F21 a provider outside of the tree of the app never counts',
-      (tester) async {
+  testWidgets('F21 a provider outside of the tree of the app never counts', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(390, 844));
     final isWithout = _notifier();
     await harness.pumpWidget(
@@ -371,8 +387,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('F21 but it sets its own numbers if the app has no provider',
-      (tester) async {
+  testWidgets('F21 but it sets its own numbers if the app has no provider', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(390, 844));
     await harness.pumpWidget(const SizedBox());
     for (final window in const [Size(240, 427), Size(768, 1024)]) {
@@ -411,8 +428,10 @@ void _buildApart(WidgetTester tester, Widget widget) {
   final focusManager = FocusManager();
   addTearDown(focusManager.dispose);
   final owner = BuildOwner(focusManager: focusManager);
-  RenderObjectToWidgetAdapter<RenderBox>(container: box, child: widget)
-      .attachToRenderTree(owner);
+  RenderObjectToWidgetAdapter<RenderBox>(
+    container: box,
+    child: widget,
+  ).attachToRenderTree(owner);
   owner.finalizeTree();
   pipelineOwner.flushLayout();
 }
@@ -427,39 +446,43 @@ ValueNotifier<bool> _notifier() {
 Widget _app(
   ValueNotifier<bool> notifier,
   Widget Function(bool value, Widget child) build,
-) =>
-    TestWidgetsApp(
-      builder: (context, child) => ValueListenableBuilder<bool>(
-        valueListenable: notifier,
-        builder: (context, value, child) => build(value, child!),
-        child: child,
-      ),
-      home: const _Page(),
-    );
+) => TestWidgetsApp(
+  builder: (context, child) => ValueListenableBuilder<bool>(
+    valueListenable: notifier,
+    builder: (context, value, child) => build(value, child!),
+    child: child,
+  ),
+  home: const _Page(),
+);
 
 /// An app with a side bar from 600px on, which gives the provider another place.
 Widget _twoLayouts(Widget Function(Widget child) build) => TestWidgetsApp(
-      builder: (context, child) {
-        final app = ScalifyProvider(child: build(child!));
-        return MediaQuery.sizeOf(context).width < 600
-            ? app
-            : Row(children: [const SizedBox(width: 80), Expanded(child: app)]);
-      },
-      home: const _Page(),
-    );
+  builder: (context, child) {
+    final app = ScalifyProvider(child: build(child!));
+    return MediaQuery.sizeOf(context).width < 600
+        ? app
+        : Row(
+            children: [
+              const SizedBox(width: 80),
+              Expanded(child: app),
+            ],
+          );
+  },
+  home: const _Page(),
+);
 
 /// The size at which each number is drawn.
 Map<String, double> _drawn(WidgetTester tester, [Key? page]) => {
-      for (final name in const ['100.w', '50.pw'])
-        name: tester
-            .getSize(
-              find.descendant(
-                of: page == null ? find.byType(_Page) : find.byKey(page),
-                matching: find.byKey(Key(name)),
-              ),
-            )
-            .width,
-    };
+  for (final name in const ['100.w', '50.pw'])
+    name: tester
+        .getSize(
+          find.descendant(
+            of: page == null ? find.byType(_Page) : find.byKey(page),
+            matching: find.byKey(Key(name)),
+          ),
+        )
+        .width,
+};
 
 Map<String, Matcher> _numbersIn(
   Size window, [
@@ -475,8 +498,7 @@ Map<String, Matcher> _numbersIn(
 ResponsiveData _dataOf(
   Size window, [
   ScalifyConfig config = const ScalifyConfig(),
-]) =>
-    ResponsiveData.maybeFromSize(window, config)!;
+]) => ResponsiveData.maybeFromSize(window, config)!;
 
 /// Const, without a state, and listens to nothing: Flutter has no reason of its own
 /// to build this again. It may be wider than the window, because a page that lags
@@ -486,12 +508,12 @@ class _Page extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const SizedBox(
-        height: 20,
-        child: OverflowBox(
-          maxWidth: double.infinity,
-          child: Column(children: [_Width(), _Half()]),
-        ),
-      );
+    height: 20,
+    child: OverflowBox(
+      maxWidth: double.infinity,
+      child: Column(children: [_Width(), _Half()]),
+    ),
+  );
 }
 
 class _Width extends StatelessWidget {

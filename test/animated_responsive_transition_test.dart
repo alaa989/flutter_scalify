@@ -52,33 +52,36 @@ void main() {
       expect(_shown(tester), ['Mobile Fallback']);
     });
 
-    testWidgets('every class falls back to the next smaller one with a widget',
-        (tester) async {
-      final harness = Harness(tester, size: _mobile);
-      const names = ['Tablet', 'Small Desktop', 'Desktop', 'Large Desktop'];
-      for (var given = 0; given < 16; given++) {
-        Widget? widget(int i) => given & (1 << i) == 0 ? null : Text(names[i]);
-        await harness.pumpApp(
-          AnimatedResponsiveTransition(
-            key: ValueKey(given),
-            mobile: const Text('Mobile'),
-            tablet: widget(0),
-            smallDesktop: widget(1),
-            desktop: widget(2),
-            largeDesktop: widget(3),
-          ),
-        );
-        var expected = 'Mobile';
-        for (final (i, window) in const [
-          _tablet, _smallDesktop, _desktop, _largeDesktop, //
-        ].indexed) {
-          await harness.resize(window);
-          await tester.pumpAndSettle();
-          if (widget(i) != null) expected = names[i];
-          expect(_shown(tester), [expected], reason: '$given at $window');
+    testWidgets(
+      'every class falls back to the next smaller one with a widget',
+      (tester) async {
+        final harness = Harness(tester, size: _mobile);
+        const names = ['Tablet', 'Small Desktop', 'Desktop', 'Large Desktop'];
+        for (var given = 0; given < 16; given++) {
+          Widget? widget(int i) =>
+              given & (1 << i) == 0 ? null : Text(names[i]);
+          await harness.pumpApp(
+            AnimatedResponsiveTransition(
+              key: ValueKey(given),
+              mobile: const Text('Mobile'),
+              tablet: widget(0),
+              smallDesktop: widget(1),
+              desktop: widget(2),
+              largeDesktop: widget(3),
+            ),
+          );
+          var expected = 'Mobile';
+          for (final (i, window) in const [
+            _tablet, _smallDesktop, _desktop, _largeDesktop, //
+          ].indexed) {
+            await harness.resize(window);
+            await tester.pumpAndSettle();
+            if (widget(i) != null) expected = names[i];
+            expect(_shown(tester), [expected], reason: '$given at $window');
+          }
         }
-      }
-    });
+      },
+    );
 
     testWidgets('a watch shows the widget for phones', (tester) async {
       final harness = Harness(tester, size: const Size(200, 200));
@@ -89,8 +92,9 @@ void main() {
       expect(_shown(tester), ['Mobile']);
     });
 
-    testWidgets('shows only the new widget once the transition is over',
-        (tester) async {
+    testWidgets('shows only the new widget once the transition is over', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _mobile);
       await harness.pumpApp(_all);
       await harness.resize(_tablet);
@@ -167,17 +171,21 @@ void main() {
         );
         await harness.resize(_tablet);
         await tester.pump(const Duration(milliseconds: 100));
-        final box =
-            tester.renderObject<RenderBox>(find.byKey(const Key('new')));
+        final box = tester.renderObject<RenderBox>(
+          find.byKey(const Key('new')),
+        );
         final rect = MatrixUtils.transformRect(
-            box.getTransformTo(null), Offset.zero & box.size);
+          box.getTransformTo(null),
+          Offset.zero & box.size,
+        );
         final fades = find
             .ancestor(
-                of: find.byKey(const Key('new')),
-                matching: find.descendant(
-                  of: find.byType(AnimatedResponsiveTransition),
-                  matching: find.byType(FadeTransition),
-                ))
+              of: find.byKey(const Key('new')),
+              matching: find.descendant(
+                of: find.byType(AnimatedResponsiveTransition),
+                matching: find.byType(FadeTransition),
+              ),
+            )
             .evaluate()
             .map((e) => (e.widget as FadeTransition).opacity.value);
         expect(fades.any((opacity) => opacity > 0 && opacity < 1), isFaded);
@@ -195,8 +203,9 @@ const _all = AnimatedResponsiveTransition(
 );
 
 /// The texts in the tree, also those that are still leaving.
-List<String?> _shown(WidgetTester tester) =>
-    [for (final text in tester.widgetList<Text>(find.byType(Text))) text.data];
+List<String?> _shown(WidgetTester tester) => [
+  for (final text in tester.widgetList<Text>(find.byType(Text))) text.data,
+];
 
 class _Painter extends CustomPainter {
   const _Painter(this.onPaint);

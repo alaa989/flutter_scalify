@@ -15,8 +15,9 @@ import 'support/harness.dart';
 // scaled is off by more than the tolerance.
 
 void main() {
-  testWidgets('T32 numbers: sizes, percent, gaps, padding and radius',
-      (tester) async {
+  testWidgets('T32 numbers: sizes, percent, gaps, padding and radius', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: _phone);
     await _show(harness, const SizedBox());
 
@@ -58,8 +59,9 @@ void main() {
     expect(16.brr, BorderRadius.horizontal(right: radius));
   });
 
-  testWidgets('T32 lists of numbers: padding with 1, 2 and 4 values',
-      (tester) async {
+  testWidgets('T32 lists of numbers: padding with 1, 2 and 4 values', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: _phone);
     await _show(harness, const SizedBox());
 
@@ -246,7 +248,11 @@ void main() {
       harness,
       const ResponsiveGrid(
         mobile: 2,
-        children: [SizedBox(key: Key('tile')), SizedBox(), SizedBox()],
+        children: [
+          SizedBox(key: Key('tile')),
+          SizedBox(),
+          SizedBox(),
+        ],
       ),
     );
     // Two columns and one gap of 10.4.
@@ -385,15 +391,15 @@ void main() {
 
     var selected = 0;
     Widget navigation({BottomNavBuilder? bar}) => ResponsiveNavigation(
-          destinations: const [
-            NavDestination(icon: Icons.home, label: 'Home'),
-            NavDestination(icon: Icons.settings, label: 'Settings'),
-          ],
-          selectedIndex: selected,
-          onChanged: (index) => selected = index,
-          bottomNavBuilder: bar,
-          body: const Text('Body'),
-        );
+      destinations: const [
+        NavDestination(icon: Icons.home, label: 'Home'),
+        NavDestination(icon: Icons.settings, label: 'Settings'),
+      ],
+      selectedIndex: selected,
+      onChanged: (index) => selected = index,
+      bottomNavBuilder: bar,
+      body: const Text('Body'),
+    );
     await _show(harness, navigation());
     expect(find.text('Body'), findsOneWidget);
     await tester.tap(find.text('Settings'));
@@ -456,8 +462,10 @@ const _onePixelGif = 'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 Future<BuildContext> _show(Harness harness, Widget page) async {
   await harness.pumpApp(
     KeyedSubtree(key: const Key('page'), child: page),
-    app: (builder, home) =>
-        MaterialApp(builder: builder, home: Material(child: home)),
+    app: (builder, home) => MaterialApp(
+      builder: builder,
+      home: Material(child: home),
+    ),
   );
   harness.expectNoLayoutErrors();
   return harness.tester.element(find.byKey(const Key('page')));

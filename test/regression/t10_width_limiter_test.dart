@@ -17,8 +17,9 @@ const _widths = <(double window, double content)>[
 ];
 
 void main() {
-  testWidgets('T10 the reported width is the width that the content has',
-      (tester) async {
+  testWidgets('T10 the reported width is the width that the content has', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(999, 800));
     await harness.pumpApp(const AppWidthLimiter(child: _Page()));
 
@@ -44,8 +45,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T10 the page keeps its state across the limit, both ways',
-      (tester) async {
+  testWidgets('T10 the page keeps its state across the limit, both ways', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(999, 800));
     await harness.pumpApp(const AppWidthLimiter(child: _Page()));
     final state = tester.state<_PageState>(find.byType(_Page));
@@ -61,12 +63,11 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T10 below minWidth the content scrolls and keeps that width',
-      (tester) async {
+  testWidgets('T10 below minWidth the content scrolls and keeps that width', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(400, 800));
-    await harness.pumpApp(
-      const AppWidthLimiter(minWidth: 360, child: _Page()),
-    );
+    await harness.pumpApp(const AppWidthLimiter(minWidth: 360, child: _Page()));
     final page = find.byType(_Page);
     final state = tester.state<_PageState>(page);
 
@@ -108,8 +109,7 @@ void main() {
   });
 
   for (final window in const [Size(900, 800), Size(1200, 800)]) {
-    testWidgets(
-        'T10 a keyboard rebuilds neither the limiter nor the page in '
+    testWidgets('T10 a keyboard rebuilds neither the limiter nor the page in '
         '$window', (tester) async {
       final harness = Harness(tester, size: window);
       await harness.pumpApp(

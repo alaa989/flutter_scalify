@@ -6,16 +6,11 @@ import 'support/harness.dart';
 import 'test_helpers.dart';
 
 void main() {
-  Widget buildApp({
-    required Size size,
-    required Widget child,
-  }) {
+  Widget buildApp({required Size size, required Widget child}) {
     return MediaQuery(
       data: MediaQueryData(size: size),
       child: ScalifyProvider(
-        builder: (context, c) => MaterialApp(
-          home: Scaffold(body: c),
-        ),
+        builder: (context, c) => MaterialApp(home: Scaffold(body: c)),
         child: child,
       ),
     );
@@ -48,8 +43,9 @@ void main() {
       expect(capturedScaler.scaleFactor, closeTo(1.0, 0.01));
     });
 
-    testWidgets('scales when container is wider than reference',
-        (tester) async {
+    testWidgets('scales when container is wider than reference', (
+      tester,
+    ) async {
       late LocalScaler capturedScaler;
 
       await pumpApp(
@@ -158,10 +154,10 @@ void main() {
     test('a fit that needs the height says so if it is missing', () {
       for (final fit in ScalifyFit.values) {
         ScalifyBox build() => ScalifyBox(
-              referenceWidth: 100,
-              fit: fit,
-              builder: (context, ls) => const SizedBox(),
-            );
+          referenceWidth: 100,
+          fit: fit,
+          builder: (context, ls) => const SizedBox(),
+        );
 
         if (fit == ScalifyFit.width) {
           expect(build().referenceHeight, isNull);
@@ -207,8 +203,9 @@ void main() {
   });
 
   group('ScalifyBox in a real window', () {
-    testWidgets('every fit follows its own sides, from zero to huge',
-        (tester) async {
+    testWidgets('every fit follows its own sides, from zero to huge', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(390, 844));
       const reference = Size(320, 200);
 
@@ -290,8 +287,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('a side without a limit counts as the window side',
-        (tester) async {
+    testWidgets('a side without a limit counts as the window side', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(400, 800));
 
       for (final (direction, fit, scale) in const [
@@ -332,8 +330,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('only a side without a limit follows the window',
-        (tester) async {
+    testWidgets('only a side without a limit follows the window', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(400, 800));
       var limited = 0;
       var unlimited = 0;
@@ -508,9 +507,12 @@ void main() {
 }
 
 Matcher _throwsAssertion(String reason) => throwsA(
-      isA<AssertionError>()
-          .having((error) => error.message, 'message', contains(reason)),
-    );
+  isA<AssertionError>().having(
+    (error) => error.message,
+    'message',
+    contains(reason),
+  ),
+);
 
 /// A 320×200 card that needs all of its space: 40 + 120 + 40.
 class _Card extends StatelessWidget {

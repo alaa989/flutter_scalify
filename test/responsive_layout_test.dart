@@ -50,8 +50,9 @@ void main() {
       });
     }
 
-    testWidgets('without maintainState, a rotation resets the layout',
-        (tester) async {
+    testWidgets('without maintainState, a rotation resets the layout', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _portrait);
       await harness.pumpApp(
         const ResponsiveLayout(
@@ -66,8 +67,9 @@ void main() {
       expect(_textOf(tester, 'portrait'), '');
     });
 
-    testWidgets('with maintainState, each layout keeps its own state',
-        (tester) async {
+    testWidgets('with maintainState, each layout keeps its own state', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _portrait);
       await harness.pumpApp(
         const ResponsiveLayout(
@@ -91,15 +93,15 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('with maintainState, two lists stay where they were',
-        (tester) async {
+    testWidgets('with maintainState, two lists stay where they were', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _portrait);
       Widget list(String name) => ListView.builder(
-            key: Key(name),
-            itemCount: 100,
-            itemBuilder: (context, i) =>
-                SizedBox(height: 50, child: Text('$i')),
-          );
+        key: Key(name),
+        itemCount: 100,
+        itemBuilder: (context, i) => SizedBox(height: 50, child: Text('$i')),
+      );
       await harness.pumpApp(
         ResponsiveLayout(
           maintainState: true,
@@ -131,8 +133,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('the hidden layout takes neither focus nor keys',
-        (tester) async {
+    testWidgets('the hidden layout takes neither focus nor keys', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _portrait);
       await harness.pumpApp(
         const ResponsiveLayout(
@@ -142,12 +145,12 @@ void main() {
         ),
       );
       EditableTextState field(String name) => tester.state(
-            find.descendant(
-              of: find.byKey(Key(name), skipOffstage: false),
-              matching: find.byType(EditableText, skipOffstage: false),
-              skipOffstage: false,
-            ),
-          );
+        find.descendant(
+          of: find.byKey(Key(name), skipOffstage: false),
+          matching: find.byType(EditableText, skipOffstage: false),
+          skipOffstage: false,
+        ),
+      );
       await tester.tap(find.byType(EditableText));
       await tester.pump();
       expect(field('portrait').widget.focusNode.hasFocus, true);
@@ -163,8 +166,9 @@ void main() {
       await tester.pump();
       expect(field('portrait').widget.focusNode.hasFocus, false);
       for (var i = 0; i < 4; i++) {
-        final scope =
-            FocusScope.of(tester.element(find.byKey(const Key('landscape'))));
+        final scope = FocusScope.of(
+          tester.element(find.byKey(const Key('landscape'))),
+        );
         scope.nextFocus();
         await tester.pump();
         expect(field('portrait').widget.focusNode.hasFocus, false);
@@ -180,17 +184,16 @@ void main() {
       expect(field('landscape').widget.focusNode.hasFocus, false);
     });
 
-    testWidgets('the hidden layout takes no taps and is not read out',
-        (tester) async {
+    testWidgets('the hidden layout takes no taps and is not read out', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _portrait);
       final taps = <String>[];
       Widget button(String name) => GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => taps.add(name),
-            child: SizedBox.expand(
-              child: Semantics(button: true, label: name),
-            ),
-          );
+        behavior: HitTestBehavior.opaque,
+        onTap: () => taps.add(name),
+        child: SizedBox.expand(child: Semantics(button: true, label: name)),
+      );
       await harness.pumpApp(
         ResponsiveLayout(
           maintainState: true,
@@ -212,8 +215,9 @@ void main() {
       }
     });
 
-    testWidgets('text of the hidden layout can not be selected or copied',
-        (tester) async {
+    testWidgets('text of the hidden layout can not be selected or copied', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _portrait);
       String? copied;
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
@@ -289,8 +293,9 @@ void main() {
       harness.expectNoLayoutErrors();
     }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
-    testWidgets('without a selection around it, text is plain text',
-        (tester) async {
+    testWidgets('without a selection around it, text is plain text', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _portrait);
       await harness.pumpApp(
         const ResponsiveLayout(
@@ -315,8 +320,9 @@ void main() {
       expect(region, findsNothing);
     });
 
-    testWidgets('a hidden widget can find out that it is hidden',
-        (tester) async {
+    testWidgets('a hidden widget can find out that it is hidden', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _portrait);
       final taps = <String>[];
       await harness.pumpApp(
@@ -374,8 +380,9 @@ void main() {
       expect(await during100Milliseconds(), (10, 0));
     });
 
-    testWidgets('both layouts can have a hero with the same tag',
-        (tester) async {
+    testWidgets('both layouts can have a hero with the same tag', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _portrait);
       final heroes = HeroController();
       addTearDown(heroes.dispose);
@@ -413,51 +420,53 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('with and without maintainState, the layout has the same place',
-        (tester) async {
-      final harness = Harness(tester, size: _portrait);
-      const parents = <String, Widget Function(Widget)>{
-        'the window': _same,
-        'an Align': _inAlign,
-        'a Column': _inColumn,
-        'a Row with a baseline': _inRow,
-        'an IntrinsicWidth': _inIntrinsicWidth,
-        'a list': _inList,
-      };
-      for (final direction in TextDirection.values) {
-        await harness.setDirection(direction);
-        for (final MapEntry(key: name, value: parent) in parents.entries) {
-          final rects = <List<Rect>>[];
-          for (final maintainState in [false, true]) {
-            await harness.pumpApp(
-              parent(
-                ResponsiveLayout(
-                  maintainState: maintainState,
-                  portrait: const Text('Portrait', key: Key('portrait')),
-                  landscape: const SizedBox(
-                    key: Key('landscape'),
-                    width: 90,
-                    height: 70,
+    testWidgets(
+      'with and without maintainState, the layout has the same place',
+      (tester) async {
+        final harness = Harness(tester, size: _portrait);
+        const parents = <String, Widget Function(Widget)>{
+          'the window': _same,
+          'an Align': _inAlign,
+          'a Column': _inColumn,
+          'a Row with a baseline': _inRow,
+          'an IntrinsicWidth': _inIntrinsicWidth,
+          'a list': _inList,
+        };
+        for (final direction in TextDirection.values) {
+          await harness.setDirection(direction);
+          for (final MapEntry(key: name, value: parent) in parents.entries) {
+            final rects = <List<Rect>>[];
+            for (final maintainState in [false, true]) {
+              await harness.pumpApp(
+                parent(
+                  ResponsiveLayout(
+                    maintainState: maintainState,
+                    portrait: const Text('Portrait', key: Key('portrait')),
+                    landscape: const SizedBox(
+                      key: Key('landscape'),
+                      width: 90,
+                      height: 70,
+                    ),
                   ),
                 ),
-              ),
-            );
-            rects.add([
-              tester.getRect(find.byKey(const Key('portrait'))),
-              tester.getRect(find.byType(ResponsiveLayout)),
-            ]);
-            await harness.rotate();
-            rects.last.addAll([
-              tester.getRect(find.byKey(const Key('landscape'))),
-              tester.getRect(find.byType(ResponsiveLayout)),
-            ]);
-            await harness.rotate();
+              );
+              rects.add([
+                tester.getRect(find.byKey(const Key('portrait'))),
+                tester.getRect(find.byType(ResponsiveLayout)),
+              ]);
+              await harness.rotate();
+              rects.last.addAll([
+                tester.getRect(find.byKey(const Key('landscape'))),
+                tester.getRect(find.byType(ResponsiveLayout)),
+              ]);
+              await harness.rotate();
+            }
+            expect(rects.first, rects.last, reason: 'in $name, $direction');
           }
-          expect(rects.first, rects.last, reason: 'in $name, $direction');
         }
-      }
-      harness.expectNoLayoutErrors();
-    });
+        harness.expectNoLayoutErrors();
+      },
+    );
 
     testWidgets('listens only to the size of the window', (tester) async {
       final harness = Harness(tester, size: _portrait);
@@ -476,8 +485,9 @@ void main() {
     });
 
     for (final direction in TextDirection.values) {
-      testWidgets('in a section the section counts, $direction',
-          (tester) async {
+      testWidgets('in a section the section counts, $direction', (
+        tester,
+      ) async {
         final harness = Harness(tester, size: const Size(1280, 720));
         await harness.setDirection(direction);
         for (final maintainState in [false, true]) {
@@ -511,16 +521,20 @@ void main() {
 Widget _same(Widget child) => child;
 Widget _inAlign(Widget child) => Align(child: child);
 Widget _inColumn(Widget child) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [const SizedBox(height: 10), child],
-    );
+  crossAxisAlignment: CrossAxisAlignment.start,
+  children: [const SizedBox(height: 10), child],
+);
 Widget _inRow(Widget child) => Row(
-      crossAxisAlignment: CrossAxisAlignment.baseline,
-      textBaseline: TextBaseline.alphabetic,
-      children: [const Text('Hg', style: TextStyle(fontSize: 40)), child],
-    );
-Widget _inIntrinsicWidth(Widget child) =>
-    Align(child: IntrinsicWidth(child: IntrinsicHeight(child: child)));
+  crossAxisAlignment: CrossAxisAlignment.baseline,
+  textBaseline: TextBaseline.alphabetic,
+  children: [
+    const Text('Hg', style: TextStyle(fontSize: 40)),
+    child,
+  ],
+);
+Widget _inIntrinsicWidth(Widget child) => Align(
+  child: IntrinsicWidth(child: IntrinsicHeight(child: child)),
+);
 Widget _inList(Widget child) => ListView(children: [child]);
 
 String _textOf(WidgetTester tester, String name) => tester
@@ -554,16 +568,16 @@ class _FormState extends State<_Form> {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        width: 200,
-        height: 30,
-        child: EditableText(
-          controller: _controller,
-          focusNode: _focus,
-          style: const TextStyle(fontSize: 14),
-          cursorColor: const Color(0xFF000000),
-          backgroundCursorColor: const Color(0xFF000000),
-        ),
-      );
+    width: 200,
+    height: 30,
+    child: EditableText(
+      controller: _controller,
+      focusNode: _focus,
+      style: const TextStyle(fontSize: 14),
+      cursorColor: const Color(0xFF000000),
+      backgroundCursorColor: const Color(0xFF000000),
+    ),
+  );
 }
 
 /// Counts the frames of an animation that never ends.
@@ -582,12 +596,10 @@ class _TurningState extends State<_Turning>
   @override
   void initState() {
     super.initState();
-    _animation = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 1),
-    )
-      ..addListener(() => frames++)
-      ..repeat();
+    _animation =
+        AnimationController(vsync: this, duration: const Duration(seconds: 1))
+          ..addListener(() => frames++)
+          ..repeat();
   }
 
   @override
@@ -659,7 +671,7 @@ class _Picture extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Hero(
-        tag: 'picture',
-        child: SizedBox.square(key: box, dimension: size),
-      );
+    tag: 'picture',
+    child: SizedBox.square(key: box, dimension: size),
+  );
 }

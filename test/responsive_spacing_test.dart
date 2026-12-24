@@ -36,13 +36,13 @@ void main() {
     test('has value equality in every size', () {
       // Built at runtime, so that equal ones are not the same object.
       SpacingScale build(List<double> sizes) => SpacingScale(
-            xs: sizes[0],
-            sm: sizes[1],
-            md: sizes[2],
-            lg: sizes[3],
-            xl: sizes[4],
-            xxl: sizes[5],
-          );
+        xs: sizes[0],
+        sm: sizes[1],
+        md: sizes[2],
+        lg: sizes[3],
+        xl: sizes[4],
+        xxl: sizes[5],
+      );
       const sizes = <double>[4, 8, 16, 24, 32, 48];
       final original = build(sizes);
       expect(original, const SpacingScale());
@@ -99,7 +99,7 @@ void main() {
       expect(
         [for (final spacing in Spacing.values) spacing.value],
         [
-          for (final size in const [4, 8, 16, 24, 32, 48]) size * 1.04
+          for (final size in const [4, 8, 16, 24, 32, 48]) size * 1.04,
         ],
       );
     });
@@ -177,22 +177,25 @@ void main() {
     });
 
     // How far the content is from each side: left, top, right, bottom.
-    for (final (name, number, method, sides) in <(
-      String,
-      EdgeInsetsGeometry Function(Spacing token),
-      EdgeInsetsGeometry Function(BuildContext context, Spacing token),
-      List<int>
-    )>[
-      ('insets', (t) => t.insets, (c, t) => c.insets(t), [1, 1, 1, 1]),
-      ('insetsH', (t) => t.insetsH, (c, t) => c.insetsH(t), [1, 0, 1, 0]),
-      ('insetsV', (t) => t.insetsV, (c, t) => c.insetsV(t), [0, 1, 0, 1]),
-      ('insetsT', (t) => t.insetsT, (c, t) => c.insetsT(t), [0, 1, 0, 0]),
-      ('insetsB', (t) => t.insetsB, (c, t) => c.insetsB(t), [0, 0, 0, 1]),
-      ('insetsL', (t) => t.insetsL, (c, t) => c.insetsL(t), [1, 0, 0, 0]),
-      ('insetsR', (t) => t.insetsR, (c, t) => c.insetsR(t), [0, 0, 1, 0]),
-      ('insetsS', (t) => t.insetsS, (c, t) => c.insetsS(t), [1, 0, 0, 0]),
-      ('insetsE', (t) => t.insetsE, (c, t) => c.insetsE(t), [0, 0, 1, 0]),
-    ]) {
+    for (final (name, number, method, sides)
+        in <
+          (
+            String,
+            EdgeInsetsGeometry Function(Spacing token),
+            EdgeInsetsGeometry Function(BuildContext context, Spacing token),
+            List<int>,
+          )
+        >[
+          ('insets', (t) => t.insets, (c, t) => c.insets(t), [1, 1, 1, 1]),
+          ('insetsH', (t) => t.insetsH, (c, t) => c.insetsH(t), [1, 0, 1, 0]),
+          ('insetsV', (t) => t.insetsV, (c, t) => c.insetsV(t), [0, 1, 0, 1]),
+          ('insetsT', (t) => t.insetsT, (c, t) => c.insetsT(t), [0, 1, 0, 0]),
+          ('insetsB', (t) => t.insetsB, (c, t) => c.insetsB(t), [0, 0, 0, 1]),
+          ('insetsL', (t) => t.insetsL, (c, t) => c.insetsL(t), [1, 0, 0, 0]),
+          ('insetsR', (t) => t.insetsR, (c, t) => c.insetsR(t), [0, 0, 1, 0]),
+          ('insetsS', (t) => t.insetsS, (c, t) => c.insetsS(t), [1, 0, 0, 0]),
+          ('insetsE', (t) => t.insetsE, (c, t) => c.insetsE(t), [0, 0, 1, 0]),
+        ]) {
       final title = switch (name) {
         // The names of these tests before they measured anything.
         'insets' => 'insets returns EdgeInsets.all',
@@ -230,7 +233,8 @@ void main() {
         for (final direction in TextDirection.values) {
           await harness.setDirection(direction);
           final [left, top, right, bottom] = sides;
-          final isMirrored = direction == TextDirection.rtl &&
+          final isMirrored =
+              direction == TextDirection.rtl &&
               (name == 'insetsS' || name == 'insetsE');
           for (final key in const [Key('number'), Key('context')]) {
             final outer = tester.getRect(find.byKey(key));
@@ -248,9 +252,10 @@ void main() {
                 outer.bottom - inner.bottom,
               ],
               [
-                for (final side in isMirrored
-                    ? [right, top, left, bottom]
-                    : [left, top, right, bottom])
+                for (final side
+                    in isMirrored
+                        ? [right, top, left, bottom]
+                        : [left, top, right, bottom])
                   closeTo(side * md, 0.001),
               ],
               reason: '$key, $direction',
@@ -288,8 +293,9 @@ void main() {
       }
     });
 
-    testWidgets('in a section, the context has the tokens of the section',
-        (tester) async {
+    testWidgets('in a section, the context has the tokens of the section', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: window);
       const sectionConfig = ScalifyConfig(spacing: SpacingScale(md: 10));
       await harness.pumpApp(

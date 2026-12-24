@@ -5,7 +5,9 @@ import 'scalify_provider.dart';
 
 /// The signature of [ResponsiveBuilder.builder].
 typedef ResponsiveWidgetBuilder = Widget Function(
-    BuildContext context, ResponsiveData data);
+  BuildContext context,
+  ResponsiveData data,
+);
 
 /// Builds a part of a page with the data of the window or section, and again whenever that
 /// changes.

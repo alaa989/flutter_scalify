@@ -78,12 +78,8 @@ class _WindowPartState extends State<WindowPart> {
   EdgeInsets _around = EdgeInsets.zero;
 
   /// Where the part was at the last check: [_around], with the margin of that time.
-  EdgeInsets get _place => EdgeInsets.fromLTRB(
-        _left.place,
-        _top.place,
-        _right.place,
-        _bottom.place,
-      );
+  EdgeInsets get _place =>
+      EdgeInsets.fromLTRB(_left.place, _top.place, _right.place, _bottom.place);
 
   @override
   void initState() {
@@ -205,9 +201,9 @@ class _WindowPartState extends State<WindowPart> {
       // in the other one. A row can also place its children by the text in them.
       switch (box) {
         case RenderFlex(
-            direction: Axis.horizontal,
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-          ):
+          direction: Axis.horizontal,
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+        ):
         case RenderFlex(direction: Axis.horizontal)
             when !horizontal.isFixed && !vertical.isSteady:
         case RenderWrap(direction: Axis.horizontal) when !horizontal.isFixed:
@@ -366,11 +362,11 @@ class _WindowPartState extends State<WindowPart> {
         math.max(0, inset - math.max(0, space));
 
     EdgeInsets inside(EdgeInsets insets) => EdgeInsets.fromLTRB(
-          rest(insets.left, space.left),
-          rest(insets.top, space.top),
-          rest(insets.right, space.right),
-          rest(insets.bottom, space.bottom),
-        );
+      rest(insets.left, space.left),
+      rest(insets.top, space.top),
+      rest(insets.right, space.right),
+      rest(insets.bottom, space.bottom),
+    );
 
     List<DisplayFeature> featuresInside() {
       final corner = Offset(place.left, place.top);

@@ -23,8 +23,9 @@ enum _Place { aboveTheApp, belowTheProvider, belowTheApp }
 
 void main() {
   for (final place in _Place.values) {
-    testWidgets('T33 ${place.name}: it shows the data of the provider',
-        (tester) async {
+    testWidgets('T33 ${place.name}: it shows the data of the provider', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(390, 844));
       final printed = await debugMessagesDuring(() async {
         await harness.pumpWidget(_App(harness, place));
@@ -60,8 +61,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('T33 ${place.name}: turning it on and off keeps the app',
-        (tester) async {
+    testWidgets('T33 ${place.name}: turning it on and off keeps the app', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _phone);
       final enabled = ValueNotifier(true);
       addTearDown(enabled.dispose);
@@ -92,8 +94,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('T33 ${place.name}: it can be moved, but not lost',
-        (tester) async {
+    testWidgets('T33 ${place.name}: it can be moved, but not lost', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(240, 390));
       await harness.pumpWidget(_App(harness, place));
       final random = [
@@ -112,12 +115,18 @@ void main() {
         harness.expectNoLayoutErrors();
         for (final move in random) {
           final panel = _panelOf(tester);
-          expect((Offset.zero & window).expandToInclude(panel),
-              Offset.zero & window,
-              reason: '$panel in $window');
+          expect(
+            (Offset.zero & window).expandToInclude(panel),
+            Offset.zero & window,
+            reason: '$panel in $window',
+          );
           if (window.shortestSide < 20) continue;
-          await tester.dragFrom(panel.center, move,
-              touchSlopX: 0, touchSlopY: 0);
+          await tester.dragFrom(
+            panel.center,
+            move,
+            touchSlopX: 0,
+            touchSlopY: 0,
+          );
           await tester.pump();
           harness.expectNoLayoutErrors();
         }
@@ -125,8 +134,9 @@ void main() {
     });
   }
 
-  testWidgets('T33 a drag moves it with the finger, and stops at the edges',
-      (tester) async {
+  testWidgets('T33 a drag moves it with the finger, and stops at the edges', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: _phone);
     await harness.pumpWidget(_App(harness, _Place.belowTheApp));
     final start = _panelOf(tester);
@@ -194,8 +204,9 @@ void main() {
   });
 
   for (final scale in const [1.0, 1.4, 2.0]) {
-    testWidgets('T33 it fits into 240 pixels with text at $scale',
-        (tester) async {
+    testWidgets('T33 it fits into 240 pixels with text at $scale', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: const Size(240, 390));
       await harness.setTextScale(scale);
       await harness.pumpWidget(_App(harness, _Place.belowTheApp));
@@ -203,8 +214,10 @@ void main() {
       // At most half of it, so that the app can still be seen and used.
       expect(panel.width, lessThanOrEqualTo(120));
       expect(panel.height, lessThanOrEqualTo(195));
-      expect(panel.expandToInclude(Offset.zero & const Size(240, 390)),
-          Offset.zero & const Size(240, 390));
+      expect(
+        panel.expandToInclude(Offset.zero & const Size(240, 390)),
+        Offset.zero & const Size(240, 390),
+      );
       // Its header is as wide as the panel.
       final header = tester.getRect(
         find
@@ -229,8 +242,9 @@ void main() {
     });
   }
 
-  testWidgets('T33 the app gets the same space and all taps beside the panel',
-      (tester) async {
+  testWidgets('T33 the app gets the same space and all taps beside the panel', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: _phone);
     for (final enabled in [true, false]) {
       final seen = <BoxConstraints>[];
@@ -262,8 +276,10 @@ void main() {
         seen.toSet().single,
         const BoxConstraints(minWidth: 300, maxWidth: 300, maxHeight: 812),
       );
-      expect(tester.getSize(find.byType(ScalifyDebugOverlay)),
-          const Size(300, 400));
+      expect(
+        tester.getSize(find.byType(ScalifyDebugOverlay)),
+        const Size(300, 400),
+      );
       await tester.tapAt(
         tester.getBottomLeft(find.byType(ScalifyDebugOverlay)) +
             const Offset(5, -5),
@@ -272,50 +288,49 @@ void main() {
     }
   });
 
-  testWidgets(
-    'T33 somebody who types can go on after using the panel',
-    (tester) async {
-      // On a desktop, a tap outside of a text field takes the focus away from it.
-      final harness = Harness(tester, size: const Size(1280, 720));
-      final field = TextEditingController();
-      final focus = FocusNode();
-      addTearDown(field.dispose);
-      addTearDown(focus.dispose);
-      await harness.pumpApp(
-        ScalifyDebugOverlay(
-          child: Align(
-            alignment: Alignment.topLeft,
-            child: SizedBox(
-              width: 200,
-              child: EditableText(
-                controller: field,
-                focusNode: focus,
-                style: const TextStyle(fontSize: 16),
-                cursorColor: const Color(0xFF000000),
-                backgroundCursorColor: const Color(0xFF000000),
-              ),
+  testWidgets('T33 somebody who types can go on after using the panel', (
+    tester,
+  ) async {
+    // On a desktop, a tap outside of a text field takes the focus away from it.
+    final harness = Harness(tester, size: const Size(1280, 720));
+    final field = TextEditingController();
+    final focus = FocusNode();
+    addTearDown(field.dispose);
+    addTearDown(focus.dispose);
+    await harness.pumpApp(
+      ScalifyDebugOverlay(
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: 200,
+            child: EditableText(
+              controller: field,
+              focusNode: focus,
+              style: const TextStyle(fontSize: 16),
+              cursorColor: const Color(0xFF000000),
+              backgroundCursorColor: const Color(0xFF000000),
             ),
           ),
         ),
-        app: materialApp(),
-      );
-      await tester.tap(find.byType(EditableText));
-      await tester.pump();
-      expect(focus.hasPrimaryFocus, isTrue);
-      await tester.dragFrom(_panelOf(tester).center, const Offset(-50, 50));
-      await tester.tap(find.text('DESKTOP'));
-      await tester.pump();
-      expect(focus.hasPrimaryFocus, isTrue);
-      // The app itself still notices such a tap.
-      await tester.tapAt(const Offset(600, 600));
-      await tester.pump();
-      expect(focus.hasPrimaryFocus, isFalse);
-    },
-    variant: TargetPlatformVariant.desktop(),
-  );
+      ),
+      app: materialApp(),
+    );
+    await tester.tap(find.byType(EditableText));
+    await tester.pump();
+    expect(focus.hasPrimaryFocus, isTrue);
+    await tester.dragFrom(_panelOf(tester).center, const Offset(-50, 50));
+    await tester.tap(find.text('DESKTOP'));
+    await tester.pump();
+    expect(focus.hasPrimaryFocus, isTrue);
+    // The app itself still notices such a tap.
+    await tester.tapAt(const Offset(600, 600));
+    await tester.pump();
+    expect(focus.hasPrimaryFocus, isFalse);
+  }, variant: TargetPlatformVariant.desktop());
 
-  testWidgets('T33 without a MediaQuery or a provider, it says so',
-      (tester) async {
+  testWidgets('T33 without a MediaQuery or a provider, it says so', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: _phone);
     await tester.pumpWidget(
       wrapWithView: false,
@@ -330,8 +345,9 @@ void main() {
     expect(find.text('UI'), findsNothing);
   });
 
-  testWidgets('T33 it finds a provider that comes later, and one that goes',
-      (tester) async {
+  testWidgets('T33 it finds a provider that comes later, and one that goes', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: _phone);
     final config = ValueNotifier<ScalifyConfig?>(null);
     addTearDown(config.dispose);
@@ -362,8 +378,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T33 looking at the numbers makes no widget listen to them',
-      (tester) async {
+  testWidgets('T33 looking at the numbers makes no widget listen to them', (
+    tester,
+  ) async {
     // A panel that noted all values as used would rebuild the whole app with every pixel.
     final harness = Harness(tester, size: const Size(1300, 720));
     await harness.pumpWidget(_App(harness, _Place.aboveTheApp));
@@ -376,8 +393,9 @@ void main() {
     expect(builds.ofType(_Page), 0);
   });
 
-  testWidgets('T33 for screen readers, it is a button that opens and closes',
-      (tester) async {
+  testWidgets('T33 for screen readers, it is a button that opens and closes', (
+    tester,
+  ) async {
     final semantics = tester.ensureSemantics();
     final harness = Harness(tester, size: _phone);
     await harness.pumpWidget(_App(harness, _Place.belowTheApp));
@@ -408,22 +426,21 @@ class _App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _withPanel(
-        _Place.aboveTheApp,
-        materialApp()(
-          (context, child) => ScalifyProvider(
-            child: _withPanel(_Place.belowTheProvider, child!),
-          ),
-          _withPanel(_Place.belowTheApp, const _Page()),
-        ),
-      );
+    _Place.aboveTheApp,
+    materialApp()(
+      (context, child) =>
+          ScalifyProvider(child: _withPanel(_Place.belowTheProvider, child!)),
+      _withPanel(_Place.belowTheApp, const _Page()),
+    ),
+  );
 }
 
 /// The rectangle of the panel with everything that can be tapped.
 Rect _panelOf(WidgetTester tester) => tester.getRect(
-      find.byWidgetPredicate(
-        (widget) => widget is GestureDetector && widget.onPanUpdate != null,
-      ),
-    );
+  find.byWidgetPredicate(
+    (widget) => widget is GestureDetector && widget.onPanUpdate != null,
+  ),
+);
 
 /// Checks rows of the panel: what is written beside each name.
 void _expectRows(WidgetTester tester, Map<String, String> rows) {
@@ -431,7 +448,7 @@ void _expectRows(WidgetTester tester, Map<String, String> rows) {
     for (final element in find.byType(Text).evaluate())
       (
         (element.widget as Text).data,
-        tester.getRect(find.byWidget(element.widget))
+        tester.getRect(find.byWidget(element.widget)),
       ),
   ];
   for (final MapEntry(key: name, value: expected) in rows.entries) {
@@ -470,8 +487,6 @@ class _PageState extends State<_Page> {
   }
 
   @override
-  Widget build(BuildContext context) => Align(
-        alignment: Alignment.bottomLeft,
-        child: Text('$_taps taps'),
-      );
+  Widget build(BuildContext context) =>
+      Align(alignment: Alignment.bottomLeft, child: Text('$_taps taps'));
 }

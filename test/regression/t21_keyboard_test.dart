@@ -5,8 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/harness.dart';
 
 void main() {
-  testWidgets('T21 a keyboard rebuilds neither the app nor the builder',
-      (tester) async {
+  testWidgets('T21 a keyboard rebuilds neither the app nor the builder', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(390, 844));
     var builderRuns = 0;
     await harness.pumpWidget(

@@ -5,8 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/harness.dart';
 
 void main() {
-  testWidgets('T07 a listener to the type alone ignores a new scale',
-      (tester) async {
+  testWidgets('T07 a listener to the type alone ignores a new scale', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(1280, 720));
     await harness.pumpApp(const _Listener([ScalifyAspect.type]));
     final before = _current(tester);
@@ -25,8 +26,9 @@ void main() {
     );
   });
 
-  testWidgets('T07 a listener to type and scale hears both, and only those',
-      (tester) async {
+  testWidgets('T07 a listener to type and scale hears both, and only those', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(1100, 720));
     await harness.pumpApp(
       const _Listener([ScalifyAspect.type, ScalifyAspect.scale]),

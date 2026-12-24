@@ -92,70 +92,73 @@ void main() {
     });
 
     testWidgets(
-        'every class has the picture of the next smaller one that has one',
-        (tester) async {
-      final harness = Harness(tester, size: _phone);
-      final given = [tabletImg, smallDesktopImg, desktopImg, largeDesktopImg];
-      for (var set = 0; set < 1 << 4; set++) {
-        final images = [
-          for (final (i, image) in given.indexed)
-            set & (1 << i) == 0 ? null : image,
-        ];
-        for (final window in _windows) {
-          await harness.resize(window);
-          await harness.pumpApp(
-            Center(
-              child: ResponsiveImage(
+      'every class has the picture of the next smaller one that has one',
+      (tester) async {
+        final harness = Harness(tester, size: _phone);
+        final given = [tabletImg, smallDesktopImg, desktopImg, largeDesktopImg];
+        for (var set = 0; set < 1 << 4; set++) {
+          final images = [
+            for (final (i, image) in given.indexed)
+              set & (1 << i) == 0 ? null : image,
+          ];
+          for (final window in _windows) {
+            await harness.resize(window);
+            await harness.pumpApp(
+              Center(
+                child: ResponsiveImage(
+                  mobile: mobileImg,
+                  tablet: images[0],
+                  smallDesktop: images[1],
+                  desktop: images[2],
+                  largeDesktop: images[3],
+                ),
+              ),
+            );
+            final context = tester.element(find.byType(ResponsiveImage));
+            expect(
+              tester.widget<Image>(find.byType(Image)).image,
+              context.valueByScreen<ImageProvider>(
                 mobile: mobileImg,
                 tablet: images[0],
                 smallDesktop: images[1],
                 desktop: images[2],
                 largeDesktop: images[3],
               ),
-            ),
-          );
-          final context = tester.element(find.byType(ResponsiveImage));
-          expect(
-            tester.widget<Image>(find.byType(Image)).image,
-            context.valueByScreen<ImageProvider>(
-              mobile: mobileImg,
-              tablet: images[0],
-              smallDesktop: images[1],
-              desktop: images[2],
-              largeDesktop: images[3],
-            ),
-            reason: '$window, $images',
-          );
+              reason: '$window, $images',
+            );
+          }
         }
-      }
-    });
+      },
+    );
 
     testWidgets(
-        'shows every one of the five pictures, and keeps the old one meanwhile',
-        (tester) async {
-      final harness = await show(
-        tester,
-        ResponsiveImage(
-          mobile: mobileImg,
-          tablet: tabletImg,
-          smallDesktop: smallDesktopImg,
-          desktop: desktopImg,
-          largeDesktop: largeDesktopImg,
-          placeholder: const Text('loading'),
-        ),
-      );
-      for (final (i, window) in _windows.indexed) {
-        await harness.resize(window);
-        // The new picture isn't there yet. The page shows the old one and no hole.
-        expect(decodedSize(tester).width, i == 0 ? 10 : 10.0 * i);
-        expect(find.text('loading'), findsNothing);
-        await showPictures(tester);
-        expect(decodedSize(tester).width, 10.0 * (i + 1));
-      }
-    });
+      'shows every one of the five pictures, and keeps the old one meanwhile',
+      (tester) async {
+        final harness = await show(
+          tester,
+          ResponsiveImage(
+            mobile: mobileImg,
+            tablet: tabletImg,
+            smallDesktop: smallDesktopImg,
+            desktop: desktopImg,
+            largeDesktop: largeDesktopImg,
+            placeholder: const Text('loading'),
+          ),
+        );
+        for (final (i, window) in _windows.indexed) {
+          await harness.resize(window);
+          // The new picture isn't there yet. The page shows the old one and no hole.
+          expect(decodedSize(tester).width, i == 0 ? 10 : 10.0 * i);
+          expect(find.text('loading'), findsNothing);
+          await showPictures(tester);
+          expect(decodedSize(tester).width, 10.0 * (i + 1));
+        }
+      },
+    );
 
-    testWidgets('in a section, the width of the section decides',
-        (tester) async {
+    testWidgets('in a section, the width of the section decides', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _desktop);
       await harness.pumpApp(
         Row(
@@ -284,8 +287,9 @@ void main() {
       expect(clip.borderRadius, BorderRadius.circular(16));
     });
 
-    testWidgets('the round corners can follow the text direction',
-        (tester) async {
+    testWidgets('the round corners can follow the text direction', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _phone);
       for (final direction in TextDirection.values) {
         await harness.setDirection(direction);
@@ -368,8 +372,9 @@ void main() {
       harness.expectNoLayoutErrors();
     });
 
-    testWidgets('another picture starts with the placeholder again',
-        (tester) async {
+    testWidgets('another picture starts with the placeholder again', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _phone);
       final first = [
         mobileImg, tabletImg, smallDesktopImg, desktopImg, largeDesktopImg, //
@@ -380,7 +385,7 @@ void main() {
         // Only the picture of this class changes.
         for (final images in [
           first,
-          [...first]..[i] = other
+          [...first]..[i] = other,
         ]) {
           await harness.pumpApp(
             Center(
@@ -405,20 +410,21 @@ void main() {
       }
     });
 
-    testWidgets('shows the error widget for a picture that is none',
-        (tester) async {
+    testWidgets('shows the error widget for a picture that is none', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _phone);
       for (final autoOptimize in const [false, true]) {
         final broken = CountedImage(testPicture(1, 1).sublist(0, 20));
         Widget page() => Center(
-              child: ResponsiveImage(
-                key: ValueKey(autoOptimize),
-                mobile: broken,
-                autoOptimize: autoOptimize,
-                placeholder: const Text('loading'),
-                errorWidget: const Text('no picture'),
-              ),
-            );
+          child: ResponsiveImage(
+            key: ValueKey(autoOptimize),
+            mobile: broken,
+            autoOptimize: autoOptimize,
+            placeholder: const Text('loading'),
+            errorWidget: const Text('no picture'),
+          ),
+        );
         await harness.pumpApp(page());
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 100)),
@@ -460,8 +466,11 @@ void main() {
                   width: width,
                   height: height,
                   autoOptimize: autoOptimize,
-                  errorWidget:
-                      const SizedBox(key: Key('error'), width: 40, height: 30),
+                  errorWidget: const SizedBox(
+                    key: Key('error'),
+                    width: 40,
+                    height: 30,
+                  ),
                 ),
               ),
             );
@@ -487,8 +496,9 @@ void main() {
       }
     });
 
-    testWidgets('a source for older versions of Flutter is shown too',
-        (tester) async {
+    testWidgets('a source for older versions of Flutter is shown too', (
+      tester,
+    ) async {
       // Flutter still accepts sources that only know its old way to load a picture.
       final harness = Harness(tester, size: _phone);
       // Without a cache, a picture ends with the last widget that shows it.
@@ -527,8 +537,9 @@ void main() {
       picture.dispose();
     });
 
-    testWidgets('a source for older versions of Flutter can move too',
-        (tester) async {
+    testWidgets('a source for older versions of Flutter can move too', (
+      tester,
+    ) async {
       final harness = Harness(tester, size: _phone);
       final pictures = [
         for (final width in const [30, 60, 90])
@@ -564,11 +575,17 @@ void main() {
           await tester.pump();
           widths.add(decodedSize(tester).width);
         }
-        expect(
-          widths,
-          [30, 60, 90, 30, 30, 60, 90, 30, 60],
-          reason: 'autoOptimize: $autoOptimize',
-        );
+        expect(widths, [
+          30,
+          60,
+          90,
+          30,
+          30,
+          60,
+          90,
+          30,
+          60,
+        ], reason: 'autoOptimize: $autoOptimize');
         await harness.pumpApp(const SizedBox());
         imageCache
           ..clear()

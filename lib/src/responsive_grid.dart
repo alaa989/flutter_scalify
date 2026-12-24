@@ -176,23 +176,23 @@ class ResponsiveGrid extends StatefulWidget {
     this.shrinkWrap = false,
     this.physics,
     this.controller,
-  })  : assert(
-          (children != null) != (itemBuilder != null),
-          "Provide either 'children' OR 'itemBuilder', not both.",
-        ),
-        assert(
-          itemBuilder == null || itemCount != null,
-          "If 'itemBuilder' is used, 'itemCount' must be provided.",
-        ),
-        assert(
-          minItemWidth == null ||
-              (minItemWidth > 0 && minItemWidth < double.infinity),
-          "'minItemWidth' must be positive and finite.",
-        ),
-        assert(
-          !useSliver || controller == null,
-          "A sliver has no 'controller'. Give it to the CustomScrollView.",
-        );
+  }) : assert(
+         (children != null) != (itemBuilder != null),
+         "Provide either 'children' OR 'itemBuilder', not both.",
+       ),
+       assert(
+         itemBuilder == null || itemCount != null,
+         "If 'itemBuilder' is used, 'itemCount' must be provided.",
+       ),
+       assert(
+         minItemWidth == null ||
+             (minItemWidth > 0 && minItemWidth < double.infinity),
+         "'minItemWidth' must be positive and finite.",
+       ),
+       assert(
+         !useSliver || controller == null,
+         "A sliver has no 'controller'. Give it to the CustomScrollView.",
+       );
 
   @override
   State<ResponsiveGrid> createState() => _ResponsiveGridState();
@@ -200,14 +200,14 @@ class ResponsiveGrid extends StatefulWidget {
   /// The number for this class, or the one of the next smaller class that has one, like
   /// `context.valueByScreen()`.
   int _columnsOn(ScreenType type) => switch (type) {
-        ScreenType.watch => watch ?? mobile ?? 1,
-        ScreenType.mobile => mobile ?? 2,
-        ScreenType.tablet => tablet ?? mobile ?? 3,
-        ScreenType.smallDesktop => smallDesktop ?? tablet ?? mobile ?? 4,
-        ScreenType.desktop => desktop ?? smallDesktop ?? tablet ?? mobile ?? 4,
-        ScreenType.largeDesktop =>
-          largeDesktop ?? desktop ?? smallDesktop ?? tablet ?? mobile ?? 5,
-      };
+    ScreenType.watch => watch ?? mobile ?? 1,
+    ScreenType.mobile => mobile ?? 2,
+    ScreenType.tablet => tablet ?? mobile ?? 3,
+    ScreenType.smallDesktop => smallDesktop ?? tablet ?? mobile ?? 4,
+    ScreenType.desktop => desktop ?? smallDesktop ?? tablet ?? mobile ?? 4,
+    ScreenType.largeDesktop =>
+      largeDesktop ?? desktop ?? smallDesktop ?? tablet ?? mobile ?? 5,
+  };
 }
 
 class _ResponsiveGridState extends State<ResponsiveGrid> {
@@ -225,9 +225,8 @@ class _ResponsiveGridState extends State<ResponsiveGrid> {
       // With a context of its own, a tile is built again when something that it uses
       // changes. The context of the sliver would build all of them, or none if the grid
       // gets other columns in the same frame.
-      (context, index) => Builder(
-        builder: (context) => itemBuilder!(context, index),
-      ),
+      (context, index) =>
+          Builder(builder: (context) => itemBuilder!(context, index)),
       childCount: itemCount,
     );
   }
@@ -241,8 +240,10 @@ class _ResponsiveGridState extends State<ResponsiveGrid> {
   @override
   Widget build(BuildContext context) {
     final ResponsiveGrid(:padding, :minItemWidth) = widget;
-    final scale =
-        ScalifyProvider.of(context, aspect: ScalifyAspect.scale).scaleFactor;
+    final scale = ScalifyProvider.of(
+      context,
+      aspect: ScalifyAspect.scale,
+    ).scaleFactor;
     final gridDelegate = _ColumnsDelegate(
       columns: minItemWidth == null ? _columns(context) : const [],
       minItemWidth: minItemWidth == null

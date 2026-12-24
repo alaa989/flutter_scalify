@@ -67,15 +67,18 @@ class AppWidthLimiter extends StatelessWidget {
     this.backgroundColor,
     this.horizontalPadding = 16.0,
     this.minWidth,
-  })  : assert(maxWidth > 0, 'maxWidth must be positive'),
-        assert(horizontalPadding >= 0 && horizontalPadding < double.infinity,
-            'horizontalPadding must be finite and not negative'),
-        assert(
-            minWidth == null ||
-                (minWidth >= 0 &&
-                    minWidth < double.infinity &&
-                    minWidth <= maxWidth),
-            'minWidth must be finite and between 0 and maxWidth');
+  }) : assert(maxWidth > 0, 'maxWidth must be positive'),
+       assert(
+         horizontalPadding >= 0 && horizontalPadding < double.infinity,
+         'horizontalPadding must be finite and not negative',
+       ),
+       assert(
+         minWidth == null ||
+             (minWidth >= 0 &&
+                 minWidth < double.infinity &&
+                 minWidth <= maxWidth),
+         'minWidth must be finite and between 0 and maxWidth',
+       );
 
   @override
   Widget build(BuildContext context) {
@@ -87,8 +90,9 @@ class AppWidthLimiter extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final available =
-            constraints.hasBoundedWidth ? constraints.maxWidth : window.width;
+        final available = constraints.hasBoundedWidth
+            ? constraints.maxWidth
+            : window.width;
         final isLimited = available > maxWidth;
         // How much of the page can be seen at once, and how wide it is.
         final visible = isLimited
@@ -99,12 +103,12 @@ class AppWidthLimiter extends StatelessWidget {
         // As strict as the parent is: a page that has to fill the window, like the home
         // of an app, still has to.
         BoxConstraints upTo(double width) => BoxConstraints(
-              minWidth: constraints.hasTightWidth
-                  ? width
-                  : math.min(constraints.minWidth, width),
-              maxWidth: width,
-              minHeight: constraints.minHeight,
-            );
+          minWidth: constraints.hasTightWidth
+              ? width
+              : math.min(constraints.minWidth, width),
+          maxWidth: width,
+          minHeight: constraints.minHeight,
+        );
 
         // From here on, the widgets are the same at every size and only get other
         // values. If one of them came or went, the page would lose its state.

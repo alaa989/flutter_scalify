@@ -5,8 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/harness.dart';
 
 void main() {
-  testWidgets('T14 onChanged gets the last reported data and the new one',
-      (tester) async {
+  testWidgets('T14 onChanged gets the last reported data and the new one', (
+    tester,
+  ) async {
     final box = _Box(tester, const Size(300, 200));
     await box.pump(breakpoints: const [200, 400]);
     // The first size is no change.
@@ -35,8 +36,9 @@ void main() {
     ('higher', Size(0, 1)),
     ('lower', Size(0, -1)),
   ]) {
-    testWidgets('T14 a slow drag is reported, one pixel $name at a time',
-        (tester) async {
+    testWidgets('T14 a slow drag is reported, one pixel $name at a time', (
+      tester,
+    ) async {
       const start = Size(300, 300);
       final box = _Box(tester, start);
       await box.pump(breakpoints: const [100, 1000]);
@@ -52,7 +54,7 @@ void main() {
       expect(
         [
           for (final (_, current) in reports)
-            Size(current.width, current.height)
+            Size(current.width, current.height),
         ],
         [for (var i = 3; i < 40; i += 4) sizes[i]],
       );
@@ -66,8 +68,9 @@ void main() {
     });
   }
 
-  testWidgets('T14 a new tier is reported even after a single pixel',
-      (tester) async {
+  testWidgets('T14 a new tier is reported even after a single pixel', (
+    tester,
+  ) async {
     final box = _Box(tester, const Size(399, 200));
     await box.pump(breakpoints: const [200, 400]);
     for (final (width, from, to) in const [
@@ -87,8 +90,9 @@ void main() {
     expect(box.data.width, 201);
   });
 
-  testWidgets('T14 without breakpoints the tiers are the classes of a window',
-      (tester) async {
+  testWidgets('T14 without breakpoints the tiers are the classes of a window', (
+    tester,
+  ) async {
     final box = _Box(tester, const Size(100, 200));
     await box.pump();
     for (final (width, tier, type) in const [
@@ -166,10 +170,16 @@ void main() {
           ),
         ),
       );
-      const small =
-          ContainerQueryData(width: 300, height: 500, tier: QueryTier.sm);
-      const large =
-          ContainerQueryData(width: 700, height: 500, tier: QueryTier.md);
+      const small = ContainerQueryData(
+        width: 300,
+        height: 500,
+        tier: QueryTier.sm,
+      );
+      const large = ContainerQueryData(
+        width: 700,
+        height: 500,
+        tier: QueryTier.md,
+      );
       expect(data, small);
       width.value = 700;
       await tester.pump();

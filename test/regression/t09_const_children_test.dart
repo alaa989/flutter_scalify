@@ -15,8 +15,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T09 a const child keeps its state when it follows a rotation',
-      (tester) async {
+  testWidgets('T09 a const child keeps its state when it follows a rotation', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(375, 812));
     // Without an app: the global key of its Navigator would save the state.
     await harness.pumpWidget(
@@ -38,8 +39,9 @@ void main() {
     harness.expectNoLayoutErrors();
   });
 
-  testWidgets('T09 a const child follows the window size that it uses',
-      (tester) async {
+  testWidgets('T09 a const child follows the window size that it uses', (
+    tester,
+  ) async {
     final harness = Harness(tester, size: const Size(1280, 720));
     await harness.pumpApp(const Center(child: _HalfWindow()));
     expect(tester.getSize(find.byType(_HalfWindow)).width, 640);
@@ -52,16 +54,16 @@ void main() {
 }
 
 Map<String, double> _widths(WidgetTester tester) => {
-      'stateless child': tester.getSize(find.byType(_Bar)).width,
-      'stateful child': tester.getSize(find.byType(_Counter)).width,
-      '16.w now': 16.w,
-    };
+  'stateless child': tester.getSize(find.byType(_Bar)).width,
+  'stateful child': tester.getSize(find.byType(_Counter)).width,
+  '16.w now': 16.w,
+};
 
 Map<String, Matcher> _all(double width) => {
-      'stateless child': closeTo(width, 0.1),
-      'stateful child': closeTo(width, 0.1),
-      '16.w now': closeTo(width, 0.1),
-    };
+  'stateless child': closeTo(width, 0.1),
+  'stateful child': closeTo(width, 0.1),
+  '16.w now': closeTo(width, 0.1),
+};
 
 /// Uses `16.w` and subscribes to nothing.
 class _Bar extends StatelessWidget {

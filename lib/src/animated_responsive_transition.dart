@@ -108,19 +108,19 @@ class AnimatedResponsiveTransition extends StatefulWidget {
 
   /// The widget that was given for exactly this class.
   Widget? _widgetFor(ScreenType type) => switch (type) {
-        ScreenType.watch => null,
-        ScreenType.mobile => mobile,
-        ScreenType.tablet => tablet,
-        ScreenType.smallDesktop => smallDesktop,
-        ScreenType.desktop => desktop,
-        ScreenType.largeDesktop => largeDesktop,
-      };
+    ScreenType.watch => null,
+    ScreenType.mobile => mobile,
+    ScreenType.tablet => tablet,
+    ScreenType.smallDesktop => smallDesktop,
+    ScreenType.desktop => desktop,
+    ScreenType.largeDesktop => largeDesktop,
+  };
 
   /// The class whose widget is shown in a window of this [type].
   ScreenType _classFor(ScreenType type) => ScreenType.values.lastWhere(
-        (smaller) => smaller.index <= type.index && _widgetFor(smaller) != null,
-        orElse: () => ScreenType.mobile,
-      );
+    (smaller) => smaller.index <= type.index && _widgetFor(smaller) != null,
+    orElse: () => ScreenType.mobile,
+  );
 
   @override
   State<AnimatedResponsiveTransition> createState() =>
@@ -130,7 +130,8 @@ class AnimatedResponsiveTransition extends StatefulWidget {
 /// Flutter's [AnimatedSwitcher] always takes a new widget for another one, so the way back
 /// would show the same widget twice. This one lets the old one turn around.
 class _AnimatedResponsiveTransitionState
-    extends State<AnimatedResponsiveTransition> with TickerProviderStateMixin {
+    extends State<AnimatedResponsiveTransition>
+    with TickerProviderStateMixin {
   late _Layout _shown;
 
   /// The layouts that are still going, the oldest one first.
@@ -180,7 +181,8 @@ class _AnimatedResponsiveTransitionState
     _Layout? find(bool Function(_Layout) test) =>
         [_shown, ..._leaving].where(test).firstOrNull;
     final previous = _shown;
-    final shown = find((layout) => _isSame(layout.child, next)) ??
+    final shown =
+        find((layout) => _isSame(layout.child, next)) ??
         find((layout) => _isSame(widget._widgetFor(layout.type), next)) ??
         _Layout(this);
     _leaving.remove(shown);
@@ -204,8 +206,7 @@ class _AnimatedResponsiveTransitionState
         for (final MapEntry(key: other, value: child) in before.entries)
           if (other != layout) child,
       ];
-      final child = [widget._widgetFor(layout.type), layout.child]
-          .nonNulls
+      final child = [widget._widgetFor(layout.type), layout.child].nonNulls
           .where((child) => !others.any((other) => _isSame(child, other)))
           .firstOrNull;
       if (child == null) {
@@ -250,12 +251,12 @@ class _AnimatedResponsiveTransitionState
   }
 
   Widget _buildLayout(_Layout layout) => KeyedSubtree(
-        key: ObjectKey(layout),
-        child: (widget.customTransitionBuilder ?? _buildTransition)(
-          layout.child,
-          layout.animation,
-        ),
-      );
+    key: ObjectKey(layout),
+    child: (widget.customTransitionBuilder ?? _buildTransition)(
+      layout.child,
+      layout.animation,
+    ),
+  );
 
   Widget _buildTransition(Widget child, Animation<double> animation) {
     switch (widget.transition) {
@@ -286,8 +287,10 @@ class _AnimatedResponsiveTransitionState
     }
   }
 
-  static final _slide =
-      Tween<Offset>(begin: const Offset(0.05, 0), end: Offset.zero);
+  static final _slide = Tween<Offset>(
+    begin: const Offset(0.05, 0),
+    end: Offset.zero,
+  );
   static final _growth = Tween<double>(begin: 0.95, end: 1);
 
   @override
@@ -311,10 +314,10 @@ class _AnimatedResponsiveTransitionState
 /// A layout that is shown or still leaving.
 class _Layout {
   _Layout(_AnimatedResponsiveTransitionState state)
-      : controller = AnimationController(
-          duration: state.widget.duration,
-          vsync: state,
-        ) {
+    : controller = AnimationController(
+        duration: state.widget.duration,
+        vsync: state,
+      ) {
     animation = CurvedAnimation(parent: controller, curve: state.widget.curve);
     controller.addStatusListener((status) {
       if (status.isDismissed) state._remove(this);
