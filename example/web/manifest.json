@@ -1,12 +1,12 @@
 {
-    "name": "flutter_scalify_example",
-    "short_name": "flutter_scalify_example",
+    "name": "Scalify Example",
+    "short_name": "Scalify",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#12607A",
+    "theme_color": "#12607A",
+    "description": "Shows what the flutter_scalify package does, in a window of any size.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {
