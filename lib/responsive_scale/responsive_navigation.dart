@@ -1,24 +1,29 @@
 import 'package:flutter/material.dart';
-import 'responsive_data.dart';
-import 'responsive_extensions.dart';
 
-/// A destination item for [ResponsiveNavigation].
+import '../src/page_with_navigation.dart';
+import 'responsive_data.dart';
+import 'scalify_provider.dart';
+
+/// A place that a [ResponsiveNavigation] leads to.
 class NavDestination {
   /// The icon for this destination.
   final IconData icon;
 
-  /// The selected icon for this destination.
+  /// The icon while this destination is selected.
   /// If null, [icon] is used for both states.
   final IconData? selectedIcon;
 
-  /// The label text for this destination.
+  /// The name of this destination. Screen readers say it too.
   final String label;
 
-  /// Optional badge count (e.g., notifications).
+  /// A number, for example of new messages: on the icon, or at the end of the line in the
+  /// sidebar. Above 99 it is shown as 99+. Without a number above 0, there is no badge.
+  ///
+  /// It has the colors of the theme, which a [BadgeTheme] can change.
   final int? badge;
 
-  /// Whether to show this destination in sidebar mode.
-  /// If `false`, this destination is hidden in the sidebar.
+  /// Whether the sidebar shows this destination. The bar and the rail always do.
+  ///
   /// Default: `true`.
   final bool showInSidebar;
 
@@ -32,10 +37,10 @@ class NavDestination {
   });
 }
 
-/// Signature for building a fully custom bottom navigation bar.
+/// Builds a bar of your own for the bottom of small windows.
 ///
-/// Receives the [destinations], [selectedIndex], and [onChanged] callback
-/// so the developer has full control over the UI.
+/// It gets all [destinations], the [selectedIndex], and [onChanged] to call when one of them
+/// is chosen. The [MediaQuery] of [context] has the padding for the system bar below it.
 typedef BottomNavBuilder = Widget Function(
   BuildContext context,
   List<NavDestination> destinations,
@@ -43,90 +48,109 @@ typedef BottomNavBuilder = Widget Function(
   ValueChanged<int> onChanged,
 );
 
-/// An adaptive navigation widget that automatically switches between:
-/// - **Bottom navigation** on mobile/watch (fully customizable via [bottomNavBuilder])
-/// - **[NavigationRail]** on tablet/small desktop
-/// - **Sidebar drawer** on desktop/large desktop
+/// A page with a navigation that fits the window:
 ///
-/// ## Features
-/// - **Full bottom nav UI control** via [bottomNavBuilder]
-/// - **Sidebar footer** via [sidebarFooter] (e.g., profile card below nav items)
-/// - **Per-destination sidebar visibility** via [NavDestination.showInSidebar]
-/// - **Embeddable** — no internal Scaffold, works in any container
-/// - **Nested navigation ready** — sidebar stays fixed while body navigates
-///
-/// ## Usage
+/// - a bar at the bottom of a phone, from Flutter or from [bottomNavBuilder]
+/// - a [NavigationRail] at the side from [railFrom] on, normally 600 pixels
+/// - a sidebar from [sidebarFrom] on, normally 1200 pixels
 ///
 /// ```dart
 /// ResponsiveNavigation(
-///   destinations: [
+///   destinations: const [
 ///     NavDestination(icon: Icons.home, label: 'Home'),
 ///     NavDestination(icon: Icons.search, label: 'Search'),
-///     NavDestination(icon: Icons.person, label: 'Profile', showInSidebar: false),
+///     NavDestination(icon: Icons.person, label: 'Profile', badge: 3),
 ///   ],
 ///   selectedIndex: _index,
-///   onChanged: (i) => setState(() => _index = i),
-///   body: Navigator(...),  // Nested navigation works!
-///   sidebarFooter: ProfileCard(),  // Shows below sidebar items
-///   bottomNavBuilder: (context, destinations, selected, onChanged) {
-///     return MyCustomBottomBar(...);  // Full UI control
-///   },
+///   onChanged: (index) => setState(() => _index = index),
+///   body: _pages[_index],
 /// )
 /// ```
+///
+/// It needs a [ScalifyProvider] above it and follows the nearest one. So in a
+/// [ScalifySection], the width of the section counts. It fills its space, so that has to be
+/// limited, and not by the size of its content, as in an [IntrinsicHeight]. It has no
+/// [Scaffold] of its own and can be in the body of one, around several, or in a part of a page.
+///
+/// ## The body keeps its state
+///
+/// What was typed, the place in a list, the focus and the pages of a [Navigator] in the [body]
+/// stay when the window is resized or rotated, whatever navigation there is afterwards. The
+/// navigation itself starts anew, also the [sidebarHeader] and the [sidebarFooter].
+///
+/// ## Notches, system bars and the keyboard
+///
+/// The navigation keeps clear of the notches and system bars at its edges, and the [body] only
+/// hears of the others. So a [SafeArea] in it leaves nothing free twice.
+///
+/// A keyboard covers the navigation and never moves it, also in a [Scaffold] that makes its
+/// body lower for the keyboard. A navigation that is only a part of a page, for example in a
+/// list, moves with that page. Which of the two it is only shows once a keyboard is open, so
+/// the first time it can be right one frame later.
+///
+/// ## Destinations
+///
+/// There have to be at least two. The bar shows all of them side by side. With up to five,
+/// each has the 48 pixels that a finger needs, also on a phone with a width of 240. A label
+/// that is too long for its place in the bar ends with dots. A rail is as wide as its longest
+/// label, but leaves at least half of the width to the body, not counting a notch at its own side,
+/// and then breaks its labels. Flutter's [NavigationBar] shows labels at most 1.3 times larger,
+/// whatever the system's text size is.
 class ResponsiveNavigation extends StatelessWidget {
-  /// The navigation destinations.
+  /// The navigation destinations, at least two.
   final List<NavDestination> destinations;
 
-  /// The currently selected index.
+  /// The index of the selected one in [destinations].
   final int selectedIndex;
 
-  /// Called when a destination is selected.
+  /// Called with the index in [destinations] when one is chosen, also if it is the selected one.
   final ValueChanged<int> onChanged;
 
-  /// The main content body. Supports nested [Navigator] for persistent sidebar.
+  /// The page beside or above the navigation.
   final Widget body;
 
-  /// Optional builder for a fully custom bottom navigation bar.
-  /// If null, a default [NavigationBar] (Material 3) is used.
+  /// Builds the bar for small windows. If null, it is a [NavigationBar].
   final BottomNavBuilder? bottomNavBuilder;
 
-  /// Optional widget placed below the sidebar navigation items.
-  /// Only visible in sidebar mode (desktop/large desktop).
-  /// Perfect for profile cards, settings shortcuts, etc.
+  /// A widget below the destinations of the sidebar, for example a profile.
   final Widget? sidebarFooter;
 
-  /// Optional header widget above sidebar items. Only visible in sidebar mode.
+  /// A widget above the destinations of the sidebar.
   final Widget? sidebarHeader;
 
-  /// Whether the [NavigationRail] labels are always shown. Default: `true`.
+  /// Whether the rail shows the labels below the icons. Without them, screen readers still say
+  /// them. Default: `true`.
   final bool showLabels;
 
-  /// The width of the sidebar drawer on desktop. Default: `280.0`.
+  /// The width of the sidebar. In a window that isn't wider, it has no space, and Flutter reports
+  /// an overflow. Default: `280.0`.
   final double drawerWidth;
 
-  /// Whether the [NavigationRail] is extended (shows labels inline).
+  /// Whether the rail is wider and shows the labels beside the icons.
   /// Default: `false`.
   final bool railExtended;
 
-  /// Background color for the navigation. If null, uses theme defaults.
+  /// The color behind the navigation. If null, the surface color of the theme.
   final Color? backgroundColor;
 
-  /// Color for selected items. If null, uses theme primary color.
+  /// The color of the icon and the label of the selected destination. If null, the primary
+  /// color of the theme.
   final Color? selectedColor;
 
-  /// Color for unselected items. If null, uses theme defaults.
+  /// The color of the other icons and labels. If null, the theme's color for less
+  /// important things on a surface.
   final Color? unselectedColor;
 
-  /// Elevation for the navigation surface. Default: `0.0`.
+  /// The elevation of the navigation above the body. Default: `0.0`.
   final double elevation;
 
-  /// The [ScreenType] at which to switch from bottom nav to rail.
-  /// Default: [ScreenType.mobile] (rail starts at tablet).
-  final ScreenType railBreakpoint;
+  /// The first class of window with a rail instead of the bar. If null, there is never a rail.
+  /// Default: [ScreenType.tablet].
+  final ScreenType? railFrom;
 
-  /// The [ScreenType] at which to switch from rail to full sidebar.
-  /// Default: [ScreenType.smallDesktop] (sidebar starts at desktop).
-  final ScreenType sidebarBreakpoint;
+  /// The first class of window with a sidebar. It comes before [railFrom]: from this class on,
+  /// there is no rail. If null, there is never a sidebar. Default: [ScreenType.desktop].
+  final ScreenType? sidebarFrom;
 
   /// Creates a [ResponsiveNavigation].
   const ResponsiveNavigation({
@@ -145,294 +169,333 @@ class ResponsiveNavigation extends StatelessWidget {
     this.selectedColor,
     this.unselectedColor,
     this.elevation = 0.0,
-    this.railBreakpoint = ScreenType.mobile,
-    this.sidebarBreakpoint = ScreenType.smallDesktop,
+    this.railFrom = ScreenType.tablet,
+    this.sidebarFrom = ScreenType.desktop,
   });
 
   @override
   Widget build(BuildContext context) {
-    final data = context.responsiveData;
-    final screenType = data.screenType;
-    final theme = Theme.of(context);
-    final effectiveSelectedColor = selectedColor ?? theme.colorScheme.primary;
-    final effectiveUnselectedColor =
-        unselectedColor ?? theme.colorScheme.onSurfaceVariant;
-    final effectiveBg = backgroundColor ?? theme.colorScheme.surface;
+    assert(
+      destinations.length >= 2,
+      'A ResponsiveNavigation needs at least two destinations, but it has '
+      '${destinations.length}. With a single page, show that page without a navigation.',
+    );
+    assert(
+      0 <= selectedIndex && selectedIndex < destinations.length,
+      'There is no destination with the selectedIndex $selectedIndex. '
+      'It has to be from 0 to ${destinations.length - 1}.',
+    );
 
-    // Determine navigation mode based on screen type breakpoints.
-    if (screenType.index <= railBreakpoint.index) {
-      return _buildBottomNav(
-        context,
-        effectiveSelectedColor,
-        effectiveUnselectedColor,
-        effectiveBg,
-      );
-    }
+    final type =
+        ScalifyProvider.of(context, aspect: ScalifyAspect.type).screenType;
+    bool isFrom(ScreenType? first) =>
+        first != null && type.index >= first.index;
+    final hasSidebar = isFrom(sidebarFrom);
+    final hasRail = !hasSidebar && isFrom(railFrom);
 
-    if (screenType.index <= sidebarBreakpoint.index) {
-      return _buildRailNav(
-        context,
-        effectiveSelectedColor,
-        effectiveUnselectedColor,
-        effectiveBg,
-      );
-    }
-
-    return _buildSidebarNav(
-      context,
-      effectiveSelectedColor,
-      effectiveUnselectedColor,
-      effectiveBg,
+    final colors = Theme.of(context).colorScheme;
+    final look = _Look(
+      background: backgroundColor ?? colors.surface,
+      selected: selectedColor ?? colors.primary,
+      unselected: unselectedColor ?? colors.onSurfaceVariant,
+    );
+    return PageWithNavigation(
+      isBelow: !hasSidebar && !hasRail,
+      leavesHalf: hasRail,
+      navigation: hasSidebar
+          ? _Sidebar(this, look)
+          : hasRail
+              ? _Rail(this, look)
+              : _Bar(this, look),
+      page: body,
     );
   }
+}
 
-  // ─── Bottom Navigation (Mobile/Watch) ─────────────────────────
+/// The colors of a navigation.
+class _Look {
+  const _Look({
+    required this.background,
+    required this.selected,
+    required this.unselected,
+  });
 
-  Widget _buildBottomNav(
-    BuildContext context,
-    Color selectedColor,
-    Color unselectedColor,
-    Color bgColor,
-  ) {
-    // If developer provided a custom builder, use it for full control.
+  final Color background;
+  final Color selected;
+  final Color unselected;
+
+  Color of({required bool isSelected}) => isSelected ? selected : unselected;
+}
+
+class _Bar extends StatelessWidget {
+  const _Bar(this.settings, this.look);
+
+  final ResponsiveNavigation settings;
+  final _Look look;
+
+  @override
+  Widget build(BuildContext context) {
+    final ResponsiveNavigation(
+      :destinations,
+      :selectedIndex,
+      :onChanged,
+      :bottomNavBuilder,
+    ) = settings;
     if (bottomNavBuilder != null) {
-      return Column(
-        children: [
-          Expanded(child: body),
-          bottomNavBuilder!(context, destinations, selectedIndex, onChanged),
-        ],
-      );
+      return bottomNavBuilder(context, destinations, selectedIndex, onChanged);
     }
 
-    // Default Material 3 bottom navigation.
-    return Column(
-      children: [
-        Expanded(child: body),
-        NavigationBar(
-          selectedIndex: selectedIndex,
-          onDestinationSelected: onChanged,
-          elevation: elevation,
-          backgroundColor: bgColor,
-          indicatorColor: selectedColor.withAlpha(30),
-          destinations: destinations.map((d) {
-            return NavigationDestination(
-              icon: _buildIcon(d, false, unselectedColor),
-              selectedIcon: _buildIcon(d, true, selectedColor),
-              label: d.label,
-            );
-          }).toList(),
+    final label = Theme.of(context).textTheme.labelMedium!;
+    return NavigationBar(
+      selectedIndex: selectedIndex,
+      onDestinationSelected: onChanged,
+      elevation: settings.elevation,
+      backgroundColor: look.background,
+      indicatorColor: look.selected.withAlpha(30),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => label.copyWith(
+          color: look.of(isSelected: states.contains(WidgetState.selected)),
         ),
+      ),
+      destinations: [
+        for (final destination in destinations)
+          DefaultTextStyle.merge(
+            // Flutter would break a long word, and draw its end below the bar.
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.ellipsis,
+            child: NavigationDestination(
+              icon: _Icon(destination, look, isSelected: false),
+              selectedIcon: _Icon(destination, look, isSelected: true),
+              label: destination.label,
+            ),
+          ),
       ],
     );
   }
+}
 
-  // ─── Navigation Rail (Tablet/Small Desktop) ───────────────────
+class _Rail extends StatelessWidget {
+  const _Rail(this.settings, this.look);
 
-  Widget _buildRailNav(
-    BuildContext context,
-    Color selectedColor,
-    Color unselectedColor,
-    Color bgColor,
-  ) {
+  final ResponsiveNavigation settings;
+  final _Look look;
+
+  @override
+  Widget build(BuildContext context) {
+    final ResponsiveNavigation(:elevation, :railExtended, :showLabels) =
+        settings;
+    final label = Theme.of(context).textTheme.labelMedium!;
+    final hasLabelsBelow = showLabels && !railExtended;
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        SingleChildScrollView(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: destinations.length * 64.0,
+        // As wide as its labels, but they break if that would be too much.
+        Flexible(
+          child: IntrinsicWidth(
+            child: NavigationRail(
+              scrollable: true,
+              selectedIndex: settings.selectedIndex,
+              onDestinationSelected: settings.onChanged,
+              extended: railExtended,
+              elevation: elevation > 0 ? elevation : null,
+              backgroundColor: look.background,
+              selectedLabelTextStyle: label.copyWith(
+                  color: look.selected, fontWeight: FontWeight.w600),
+              unselectedLabelTextStyle: label.copyWith(color: look.unselected),
+              labelType: hasLabelsBelow
+                  ? NavigationRailLabelType.all
+                  : NavigationRailLabelType.none,
+              destinations: [
+                for (final destination in settings.destinations)
+                  NavigationRailDestination(
+                    icon: _Icon(destination, look, isSelected: false),
+                    selectedIcon: _Icon(destination, look, isSelected: true),
+                    // Flutter only says that it is selected, and not that it is a button.
+                    label:
+                        Semantics(button: true, child: Text(destination.label)),
+                    // Without a label below, Flutter makes it 44 pixels high.
+                    padding: hasLabelsBelow
+                        ? null
+                        : const EdgeInsets.symmetric(vertical: 2),
+                  ),
+              ],
             ),
-            child: IntrinsicHeight(
-              child: NavigationRail(
-                selectedIndex: selectedIndex,
-                onDestinationSelected: onChanged,
-                extended: railExtended,
-                elevation: elevation > 0 ? elevation : null,
-                backgroundColor: bgColor,
-                selectedIconTheme: IconThemeData(color: selectedColor),
-                unselectedIconTheme: IconThemeData(color: unselectedColor),
-                selectedLabelTextStyle: TextStyle(
-                  color: selectedColor,
-                  fontWeight: FontWeight.w600,
-                ),
-                unselectedLabelTextStyle: TextStyle(color: unselectedColor),
-                labelType: showLabels && !railExtended
-                    ? NavigationRailLabelType.all
-                    : NavigationRailLabelType.none,
-                destinations: destinations.map((d) {
-                  return NavigationRailDestination(
-                    icon: _buildIcon(d, false, unselectedColor),
-                    selectedIcon: _buildIcon(d, true, selectedColor),
-                    label: Text(d.label),
-                  );
-                }).toList(),
+          ),
+        ),
+        const VerticalDivider(width: 1, thickness: 1),
+      ],
+    );
+  }
+}
+
+class _Sidebar extends StatelessWidget {
+  const _Sidebar(this.settings, this.look);
+
+  final ResponsiveNavigation settings;
+  final _Look look;
+
+  @override
+  Widget build(BuildContext context) {
+    final ResponsiveNavigation(
+      :destinations,
+      :onChanged,
+      :sidebarHeader,
+      :sidebarFooter,
+    ) = settings;
+    // Their number in [ResponsiveNavigation.destinations] stays the same.
+    final shown = [
+      for (final (index, destination) in destinations.indexed)
+        if (destination.showInSidebar) (index, destination),
+    ];
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(
+          width: settings.drawerWidth,
+          child: Material(
+            color: look.background,
+            elevation: settings.elevation,
+            child: SafeArea(
+              child: Column(
+                children: [
+                  if (sidebarHeader != null) sidebarHeader,
+                  Expanded(
+                    child: ListView.builder(
+                      padding: const EdgeInsets.all(8),
+                      itemCount: shown.length,
+                      itemBuilder: (context, position) {
+                        final (index, destination) = shown[position];
+                        return _SidebarItem(
+                          destination: destination,
+                          position: MaterialLocalizations.of(context).tabLabel(
+                            tabIndex: position + 1,
+                            tabCount: shown.length,
+                          ),
+                          look: look,
+                          isSelected: index == settings.selectedIndex,
+                          onTap: () => onChanged(index),
+                        );
+                      },
+                    ),
+                  ),
+                  if (sidebarFooter != null)
+                    Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: sidebarFooter,
+                    ),
+                ],
               ),
             ),
           ),
         ),
         const VerticalDivider(width: 1, thickness: 1),
-        Expanded(child: body),
       ],
     );
   }
-
-  // ─── Sidebar Navigation (Desktop/Large Desktop) ───────────────
-
-  Widget _buildSidebarNav(
-    BuildContext context,
-    Color selectedColor,
-    Color unselectedColor,
-    Color bgColor,
-  ) {
-    // Filter destinations for sidebar (respects showInSidebar flag).
-    final sidebarDests = <_IndexedDestination>[];
-    for (int i = 0; i < destinations.length; i++) {
-      if (destinations[i].showInSidebar) {
-        sidebarDests.add(_IndexedDestination(i, destinations[i]));
-      }
-    }
-
-    return Row(
-      children: [
-        // Sidebar
-        Container(
-          width: drawerWidth,
-          color: bgColor,
-          child: SafeArea(
-            child: Column(
-              children: [
-                // Optional header
-                if (sidebarHeader != null) sidebarHeader!,
-
-                // Navigation items
-                Expanded(
-                  child: ListView.builder(
-                    padding:
-                        const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-                    itemCount: sidebarDests.length,
-                    itemBuilder: (context, listIndex) {
-                      final indexed = sidebarDests[listIndex];
-                      final isSelected = indexed.originalIndex == selectedIndex;
-                      return _SidebarItem(
-                        destination: indexed.destination,
-                        isSelected: isSelected,
-                        selectedColor: selectedColor,
-                        unselectedColor: unselectedColor,
-                        onTap: () => onChanged(indexed.originalIndex),
-                      );
-                    },
-                  ),
-                ),
-
-                // Optional footer (e.g., profile card)
-                if (sidebarFooter != null)
-                  Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: sidebarFooter!,
-                  ),
-              ],
-            ),
-          ),
-        ),
-        const VerticalDivider(width: 1, thickness: 1),
-        // Body — supports nested Navigator for persistent sidebar
-        Expanded(child: body),
-      ],
-    );
-  }
-
-  // ─── Helpers ──────────────────────────────────────────────────
-
-  Widget _buildIcon(NavDestination d, bool selected, Color color) {
-    final iconData = selected ? (d.selectedIcon ?? d.icon) : d.icon;
-
-    if (d.badge != null && d.badge! > 0) {
-      return Badge(
-        label: Text(
-          d.badge! > 99 ? '99+' : '${d.badge}',
-          style: const TextStyle(fontSize: 10, color: Colors.white),
-        ),
-        child: Icon(iconData, color: color),
-      );
-    }
-
-    return Icon(iconData, color: color);
-  }
 }
 
-/// Internal helper to track original index for filtered sidebar items.
-class _IndexedDestination {
-  final int originalIndex;
-  final NavDestination destination;
-  const _IndexedDestination(this.originalIndex, this.destination);
-}
-
-/// A single sidebar navigation item.
+/// A destination in the sidebar.
 class _SidebarItem extends StatelessWidget {
-  final NavDestination destination;
-  final bool isSelected;
-  final Color selectedColor;
-  final Color unselectedColor;
-  final VoidCallback onTap;
-
   const _SidebarItem({
     required this.destination,
+    required this.position,
+    required this.look,
     required this.isSelected,
-    required this.selectedColor,
-    required this.unselectedColor,
     required this.onTap,
   });
 
+  final NavDestination destination;
+
+  /// For screen readers, like "Tab 1 of 3". Flutter's bar and rail say it too.
+  final String position;
+
+  final _Look look;
+  final bool isSelected;
+  final VoidCallback onTap;
+
   @override
   Widget build(BuildContext context) {
+    const shape = BorderRadius.all(Radius.circular(12));
+    final label = destination.label;
+    final number = destination._number;
+    final color = look.of(isSelected: isSelected);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Material(
-        color: isSelected ? selectedColor.withAlpha(25) : Colors.transparent,
-        borderRadius: BorderRadius.circular(12),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Row(
-              children: [
-                _buildBadgedIcon(),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Text(
-                    destination.label,
-                    style: TextStyle(
-                      color: isSelected ? selectedColor : unselectedColor,
-                      fontWeight:
-                          isSelected ? FontWeight.w600 : FontWeight.normal,
-                      fontSize: 14,
+      child: Semantics(
+        button: true,
+        selected: isSelected,
+        child: Material(
+          color: isSelected
+              ? look.selected.withAlpha(25)
+              : look.selected.withAlpha(0),
+          borderRadius: shape,
+          child: InkWell(
+            borderRadius: shape,
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                child: Row(
+                  children: [
+                    Icon(destination._iconIf(isSelected), color: color),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Text(
+                        label,
+                        semanticsLabel: '$label\n$position',
+                        style: Theme.of(context).textTheme.labelLarge!.copyWith(
+                              color: color,
+                              fontWeight: isSelected
+                                  ? FontWeight.w600
+                                  : FontWeight.normal,
+                            ),
+                      ),
                     ),
-                  ),
+                    // Not on the icon: it grows with the text, and would cover the label.
+                    if (number != null) ...[
+                      const SizedBox(width: 12),
+                      Badge(label: Text(number)),
+                    ],
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
       ),
     );
   }
+}
 
-  Widget _buildBadgedIcon() {
-    final iconData = isSelected
-        ? (destination.selectedIcon ?? destination.icon)
-        : destination.icon;
-    final color = isSelected ? selectedColor : unselectedColor;
+extension on NavDestination {
+  IconData _iconIf(bool isSelected) => isSelected ? selectedIcon ?? icon : icon;
 
-    if (destination.badge != null && destination.badge! > 0) {
-      return Badge(
-        label: Text(
-          destination.badge! > 99 ? '99+' : '${destination.badge}',
-          style: const TextStyle(fontSize: 10, color: Colors.white),
-        ),
-        child: Icon(iconData, color: color),
-      );
-    }
+  /// What the badge says, or null if there is none.
+  String? get _number => switch (badge) {
+        null || <= 0 => null,
+        > 99 => '99+',
+        final badge => '$badge',
+      };
+}
 
-    return Icon(iconData, color: color);
+/// The icon of a destination, with its badge.
+class _Icon extends StatelessWidget {
+  const _Icon(this.destination, this.look, {required this.isSelected});
+
+  final NavDestination destination;
+  final _Look look;
+  final bool isSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final icon = Icon(
+      destination._iconIf(isSelected),
+      color: look.of(isSelected: isSelected),
+    );
+    final number = destination._number;
+    return number == null ? icon : Badge(label: Text(number), child: icon);
   }
 }
