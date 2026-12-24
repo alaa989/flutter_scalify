@@ -34,9 +34,17 @@ class InsetsPage extends StatelessWidget {
     return AppPage.filled(
       title: insetsFeature.title.of(context),
       reachesEdges: true,
-      child: Builder(
-        builder: (context) {
+      child: LayoutBuilder(
+        builder: (context, space) {
           final padding = AppPage.paddingOf(context);
+          // Half of the page, or enough to have something left above a keyboard. The switch for the
+          // keyboard always keeps some room.
+          final all = space.maxHeight;
+          final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+          final stage = math.min(
+            math.max(0.0, all - 96),
+            math.max(all / 2, keyboard + 120),
+          );
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -89,7 +97,7 @@ class InsetsPage extends StatelessWidget {
                   ),
                 ),
               ),
-              const Expanded(child: _Stage()),
+              SizedBox(height: stage, child: const _Stage()),
             ],
           );
         },
@@ -98,7 +106,7 @@ class InsetsPage extends StatelessWidget {
   }
 }
 
-/// The lower half of the page, down to its edge, with a panel that can be dragged.
+/// The lower part of the page, down to its edge, with a panel that can be dragged.
 class _Stage extends StatefulWidget {
   const _Stage();
 
@@ -118,7 +126,13 @@ class _StageState extends State<_Stage> {
       child: LayoutBuilder(
         builder: (context, space) {
           final height = math.min(space.maxHeight, context.s(150));
-          final way = space.maxHeight - height;
+          // Its upper end stays above the keyboard, or nobody could drag it up again. What the
+          // page hears decides that, and not the section, which would flee from itself.
+          final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+          final way = math.max(
+            0.0,
+            math.min(space.maxHeight - height, space.maxHeight - keyboard - 56),
+          );
           void move(double by) => setState(
             () => _place = way == 0 ? 0 : (_place + by / way).clamp(0, 1),
           );

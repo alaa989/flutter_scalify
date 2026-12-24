@@ -530,6 +530,12 @@ void main() {
           await tester.drag(find.byType(CodeLine).first, Offset(0, by));
           await tester.pumpAndSettle();
           expect(heard(), closeTo(covered(), 0.06), reason: '$size, by $by');
+          // However far down it is, there is something left to drag it up again.
+          expect(
+            find.byTooltip('Up').hitTestable(),
+            findsOneWidget,
+            reason: '$size, by $by',
+          );
         }
         expect(heard(), greaterThan(0));
 
