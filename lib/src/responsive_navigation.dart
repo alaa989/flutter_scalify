@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -422,7 +423,8 @@ class _SidebarItem extends StatelessWidget {
 
   final NavDestination destination;
 
-  /// For screen readers, like "Tab 1 of 3". Flutter's bar and rail say it too.
+  /// For screen readers, like "Tab 1 of 3". Flutter's bar and rail say it too, but leave it
+  /// to the browser on the web.
   final int tabIndex, tabCount;
 
   final _Look look;
@@ -433,8 +435,9 @@ class _SidebarItem extends StatelessWidget {
   Widget build(BuildContext context) {
     const shape = BorderRadius.all(Radius.circular(12));
     final label = destination.label;
-    final position = MaterialLocalizations.of(context)
-        .tabLabel(tabIndex: tabIndex, tabCount: tabCount);
+    final position = kIsWeb
+        ? ''
+        : '\n${MaterialLocalizations.of(context).tabLabel(tabIndex: tabIndex, tabCount: tabCount)}';
     final number = destination._number;
     final color = look.of(isSelected: isSelected);
     return Padding(
@@ -465,7 +468,7 @@ class _SidebarItem extends StatelessWidget {
                     Expanded(
                       child: Text(
                         label,
-                        semanticsLabel: '$label\n$position',
+                        semanticsLabel: '$label$position',
                         style: Theme.of(context).textTheme.labelLarge!.copyWith(
                           color: color,
                           fontWeight: isSelected
