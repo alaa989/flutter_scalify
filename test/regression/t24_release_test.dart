@@ -7,11 +7,14 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_scalify/flutter_scalify.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/catalogue.dart';
 import '../support/harness.dart';
 import '../support/material_app.dart';
+import '../support/test_images.dart';
 
-// Whatever a widget starts, it also ends: observers, animations, tickers and controllers.
-// Flutter reports in debug builds when it creates and disposes one of these.
+// Whatever a widget starts, it also ends: observers, animations, tickers, controllers, focus
+// nodes and pictures. Flutter reports in debug builds when it creates and disposes one of these.
+// What stays behind on a global object is in t24_frame_callbacks_test.
 
 /// Every object of Flutter that has to be disposed and is still there.
 class _Alive {
@@ -45,24 +48,20 @@ class _Alive {
 /// the numbers in the panel.
 const _windows = [Size(390, 844), Size(844, 390), Size(1280, 800)];
 
-const _pages = <String, Widget>{
-  'the navigation': _Navigation(),
-  'the transition': _transition,
-  'the debug panel': ScalifyDebugOverlay(child: SizedBox.expand()),
-  'all of them in each other': ScalifyDebugOverlay(
-    child: _Navigation(body: _transition),
+/// Each page, and how many states of this package listen to the window by themselves.
+final _pages = <String, (Widget, int observers)>{
+  'the navigation': (navigationAround(const SizedBox.expand()), 1),
+  'the transition': (transition, 0),
+  'the debug panel': (const ScalifyDebugOverlay(child: SizedBox.expand()), 0),
+  'all of them in each other': (
+    ScalifyDebugOverlay(child: navigationAround(transition)),
+    1,
   ),
 };
 
-const _transition = AnimatedResponsiveTransition(
-  transition: ResponsiveTransitionType.fadeSlide,
-  mobile: Text('small'),
-  tablet: Text('medium'),
-  desktop: Text('large'),
-);
-
 void main() {
-  for (final MapEntry(key: name, value: page) in _pages.entries) {
+  for (final MapEntry(key: name, value: (page, observerCount))
+      in _pages.entries) {
     testWidgets('T24 60 times through all windows, $name keeps nothing', (
       tester,
     ) async {
@@ -99,6 +98,7 @@ void main() {
       await tester.pumpAndSettle();
       final afterOne = alive.counts;
       final observers = _observersIn(tester);
+      expect(observers, hasLength(observerCount));
       for (var i = 0; i < 60; i++) {
         await round(waits: i.isEven);
       }
@@ -112,6 +112,10 @@ void main() {
       // Taken away in the middle of a transition, it leaves nothing.
       await harness.resize(_windows.last);
       await tester.pump(const Duration(milliseconds: 60));
+      expect(
+        tester.hasRunningAnimations,
+        find.text('large').evaluate().isNotEmpty,
+      );
       shown.value = const SizedBox();
       await tester.pump();
       expect(alive.counts, empty);
@@ -132,6 +136,73 @@ void main() {
     });
   }
 
+  for (final MapEntry(key: name, value: build) in catalogue.entries) {
+    testWidgets('T24 $name keeps nothing, however often it is shown', (
+      tester,
+    ) async {
+      final alive = _Alive();
+      final harness = Harness(tester, size: _windows.first);
+      final shown = ValueNotifier<Widget>(const SizedBox());
+      addTearDown(shown.dispose);
+      // Without a cache, a picture ends with the last widget that shows it.
+      final cacheSize = imageCache.maximumSizeBytes;
+      imageCache.maximumSizeBytes = 1;
+      addTearDown(() => imageCache.maximumSizeBytes = cacheSize);
+      await harness.pumpApp(
+        ValueListenableBuilder(
+          valueListenable: shown,
+          builder: (context, value, child) => value,
+        ),
+        app: materialApp(),
+      );
+      Future<void> show(Widget page) async {
+        shown.value = page;
+        await showPictures(tester);
+        await tester.pumpAndSettle();
+      }
+
+      // The first time, Flutter may keep something for later.
+      await show(build());
+      await show(const SizedBox());
+      final empty = alive.counts;
+      expect(imageCache.liveImageCount, 0);
+
+      // Through every window more than 50 times, with new widgets each time.
+      await show(build());
+      await harness.resize(_windows[1]);
+      await harness.resize(_windows[2]);
+      await harness.resize(_windows[0]);
+      await showPictures(tester);
+      await tester.pumpAndSettle();
+      final once = alive.counts;
+      for (var i = 0; i < 54; i++) {
+        await harness.resize(_windows[(i + 1) % _windows.length]);
+        shown.value = build();
+        await tester.pump(const Duration(milliseconds: 60));
+      }
+      await showPictures(tester);
+      await tester.pumpAndSettle();
+      expect(alive.counts, once);
+
+      // Shown and taken away, at rest and while something moves. A picture has to arrive
+      // first: if it goes while it is loading, Flutter's cache keeps a handle, also with a
+      // plain Image.
+      for (var i = 0; i < 20; i++) {
+        shown.value = const SizedBox();
+        await tester.pump();
+        shown.value = build();
+        await showPictures(tester);
+        await harness.resize(_windows[i % _windows.length]);
+        await showPictures(tester);
+        if (i.isEven) await tester.pumpAndSettle();
+      }
+      await show(const SizedBox());
+      expect(alive.counts, empty);
+      expect(SchedulerBinding.instance.transientCallbackCount, 0);
+      harness.expectNoLayoutErrors();
+    });
+  }
+
   testWidgets('T24 60 builds of the parent add nothing', (tester) async {
     final harness = Harness(tester, size: _windows.last);
     final count = ValueNotifier(0);
@@ -140,8 +211,8 @@ void main() {
       ValueListenableBuilder(
         valueListenable: count,
         builder: (context, value, child) => ScalifyDebugOverlay(
-          child: _Navigation(
-            body: AnimatedResponsiveTransition(
+          child: navigationAround(
+            AnimatedResponsiveTransition(
               mobile: Text('small $value'),
               desktop: Text('large $value'),
             ),
@@ -174,17 +245,3 @@ List<WidgetsBindingObserver> _observersIn(WidgetTester tester) => [
             .contains(RegExp('ResponsiveNavigation|ScalifyDebugOverlay')))
       state as WidgetsBindingObserver,
 ];
-
-class _Navigation extends StatelessWidget {
-  const _Navigation({this.body = const SizedBox.expand()});
-
-  final Widget body;
-
-  @override
-  Widget build(BuildContext context) => ResponsiveNavigation(
-    destinations: destinations,
-    selectedIndex: 0,
-    onChanged: (_) {},
-    body: body,
-  );
-}
