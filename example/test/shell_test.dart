@@ -152,6 +152,20 @@ void main() {
     },
   );
 
+  testWidgets('the shell is not built while the window gets wider', (
+    tester,
+  ) async {
+    final window = ExampleWindow(tester, const Size(1280, 720));
+    await window.open(_english);
+    final navigation = find.byType(ResponsiveNavigation);
+    final before = tester.widget(navigation);
+    for (var width = 1281.0; width <= 1300; width++) {
+      await window.change(size: Size(width, 720));
+      expect(tester.getSize(navigation).width, width);
+      expect(tester.widget(navigation), same(before), reason: '$width');
+    }
+  });
+
   testWidgets('a hidden tab that opens its page again takes no focus', (
     tester,
   ) async {
