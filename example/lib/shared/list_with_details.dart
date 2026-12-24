@@ -140,8 +140,10 @@ class _ListWithDetailsState<T extends Object>
   }
 }
 
-/// Ends where the keyboard or the system bar begins. It is inside of the section, which keeps its size. If the
-/// keyboard made the section lower, all text in it would get smaller while somebody types.
+/// Ends where the keyboard or the system bar begins.
+///
+/// It is inside of the section, which keeps its size. If the keyboard made the section lower, all
+/// text in it would get smaller while somebody types.
 class _AboveKeyboard extends StatelessWidget {
   const _AboveKeyboard({required this.child});
 

@@ -75,13 +75,14 @@ class InsetsPage extends StatelessWidget {
                           feature: insetsFeature,
                           text: LocalText(
                             en:
-                                'Switch the keyboard on and drag the panel down. It only hears of '
-                                'the part of the keyboard that covers it, and keeps its button '
-                                'above that. The `MediaQuery` of the page says the same all the '
+                                'Switch the keyboard on and drag the panel down, if the window is '
+                                'high enough. It only hears of the part of the keyboard that '
+                                'covers it, and keeps its buttons above that. The `MediaQuery` of the page says the same all the '
                                 'time.',
                             ar:
-                                'شغّل لوحة المفاتيح واسحب اللوحة إلى الأسفل. لا تعرف اللوحة إلا عن '
-                                'الجزء الذي يغطيها من لوحة المفاتيح، وتُبقي زرها فوقه. أما '
+                                'شغّل لوحة المفاتيح واسحب اللوحة إلى الأسفل إن كانت النافذة عالية '
+                                'بما يكفي. لا تعرف اللوحة إلا عن الجزء الذي يغطيها من لوحة '
+                                'المفاتيح، وتُبقي زريها فوقه. أما '
                                 '`MediaQuery` الخاص بالصفحة فيقول الشيء نفسه طوال الوقت.',
                           ),
                         ),
@@ -180,6 +181,9 @@ class _Panel extends StatelessWidget {
     return Padding(
       padding: insets + padding,
       child: SingleChildScrollView(
+        // It only cuts off what the keyboard leaves no room for. If it could be scrolled, it would
+        // take the finger that drags the panel.
+        physics: const NeverScrollableScrollPhysics(),
         child: Row(
           children: [
             Expanded(
@@ -195,7 +199,7 @@ class _Panel extends StatelessWidget {
               ),
             ),
             // The same as dragging, for the keyboard and for screen readers.
-            Column(
+            Row(
               children: [
                 IconButton(
                   icon: const Icon(Icons.arrow_upward),

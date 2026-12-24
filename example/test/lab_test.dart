@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
@@ -526,16 +527,35 @@ void main() {
         expect(heard(), 0);
         await _switch(window, 'Simulated keyboard');
         expect(window.appMedia.viewInsets.bottom, 300);
-        for (final by in [-600.0, 40.0, 40.0, 40.0, 600.0, -90.0]) {
+        final first = tester.getRect(panel).top;
+        // As far as the page goes, and never closer to the keyboard than 56 pixels.
+        final last = math.max(
+          first,
+          math.min(
+            tester.getRect(find.byType(Scaffold)).bottom -
+                tester.getRect(panel).height,
+            size.height - 300 - 56,
+          ),
+        );
+        expect(last, greaterThan(first + 50));
+        for (final by in [40.0, 30.0, -20.0, 600.0, -30.0, -600.0, 600.0]) {
+          final before = tester.getRect(panel).top;
           await tester.drag(find.byType(CodeLine).first, Offset(0, by));
           await tester.pumpAndSettle();
+          expect(
+            tester.getRect(panel).top,
+            closeTo((before + by).clamp(first, last), 0.01),
+            reason: '$size, by $by from $before',
+          );
           expect(heard(), closeTo(covered(), 0.06), reason: '$size, by $by');
           // However far down it is, there is something left to drag it up again.
-          expect(
-            find.byTooltip('Up').hitTestable(),
-            findsOneWidget,
-            reason: '$size, by $by',
-          );
+          for (final button in ['Up', 'Down']) {
+            expect(
+              find.byTooltip(button).hitTestable(),
+              findsOneWidget,
+              reason: '$button, $size, by $by',
+            );
+          }
         }
         expect(heard(), greaterThan(0));
 
