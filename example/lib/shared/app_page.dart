@@ -38,7 +38,7 @@ class AppPage extends StatelessWidget {
   /// them by itself.
   final bool reachesEdges;
 
-  /// Whether the content goes below the keyboard only.
+  /// Whether the content goes below the keyboard and the system bar at the bottom.
   final bool hearsOfKeyboard;
 
   /// What the content of a page keeps free around itself, also at the edge of a round watch.
@@ -82,8 +82,7 @@ class AppPage extends StatelessWidget {
                       ? child
                       : SafeArea(
                           top: isWatch,
-                          // With a keyboard, too, the content has the same height.
-                          maintainBottomViewPadding: hearsOfKeyboard,
+                          bottom: !hearsOfKeyboard,
                           child: child,
                         ),
                 )

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_scalify/flutter_scalify.dart';
 import 'package:flutter_scalify_example/features/orders/order_card.dart';
 import 'package:flutter_scalify_example/features/orders/order_details.dart';
@@ -208,6 +210,43 @@ void main() {
       window.expectNoError('keyboard');
     },
   );
+
+  testWidgets('the lists end where the keyboard or the system bar begins', (
+    tester,
+  ) async {
+    for (final size in const [
+      Size(393, 851),
+      Size(812, 375),
+      Size(768, 1024),
+      Size(1280, 800),
+    ]) {
+      final window = await _open(tester, size);
+      await window.change(safeArea: const EdgeInsets.only(bottom: 34));
+      for (final tab in [1, 2]) {
+        await window.openTab(tab);
+        // The part of the window above the bar of a phone.
+        final page = tester.getRect(find.byType(Scaffold)).bottom;
+        for (final keyboard in [0.0, 20.0, 150.0]) {
+          await window.change(keyboard: keyboard);
+          final hidden = keyboard > 34 ? keyboard : 34;
+          final list = find.descendant(
+            of: find.byType(Scaffold),
+            matching: tab == 1
+                ? find.byType(CustomScrollView)
+                : find.byType(ResponsiveTable),
+          );
+          expect(
+            tester.getRect(list).bottom,
+            closeTo(math.min(page, size.height - hidden), 0.01),
+            reason: 'tab $tab in $size, keyboard of $keyboard',
+          );
+        }
+        await window.change(keyboard: 0);
+      }
+      window.expectNoError('$size');
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
 
   testWidgets('cards are sorted with chips, and say what they are', (
     tester,

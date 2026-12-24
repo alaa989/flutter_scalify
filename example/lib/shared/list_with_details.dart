@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_scalify/flutter_scalify.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -138,7 +140,7 @@ class _ListWithDetailsState<T extends Object>
   }
 }
 
-/// Ends where the keyboard begins. It is inside of the section, which keeps its size. If the
+/// Ends where the keyboard or the system bar begins. It is inside of the section, which keeps its size. If the
 /// keyboard made the section lower, all text in it would get smaller while somebody types.
 class _AboveKeyboard extends StatelessWidget {
   const _AboveKeyboard({required this.child});
@@ -146,8 +148,17 @@ class _AboveKeyboard extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+  Widget build(BuildContext context) => SafeArea(
+    left: false,
+    top: false,
+    right: false,
+    // The higher one of the two. A keyboard that opens starts below the system bar.
+    minimum: EdgeInsets.only(
+      bottom: math.max(
+        MediaQuery.viewInsetsOf(context).bottom,
+        MediaQuery.viewPaddingOf(context).bottom,
+      ),
+    ),
     child: MediaQuery.removeViewInsets(
       context: context,
       removeBottom: true,
