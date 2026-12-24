@@ -27,6 +27,41 @@ MediaQueryData withCorners(
   );
 }
 
+/// Says that the insets of the [MediaQuery] in the [child] don't count from the edges of its
+/// [window], because something else has taken the space [taken] there, like a navigation.
+///
+/// Flutter's own widgets don't need this. They all expect to stand at the edge from which the
+/// insets count. But a [WindowPart] measures how far away the window ends.
+class InsetsAfter extends InheritedWidget {
+  const InsetsAfter({
+    super.key,
+    required this.window,
+    required this.taken,
+    required super.child,
+  });
+
+  /// The size of the window that this is about.
+  final Size window;
+
+  final EdgeInsets taken;
+
+  /// What was taken around [context].
+  ///
+  /// That is nothing in a [WindowPart], because its insets count from its own edges. The same
+  /// goes for a simulated window, which only has a [MediaQuery] with another size. As in
+  /// [_WindowPartState._findWindow], the size tells them apart.
+  static EdgeInsets of(BuildContext context) {
+    final after = context.dependOnInheritedWidgetOfExactType<InsetsAfter>();
+    return after == null || after.window != MediaQuery.sizeOf(context)
+        ? EdgeInsets.zero
+        : after.taken;
+  }
+
+  @override
+  bool updateShouldNotify(InsetsAfter oldWidget) =>
+      oldWidget.taken != taken || oldWidget.window != window;
+}
+
 /// Lets the widgets below see a part of the window as a window of its own.
 ///
 /// They get a [MediaQuery] with the [size] of this part. Of the notches, system bars,
@@ -98,6 +133,9 @@ class _WindowPartState extends State<WindowPart> {
   /// edge, as in plain Flutter.
   EdgeInsets _around = EdgeInsets.zero;
 
+  /// How far from the edges of the window its insets begin.
+  EdgeInsets _taken = EdgeInsets.zero;
+
   /// Where the part was at the last check: [_around], with the margin of that time.
   EdgeInsets get _place =>
       EdgeInsets.fromLTRB(_left.place, _top.place, _right.place, _bottom.place);
@@ -142,10 +180,21 @@ class _WindowPartState extends State<WindowPart> {
       window.viewInsets,
       window.systemGestureInsets,
     ];
-    _left.follow(place.left, insets.map((all) => all.left), now);
-    _top.follow(place.top, insets.map((all) => all.top), now);
-    _right.follow(place.right, insets.map((all) => all.right), now);
-    _bottom.follow(place.bottom, insets.map((all) => all.bottom), now);
+    // From the edge of the window, like the place.
+    double whole(double inset, double taken) => inset > 0 ? inset + taken : 0;
+    final EdgeInsets(:left, :top, :right, :bottom) = _taken;
+    _left.follow(place.left, insets.map((all) => whole(all.left, left)), now);
+    _top.follow(place.top, insets.map((all) => whole(all.top, top)), now);
+    _right.follow(
+      place.right,
+      insets.map((all) => whole(all.right, right)),
+      now,
+    );
+    _bottom.follow(
+      place.bottom,
+      insets.map((all) => whole(all.bottom, bottom)),
+      now,
+    );
     if (_dataFrom(window) != before) setState(() {});
     assert(
       hadGivenUp ||
@@ -383,10 +432,10 @@ class _WindowPartState extends State<WindowPart> {
         math.max(0, inset - math.max(0, space));
 
     EdgeInsets inside(EdgeInsets insets) => EdgeInsets.fromLTRB(
-      rest(insets.left, space.left),
-      rest(insets.top, space.top),
-      rest(insets.right, space.right),
-      rest(insets.bottom, space.bottom),
+      rest(insets.left, space.left - _taken.left),
+      rest(insets.top, space.top - _taken.top),
+      rest(insets.right, space.right - _taken.right),
+      rest(insets.bottom, space.bottom - _taken.bottom),
     );
 
     List<DisplayFeature> featuresInside() {
@@ -426,9 +475,14 @@ class _WindowPartState extends State<WindowPart> {
 
   @override
   Widget build(BuildContext context) {
+    _taken = InsetsAfter.of(context);
     return MediaQuery(
       data: _dataFrom(MediaQuery.of(context)),
-      child: widget.child,
+      child: InsetsAfter(
+        window: widget.size,
+        taken: EdgeInsets.zero,
+        child: widget.child,
+      ),
     );
   }
 }

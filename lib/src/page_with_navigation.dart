@@ -42,6 +42,8 @@ class PageWithNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isLtr = Directionality.of(context) == TextDirection.ltr;
+    // Not nothing if this is in the page of another navigation.
+    final takenAround = InsetsAfter.of(context);
 
     MediaQueryData insetsOfPage(MediaQueryData all, double taken) {
       double rest(double inset) => math.max(0, inset - taken);
@@ -81,15 +83,25 @@ class PageWithNavigation extends StatelessWidget {
           children: [
             Expanded(
               child: LayoutBuilder(
-                builder: (context, constraints) => MediaQuery(
-                  data: insetsOfPage(
-                    MediaQuery.of(context),
-                    isBelow
-                        ? space.maxHeight - constraints.maxHeight
-                        : space.maxWidth - constraints.maxWidth,
-                  ),
-                  child: page,
-                ),
+                builder: (context, constraints) {
+                  final taken = isBelow
+                      ? space.maxHeight - constraints.maxHeight
+                      : space.maxWidth - constraints.maxWidth;
+                  return InsetsAfter(
+                    window: MediaQuery.sizeOf(context),
+                    taken:
+                        takenAround +
+                        EdgeInsets.only(
+                          left: !isBelow && isLtr ? taken : 0,
+                          right: !isBelow && !isLtr ? taken : 0,
+                          bottom: isBelow ? taken : 0,
+                        ),
+                    child: MediaQuery(
+                      data: insetsOfPage(MediaQuery.of(context), taken),
+                      child: page,
+                    ),
+                  );
+                },
               ),
             ),
             ConstrainedBox(
