@@ -874,7 +874,7 @@ scalify.Spacing.md.gap
 
 **Tables**
 
-- A table with 200 rows and 5 columns creates about 17,400 widgets at once. On a Redmi Note 8 that takes 0.8 to 0.9 seconds when the phone is turned, with and without this package. See [Performance](#performance).
+- A table with 200 rows and 5 columns creates about 17,400 widgets at once. On a Redmi Note 8 that takes about 0.9 seconds when the phone is turned, with and without this package. All turns that were measured took between 0.7 and 1 second. See [Performance](#performance).
 - With `onRowTap`, Flutter's `DataTable` makes a button of every cell. So 200 rows have about 1,000 stops for the Tab key. A filter or pages help.
 
 **Badges at very large text**
@@ -914,7 +914,7 @@ Measured on a **Redmi Note 8** (2019, 60 Hz, Android 11) in profile mode with Fl
 
 While scrolling and with the tabs, the package made the average frame between 0.2 ms shorter and 0.3 ms longer, to build and to draw, in both rounds. While the keyboard opens, a frame takes about 1.2 ms less to build, and 0.6 to 1.3 ms more to draw. **Turning the phone is where you see a cost.** Each turn takes one long frame. These are the middle ones:
 
-| One turn | With the package | Without | Second round |
+| One turn | With the package | Without | Second round, with and without |
 |---|---|---|---|
 | The home page | 54 ms (47 to 97) | 30 ms (27 to 41) | 48 and 35 ms |
 | 200 orders, from cards to the table | 895 ms | 864 ms | 771 and 744 ms |
