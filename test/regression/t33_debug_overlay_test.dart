@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_scalify/flutter_scalify.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -130,6 +133,45 @@ void main() {
       }
       // In the smallest windows it fills everything, and one of the moves is none.
       expect(moved, greaterThan(100));
+    });
+  }
+
+  for (final page in const [Color(0xFFFFFFFF), Color(0xFF000000)]) {
+    final name = page.computeLuminance() > 0.5 ? 'light' : 'dark';
+    testWidgets('T33 every text can be read on a $name page', (tester) async {
+      final harness = Harness(tester, size: const Size(200, 200));
+      await harness.pumpApp(
+        RepaintBoundary(
+          key: _picture,
+          child: ScalifyDebugOverlay(
+            initialTop: 0,
+            initialRight: 0,
+            child: ColoredBox(color: page, child: const SizedBox.expand()),
+          ),
+        ),
+        config: const ScalifyConfig(watch: ScalifyWatchConfig()),
+      );
+      for (final (window, title) in const [
+        (Size(200, 200), 'WATCH'),
+        (Size(375, 812), 'MOBILE'),
+        (Size(768, 1024), 'TABLET'),
+        (Size(1024, 768), 'SM-DESKTOP'),
+        (Size(1280, 720), 'DESKTOP'),
+        (Size(1920, 1080), 'LG-DESKTOP'),
+      ]) {
+        await harness.resize(window);
+        expect(find.text(title), findsOneWidget);
+        final contrasts = await _contrastsIn(tester);
+        // The title, and two texts in each of the seven rows.
+        expect(contrasts, hasLength(15), reason: title);
+        for (final (text, contrast) in contrasts) {
+          expect(
+            contrast,
+            greaterThanOrEqualTo(4.5),
+            reason: '"$text" in $title on a $name page',
+          );
+        }
+      }
     });
   }
 
@@ -507,6 +549,49 @@ class _App extends StatelessWidget {
       _withPanel(_Place.belowTheApp, const _Page()),
     ),
   );
+}
+
+const _picture = ValueKey('picture');
+
+/// The contrast of each text in the panel to what is behind it, both as they are drawn. In
+/// Flutter's test font, every letter is a filled square.
+Future<List<(String, double)>> _contrastsIn(WidgetTester tester) async {
+  final boundary = tester.renderObject<RenderRepaintBoundary>(
+    find.byKey(_picture),
+  );
+  const density = 4.0;
+  final (width, bytes) = (await tester.runAsync(() async {
+    final image = await boundary.toImage(pixelRatio: density);
+    final data = await image.toByteData();
+    final width = image.width;
+    image.dispose();
+    return (width, data!);
+  }))!;
+  double lightAt(double x, double y) {
+    final at = ((y * density).floor() * width + (x * density).floor()) * 4;
+    return Color.fromARGB(
+      255,
+      bytes.getUint8(at),
+      bytes.getUint8(at + 1),
+      bytes.getUint8(at + 2),
+    ).computeLuminance();
+  }
+
+  return [
+    for (final element in find.byType(Text).evaluate())
+      () {
+        final text = tester.getRect(find.byWidget(element.widget));
+        final y = text.center.dy;
+        final (letter, ground) = (
+          lightAt(text.left + 2, y),
+          lightAt(text.left - 1, y),
+        );
+        return (
+          (element.widget as Text).data!,
+          (math.max(letter, ground) + 0.05) / (math.min(letter, ground) + 0.05),
+        );
+      }(),
+  ];
 }
 
 /// The rectangle of the panel with everything that can be tapped.

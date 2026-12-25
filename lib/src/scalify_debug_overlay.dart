@@ -316,7 +316,8 @@ class _DebugPanelState extends State<_DebugPanel> {
     required List<Widget> rows,
   }) => DecoratedBox(
     decoration: BoxDecoration(
-      color: const Color(0xDD1A1A2E),
+      // Nothing shines through, or its colors would be hard to read on a light page.
+      color: const Color(0xFF1A1A2E),
       borderRadius: BorderRadius.circular(10),
       border: Border.all(color: color, width: 1.5),
       boxShadow: const [
