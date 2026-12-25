@@ -34,7 +34,8 @@ class ResponsiveWrap extends StatelessWidget {
   /// Alignment of children along the main axis.
   final WrapAlignment alignment;
 
-  /// Alignment of children along the cross axis within each run.
+  /// Alignment of children along the cross axis within each run. The default is
+  /// [WrapCrossAlignment.center], while a plain [Wrap] has `start`.
   final WrapCrossAlignment crossAxisAlignment;
 
   /// Alignment of runs within the overall wrap.
@@ -47,7 +48,7 @@ class ResponsiveWrap extends StatelessWidget {
   /// logical pixels, and no provider is needed.
   final bool scaleSpacing;
 
-  /// Optional padding around the entire wrap.
+  /// Space around all lines, in logical pixels. It isn't scaled.
   final EdgeInsetsGeometry? padding;
 
   /// Creates a [ResponsiveWrap].

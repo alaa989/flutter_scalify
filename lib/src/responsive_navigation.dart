@@ -99,9 +99,10 @@ typedef BottomNavBuilder = Widget Function(
 /// There have to be at least two. The bar shows all of them side by side. With up to five,
 /// each has the 48 pixels that a finger needs, also on a phone with a width of 240. On a small
 /// watch, that is up to three. A label that is too long for its place in the bar ends with dots.
-/// A rail is as wide as its longest label, but leaves at least half of the width to the body, not
-/// counting a notch at its own side, and then breaks its labels. Flutter's [NavigationBar] shows
-/// labels at most 1.3 times larger, whatever the system's text size is.
+/// With Flutter's own theme, a rail is at least 80 pixels wide, or 256 if it is extended, and
+/// wider if a label needs that. But it leaves at least half of the width to the body, not counting
+/// a notch at its own side, and then breaks its labels. Flutter's [NavigationBar] shows labels at
+/// most 1.3 times larger, whatever the system's text size is.
 ///
 /// If a destination is out of sight because the rail or the sidebar has been scrolled, the key
 /// that moves the focus there scrolls to it: the Tab key, or an arrow key where these do that.
@@ -131,7 +132,8 @@ class ResponsiveNavigation extends StatelessWidget {
   /// them. Default: `true`.
   final bool showLabels;
 
-  /// The width of the sidebar. In a window that isn't wider, it has no space, and Flutter reports
+  /// The width of the sidebar in logical pixels. It isn't scaled, and it doesn't grow with the
+  /// system's text size either. In a window that isn't wider, it has no space, and Flutter reports
   /// an overflow. Default: `280.0`.
   final double drawerWidth;
 

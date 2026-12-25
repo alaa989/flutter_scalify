@@ -67,7 +67,7 @@ class SpacingScale {
          'xxl must be finite and not negative',
        );
 
-  /// Returns the value for a given [Spacing] tier.
+  /// The size of [spacing] in the design, before it is scaled.
   @pragma('vm:prefer-inline')
   double valueOf(Spacing spacing) {
     switch (spacing) {
@@ -131,4 +131,22 @@ class SpacingScale {
 ///
 /// scalify.Spacing.md.gap
 /// ```
-enum Spacing { xs, sm, md, lg, xl, xxl }
+enum Spacing {
+  /// Extra small, 4 by default. See [SpacingScale.xs].
+  xs,
+
+  /// Small, 8 by default. See [SpacingScale.sm].
+  sm,
+
+  /// Medium, 16 by default. See [SpacingScale.md].
+  md,
+
+  /// Large, 24 by default. See [SpacingScale.lg].
+  lg,
+
+  /// Extra large, 32 by default. See [SpacingScale.xl].
+  xl,
+
+  /// The largest one, 48 by default. See [SpacingScale.xxl].
+  xxl,
+}

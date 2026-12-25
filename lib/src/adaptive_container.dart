@@ -24,7 +24,8 @@ import 'container_query.dart';
 /// It uses a [LayoutBuilder], so it can't be inside a widget that asks for the natural size
 /// of its content, like [IntrinsicHeight].
 class AdaptiveContainer extends StatelessWidget {
-  /// The widget for [QueryTier.xs], and for every class that has no smaller one.
+  /// The widget for [QueryTier.xs], and for a larger class if neither that nor one in between
+  /// has a widget.
   final Widget xs;
 
   /// The widget for [QueryTier.sm].

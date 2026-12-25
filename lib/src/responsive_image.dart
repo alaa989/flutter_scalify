@@ -26,7 +26,8 @@ import 'slot_image.dart';
 /// It needs a [ScalifyProvider] above it and follows the nearest one. So in a [ScalifySection]
 /// the width of the section decides about the class.
 class ResponsiveImage extends StatefulWidget {
-  /// The picture on phones and watches, and on every larger class without one of its own.
+  /// The picture on phones and watches, and on a larger class if neither that nor one in
+  /// between has a picture.
   final ImageProvider mobile;
 
   /// The picture on a [ScreenType.tablet].
@@ -89,7 +90,7 @@ class ResponsiveImage extends StatefulWidget {
   /// A widget that scales everything in it, like [FittedBox], isn't taken into account.
   final bool autoOptimize;
 
-  /// The radius of the round corners. If null, nothing is cut off.
+  /// The radius of the round corners. If null, the corners stay square.
   ///
   /// A [BorderRadiusDirectional] follows the direction of the text.
   final BorderRadiusGeometry? borderRadius;

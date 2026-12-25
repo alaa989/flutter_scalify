@@ -17,10 +17,14 @@ import 'window_part.dart';
 /// ```
 ///
 /// - In a window wider than [maxWidth], the page is in the middle. At least
-///   [horizontalPadding] stays free on both sides, with [backgroundColor] behind it.
+///   [horizontalPadding] stays free on both sides, with [backgroundColor] behind it. Only
+///   [minWidth] can leave less.
 /// - In a window narrower than [minWidth], the page keeps that width and scrolls
 ///   sideways.
 /// - In between, it has the whole width.
+///
+/// What counts as the window here is the width that the parent gives. Beside a navigation,
+/// that is less than the whole window. All numbers are logical pixels and aren't scaled.
 ///
 /// The page keeps its state when the window passes one of these limits. Of the notches,
 /// system bars and keyboards it only hears what reaches into it, like a

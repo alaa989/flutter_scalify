@@ -78,7 +78,8 @@ class ResponsiveTable extends StatelessWidget {
   final ScreenType tableBreakpoint;
 
   /// Whether an arrow shows which column is sorted, and in which direction. A screen reader says
-  /// it too then.
+  /// it too then. The arrow needs [onSort] as well. Without that, a table has no arrow, and cards
+  /// don't show how they are sorted.
   final bool showSortIndicator;
 
   /// The column that the [rows] are sorted by. The first one is 0.
@@ -92,8 +93,8 @@ class ResponsiveTable extends StatelessWidget {
   /// Called when the user wants the rows sorted by a column. Choosing the sorted column again
   /// turns the direction around.
   ///
-  /// A table is sorted with the names of its columns, and cards with a chip for each column
-  /// above the first card.
+  /// A table is sorted with the names of its columns. Cards have chips above the first card, one
+  /// for each column that isn't in [hiddenColumnsOnMobile].
   final void Function(int columnIndex, bool ascending)? onSort;
 
   /// What a screen reader says after the name of the sorted column. The default is English,

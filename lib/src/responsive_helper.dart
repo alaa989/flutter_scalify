@@ -3,9 +3,10 @@ import 'package:flutter/widgets.dart';
 import 'responsive_data.dart';
 import 'scalify_provider.dart';
 
-/// Helper class containing utility methods for responsive logic.
+/// The class and the scales of a [ResponsiveData] as methods. `context.responsiveHelper`
+/// gives one for the nearest provider.
 class ResponsiveHelper {
-  /// The current responsive data.
+  /// The data that this helper uses. It doesn't change when the window does.
   final ResponsiveData data;
 
   /// Creates a [ResponsiveHelper] with the given [data].
@@ -16,34 +17,34 @@ class ResponsiveHelper {
   factory ResponsiveHelper.fromContext(BuildContext context) =>
       ResponsiveHelper.fromData(ScalifyProvider.of(context));
 
-  /// Returns the current screen type (mobile, tablet, desktop, etc.).
+  /// The class of the window or section.
   ScreenType get screenType => data.screenType;
 
-  /// Returns true if the device is a watch or mobile.
+  /// Whether the window or section is a [ScreenType.mobile] or [ScreenType.watch].
   bool get isSmallScreen => data.isSmallScreen;
 
-  /// Returns true if the device is a tablet or small desktop.
+  /// Whether the window or section is a [ScreenType.tablet] or
+  /// [ScreenType.smallDesktop].
   bool get isMediumScreen => data.isMediumScreen;
 
-  /// Returns true if the device is a desktop or large desktop.
+  /// Whether the window or section is a [ScreenType.desktop] or
+  /// [ScreenType.largeDesktop].
   bool get isLargeScreen => data.isLargeScreen;
 
-  /// Scales a value by the general scale factor.
+  /// Multiplies [value] by [ResponsiveData.scaleFactor], like `context.s()`.
   double scale(double value) => value * data.scaleFactor;
 
-  /// Scales a value by the width scale factor.
+  /// Multiplies [value] by [ResponsiveData.scaleWidth], like `context.w()`.
   double scaleWidth(double value) => value * data.scaleWidth;
 
-  /// Scales a value by the height scale factor.
+  /// Multiplies [value] by [ResponsiveData.scaleHeight], like `context.h()`.
   double scaleHeight(double value) => value * data.scaleHeight;
 
-  /// Returns a scaled integer value.
+  /// Scales [value] like [scale] and rounds it to a whole number.
   int autoScaleInt(int value) => (scale(value.toDouble()).round());
 
-  /// Returns a value based on the current screen type.
-  ///
-  /// If a specific value for the current screen type is provided, it is returned.
-  /// Otherwise, it falls back to the nearest smaller screen type, eventually defaulting to [mobile].
+  /// Returns the value for the class of the window or section, or the one for the next
+  /// smaller class that has one. A watch without a value gets [mobile].
   T valueByScreen<T>({
     required T mobile,
     T? watch,

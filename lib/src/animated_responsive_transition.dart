@@ -38,7 +38,7 @@ enum ResponsiveTransitionType {
 /// ## When it animates
 ///
 /// Only when another widget is shown, and never for the first one. In the example, nothing
-/// happens between a small and a large desktop, because both show the `ExpandedCard`. The
+/// happens between a desktop and a large desktop, because both show the `ExpandedCard`. The
 /// same widget for two classes doesn't animate either. Two widgets are the same if they are
 /// one object, or if they have the same type and the same [Widget.key]. Without a key, two
 /// widgets of one type are different.

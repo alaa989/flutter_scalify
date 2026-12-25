@@ -260,6 +260,12 @@ class ScalifyConfig {
 /// Watches have a design of their own. All their scales are the same: the shorter
 /// side divided by [designSize], from [minScale] to [maxScale]. So a window that
 /// is resized from a phone's shape to a watch's changes its scales at once.
+///
+/// Padding for a round screen belongs into the content, and not around an `AppWidthLimiter`
+/// or a `ScalifySection`. These count as windows of their own, and what the padding leaves can
+/// be too long for a watch. On a 200×200 screen, a limiter with
+/// [ResponsiveData.roundScreenInset] around it counts as 141×200, so it gets the class and the
+/// scales of a small phone.
 @immutable
 class ScalifyWatchConfig {
   /// Whether the screen is round. [ResponsiveData.roundScreenInset] then tells

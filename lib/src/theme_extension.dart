@@ -13,9 +13,9 @@ extension ScalifyThemeExtension on ThemeData {
   ///
   /// - The font size of every style in [ThemeData.textTheme] and
   ///   [ThemeData.primaryTextTheme], also of the emphasized ones. Text of 16 becomes as
-  ///   large as `16.fz`, with the same limits.
+  ///   large as `context.fz(16)`, with the same limits.
   /// - The size in [ThemeData.iconTheme] and [ThemeData.primaryIconTheme]. An icon of
-  ///   24, which is also the default, becomes as large as `24.iz`.
+  ///   24, which is also the default, becomes as large as `context.iz(24)`.
   ///
   /// Fonts, weights, colors, letter spacing and line heights stay as they are. A
   /// style without a size of its own takes one from [ThemeData.typography] later, for

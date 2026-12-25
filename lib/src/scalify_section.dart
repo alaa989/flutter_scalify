@@ -52,7 +52,7 @@ import 'window_part.dart';
 /// the bottom, as without a section. The same goes for the direction in which a list or
 /// a grid scrolls, because there a section can be anywhere.
 ///
-/// In three places, a fixed size in one direction is not enough:
+/// In four places, a fixed size in one direction is not enough:
 ///
 /// - In a [Row], a wider section leaves less space for the text beside it. That gets
 ///   higher and moves everything. So the top and the bottom need a fixed width too,
@@ -61,6 +61,9 @@ import 'window_part.dart';
 ///   if it takes the full width of the column, as it does by default.
 /// - In a [Wrap], the length of the section along the line decides on which line it is.
 ///   So that has to be fixed as well.
+/// - In a [Row] with [CrossAxisAlignment.baseline], a fixed width and height are not enough
+///   either. For the top and the bottom, a section there counts as at least the whole row. So
+///   its insets can be larger than needed, but never smaller.
 ///
 /// Where the section is, is only known after its first layout. So the insets of a
 /// section that appears, or whose distance from an edge changes, can be right one frame

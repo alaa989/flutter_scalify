@@ -14,7 +14,7 @@ import 'scalify_provider.dart';
 ///
 /// Without a [breakpoint] or [switchOn], it is a column below
 /// [ScalifyConfig.mobileBreakpoint], which is 600 by default, and a row from there on. So
-/// it is a row on tablets, and also on a phone that is held sideways.
+/// it is a row on tablets, and also on most phones that are held sideways.
 ///
 /// The children keep their state when it changes from one to the other.
 ///

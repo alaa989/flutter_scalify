@@ -26,8 +26,8 @@ class ResponsiveConstraints extends StatelessWidget {
   /// The widget to limit.
   final Widget child;
 
-  /// The limits on a [ScreenType.mobile] or [ScreenType.watch], and for every class that
-  /// has no smaller one with limits.
+  /// The limits on a [ScreenType.mobile] or [ScreenType.watch], and on a larger class if
+  /// neither that nor one in between has limits.
   final BoxConstraints mobile;
 
   /// The limits on a [ScreenType.tablet].

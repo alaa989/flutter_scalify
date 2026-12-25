@@ -35,7 +35,8 @@ import 'scalify_provider.dart';
 /// ## The panel
 ///
 /// A tap opens and closes it, and a finger or a mouse can move it. It always stays in its
-/// area, and gets smaller if it would take more than half of that. The rows are:
+/// area, and gets smaller if it would take more than half of that, or more than 120 pixels in
+/// a very small one. The rows are:
 ///
 /// - **Size**: that of the window, or of the section or limiter around the panel
 /// - **UI**, **Font**, **Width** and **Height**: the four scales, see [ResponsiveData]

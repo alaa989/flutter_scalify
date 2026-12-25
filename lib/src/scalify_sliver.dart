@@ -53,7 +53,10 @@ class ScalifySliverAppBar extends StatelessWidget {
   /// [Scaffold.endDrawer]. For that, set a padding at its end:
   ///
   /// ```dart
-  /// titlePadding: const EdgeInsetsDirectional.only(start: 72, end: 48, bottom: 16),
+  /// const ScalifySliverAppBar(
+  ///   title: 'My Store',
+  ///   titlePadding: EdgeInsetsDirectional.only(start: 72, end: 48, bottom: 16),
+  /// )
   /// ```
   final EdgeInsetsGeometry? titlePadding;
 
@@ -87,8 +90,9 @@ class ScalifySliverAppBar extends StatelessWidget {
   /// Whether the bar gets higher when the user pulls the page down beyond its start.
   final bool stretch;
 
-  /// What stands before the title. If null, it is a back button if there is a page to go back
-  /// to.
+  /// What stands before the title. If null, Flutter decides: a button for the menu if the
+  /// [Scaffold] has a drawer, and otherwise one to go back or to close the page, if there is one
+  /// to go back to.
   final Widget? leading;
 
   /// What stands at the end of the bar.
@@ -290,12 +294,14 @@ class _Title extends StatelessWidget {
 /// ```
 ///
 /// A class without a sliver of its own shows that of the next smaller one that has one. When the
-/// class changes to one with another sliver, the state of the old one is lost.
+/// class changes to one with another sliver, the state of the old one is lost, unless both have
+/// the same type and key.
 ///
 /// It needs a [ScalifyProvider] above it and follows the nearest one. So in a [ScalifySection]
 /// the width of the section decides about the class.
 class ScalifySliverHeader extends StatelessWidget {
-  /// The sliver on phones and watches, and on every larger class without one of its own.
+  /// The sliver on phones and watches, and on a larger class if neither that nor one in between
+  /// has a sliver.
   final Widget mobile;
 
   /// The sliver on a [ScreenType.tablet].

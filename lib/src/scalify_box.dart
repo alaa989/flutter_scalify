@@ -4,25 +4,29 @@ import 'package:flutter/widgets.dart';
 
 import 'font_size.dart';
 
-/// Defines how [ScalifyBox] should scale its content relative to its constraints.
+/// Which side of a [ScalifyBox] decides about the scale of its content.
 enum ScalifyFit {
-  /// Scales content based on the width only (Standard behavior).
+  /// Follows the width only. This is the default.
   width,
 
-  /// Scales content based on the height only.
+  /// Follows the height only.
   height,
 
-  /// Scales based on the smaller dimension (Best for maintaining aspect ratio inside a box).
+  /// Uses the smaller one of the scales for the width and the height, so content of the
+  /// reference size fits in both directions.
   contain,
 
-  /// Scales based on the larger dimension.
+  /// Uses the larger one of the scales for the width and the height, so content of the
+  /// reference size covers the box, and can be larger than it.
   cover,
 }
 
-/// A widget that creates a locally scaled environment for its children.
+/// Gives a part of the page a design and a scale of its own.
 ///
-/// It allows you to build UI components (like Cards) using a reference design size
-/// (e.g., 320x200), and they will scale proportionally to fit within any parent container.
+/// Build a component, such as a card, with the sizes of a design of its own, for example
+/// 320×200. The sizes that go through the [LocalScaler] follow the space that the parent
+/// gives. With the default, [ScalifyFit.width], only the width counts, so the content can be
+/// higher than the box. [ScalifyFit.contain] looks at both.
 ///
 /// A side without a limit, such as the height inside a list, counts as the
 /// window's. It only matters if [fit] uses that side.
@@ -123,7 +127,7 @@ class ScalifyBox extends StatelessWidget {
   }
 }
 
-/// Helper class to scale values locally within a [ScalifyBox].
+/// Scales sizes inside a [ScalifyBox]. Its `builder` gets one.
 class LocalScaler {
   final double _scale;
 
@@ -140,15 +144,13 @@ class LocalScaler {
     this.maxFontSize = 400.0,
   });
 
-  /// Returns the raw scale factor being used.
+  /// The scale of the box.
   double get scaleFactor => _scale;
 
-  // --- Core Scaling ---
-
-  /// Scales a generic number (like spacing or unspecified dimensions).
+  /// A size of any kind, like a space or the length of a side.
   double s(num value) => value * _scale;
 
-  /// Scales font size, within [minFontSize] and [maxFontSize].
+  /// A font size, within [minFontSize] and [maxFontSize].
   ///
   /// Throws an [ArgumentError] if [value] is negative, infinite or NaN.
   double fz(num value) => scaledFontSize(
@@ -158,45 +160,39 @@ class LocalScaler {
     max: maxFontSize,
   );
 
-  /// Scales integer values (useful for alpha or precise counts).
+  /// [s] rounded to a whole number.
   ///
   /// Throws an [ArgumentError] if the scaled [value] is infinite or NaN.
   int si(num value) => wholeSize(value * _scale);
 
-  // --- Dimensions & Icons (New Shortcuts) ---
-
-  /// Scales width (same as .s but semantically clearer).
+  /// A width. The same number as [s], because a box has only one scale.
   double w(num value) => value * _scale;
 
-  /// Scales height (same as .s but semantically clearer).
+  /// A height. The same number as [s], because a box has only one scale.
   double h(num value) => value * _scale;
 
-  /// Scales icon size.
+  /// The size of an icon. The same number as [s].
   double iz(num value) => value * _scale;
 
-  // --- Spacing Widgets (New Shortcuts) ---
-
-  /// Returns a SizedBox with scaled height.
+  /// A gap in a column: a [SizedBox] with this height.
   SizedBox sbh(num value) => SizedBox(height: value * _scale);
 
-  /// Returns a SizedBox with scaled width.
+  /// A gap in a row: a [SizedBox] with this width.
   SizedBox sbw(num value) => SizedBox(width: value * _scale);
 
-  // --- Padding & Radius Shortcuts ---
-
-  /// EdgeInsets.all
+  /// Padding on all sides.
   EdgeInsets p(num value) => EdgeInsets.all(value * _scale);
 
-  /// EdgeInsets.symmetric(horizontal)
+  /// Padding on the left and the right.
   EdgeInsets ph(num value) => EdgeInsets.symmetric(horizontal: value * _scale);
 
-  /// EdgeInsets.symmetric(vertical)
+  /// Padding at the top and the bottom.
   EdgeInsets pv(num value) => EdgeInsets.symmetric(vertical: value * _scale);
 
-  /// BorderRadius.circular
+  /// Four round corners.
   BorderRadius br(num value) => BorderRadius.circular(value * _scale);
 
-  /// Radius.circular, for a single corner: `BorderRadius.only(topLeft: ls.r(12))`.
+  /// One round corner: `BorderRadius.only(topLeft: ls.r(12))`.
   ///
   /// This is a [Radius], while `12.r` and `context.r(12)` are numbers. The number
   /// is [s].

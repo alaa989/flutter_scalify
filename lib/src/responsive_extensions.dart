@@ -19,10 +19,10 @@ import 'spacing_scale.dart';
 /// - Only the widget that uses them is built again when a size changes, and not
 ///   everything below the provider.
 ///
-/// Three names differ, because one name can't stand for two things:
-/// `[16, 8].p` is `context.pList([16, 8])`, `[16, 8].pd` is `context.pd([16, 8])`, and
-/// `Spacing.md.value` is `context.spacing(Spacing.md)`. For `16.sc` and `16.ui`, which are
-/// other names for `16.s`, use `context.s(16)`.
+/// Two names differ, because one name can't stand for two things: `[16, 8].p` is
+/// `context.pList([16, 8])`, and `Spacing.md.value` is `context.spacing(Spacing.md)`. For
+/// `16.sc` and `16.ui`, which are other names for `16.s`, use `context.s(16)`. Only here,
+/// [sp] is another name for [fz]: numbers have no `16.sp`.
 ///
 /// They throw an error if there is no [ScalifyProvider] above.
 extension ResponsiveContext on BuildContext {
@@ -35,7 +35,7 @@ extension ResponsiveContext on BuildContext {
       ResponsiveHelper.fromData(responsiveData);
 
   /// Returns the value for the class of the window, or the one for the next smaller
-  /// class that has one.
+  /// class that has one. A watch without a value gets [mobile].
   ///
   /// Usage: `context.valueByScreen<double>(mobile: 10, tablet: 20)`
   T valueByScreen<T>({
@@ -86,8 +86,8 @@ extension ResponsiveContext on BuildContext {
   /// The same as [fz].
   double sp(num value) => fontSizeIn(_sizes, value);
 
-  /// The size of an icon, like `24.iz`. It follows the font scale, so an icon keeps
-  /// its proportion to the text beside it.
+  /// The size of an icon, like `24.iz`. It follows the font scale like [fz], but
+  /// without limits in pixels.
   double iz(num value) => value * _sizes.scaleFont;
 
   /// [s] as a whole number, like `10.si`.
@@ -287,8 +287,8 @@ extension ResponsiveContext on BuildContext {
 ///   nothing. It suits most sizes: buttons, cards, corners. [r], [sc] and [ui] are
 ///   other names for the same number. [p], [br] and [si] use it too.
 /// - **[fz]** is for text and **[iz]** for icons. Both follow the font scale, which
-///   shrinks less on small phones and grows more slowly on large screens. Only [fz]
-///   has limits in pixels, [ScalifyConfig.minFontSize] and
+///   grows more slowly on large screens and stops shrinking at 0.8, while [s] goes on
+///   to 0.5. Only [fz] has limits in pixels, [ScalifyConfig.minFontSize] and
 ///   [ScalifyConfig.maxFontSize].
 /// - **[w]** follows the width of the window. [ph], [pl], [pr], [ps], [pe] and [sbw]
 ///   use it.
@@ -324,12 +324,14 @@ extension ResponsiveExtension on num {
   // The pragmas ask the compiler to inline these. It may decide against it.
 
   /// Follows the width of the window: its width divided by that of the design,
-  /// but not further away from [s] than [ScalifyConfig.axisStretch] allows.
+  /// but not further away from [s] than [ScalifyConfig.axisStretch] allows, and
+  /// never more than [ScalifyConfig.maxScale].
   @pragma('vm:prefer-inline')
   double get w => this * RootValues.use(RootValue.scaleWidth).scaleWidth;
 
   /// Follows the height of the window: its height divided by that of the design,
-  /// but not further away from [s] than [ScalifyConfig.axisStretch] allows.
+  /// but not further away from [s] than [ScalifyConfig.axisStretch] allows, and
+  /// never more than [ScalifyConfig.maxScale].
   @pragma('vm:prefer-inline')
   double get h => this * RootValues.use(RootValue.scaleHeight).scaleHeight;
 
@@ -360,8 +362,9 @@ extension ResponsiveExtension on num {
   @pragma('vm:prefer-inline')
   double get fz => fontSizeIn(RootValues.use(RootValue.fontSize), this);
 
-  /// The size of an icon. It follows [ResponsiveData.scaleFont] like [fz], but without
-  /// limits in pixels, so an icon keeps its proportion to the text beside it.
+  /// The size of an icon. It follows [ResponsiveData.scaleFont] like [fz], so an icon
+  /// changes together with the text beside it. The limits of [fz] in pixels and the
+  /// system's text size setting don't apply to it.
   @pragma('vm:prefer-inline')
   double get iz => this * RootValues.use(RootValue.scaleFont).scaleFont;
 

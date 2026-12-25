@@ -42,18 +42,21 @@ class ResponsiveData {
   final ScalifyConfig config;
 
   /// The width scale, used by `.w`: window width ÷ design width, within
-  /// [ScalifyConfig.axisStretch] times the UI scale.
+  /// [ScalifyConfig.axisStretch] times the UI scale, and never more than
+  /// [ScalifyConfig.maxScale]. On a watch, all four scales are the same.
   final double scaleWidth;
 
   /// The height scale, used by `.h`: window height ÷ design height, within
-  /// [ScalifyConfig.axisStretch] times the UI scale.
+  /// [ScalifyConfig.axisStretch] times the UI scale, and never more than
+  /// [ScalifyConfig.maxScale].
   final double scaleHeight;
 
   /// The UI scale, used by `.s`, `.r` and `.p`.
   final double scaleFactor;
 
   /// The font scale, used by `.fz` and `.iz`. With the default settings it grows more
-  /// slowly than [scaleFactor] on large screens, and shrinks less on small ones.
+  /// slowly than [scaleFactor] on large screens, and stops shrinking at 0.8, while
+  /// [scaleFactor] goes on to 0.5.
   ///
   /// The system's text size setting is no part of it. Flutter applies that when it
   /// draws the text.
@@ -160,15 +163,15 @@ class ResponsiveData {
     return ScreenType.largeDesktop;
   }
 
-  /// Helper to check if the screen is small.
+  /// Whether the class is [ScreenType.mobile] or [ScreenType.watch].
   bool get isSmallScreen =>
       screenType == ScreenType.watch || screenType == ScreenType.mobile;
 
-  /// Helper to check if the screen is medium.
+  /// Whether the class is [ScreenType.tablet] or [ScreenType.smallDesktop].
   bool get isMediumScreen =>
       screenType == ScreenType.tablet || screenType == ScreenType.smallDesktop;
 
-  /// Helper to check if the screen is large.
+  /// Whether the class is [ScreenType.desktop] or [ScreenType.largeDesktop].
   bool get isLargeScreen =>
       screenType == ScreenType.desktop || screenType == ScreenType.largeDesktop;
 

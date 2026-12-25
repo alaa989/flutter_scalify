@@ -74,12 +74,21 @@ class ResponsiveGrid extends StatefulWidget {
   /// the font scale and the system's text size, and everything else with `context.s()`:
   ///
   /// ```dart
-  /// mainAxisExtent: context.s(90) +
-  ///     MediaQuery.textScalerOf(context).scale(context.fz(40)),
+  /// // Room for two lines of 14 pixels, each 1.4 times as high.
+  /// final line = MediaQuery.textScalerOf(context).scale(context.fz(14)) * 1.4;
+  ///
+  /// return ResponsiveGrid(
+  ///   mainAxisExtent: context.s(90) + 2 * line,
+  ///   children: tiles,
+  /// );
   /// ```
+  ///
+  /// Give the text scaler the font size, and not the height of all lines: from Android 14
+  /// on, it enlarges large sizes less than small ones.
   final double? mainAxisExtent;
 
-  /// The space around all tiles, in logical pixels.
+  /// The space around all tiles, in logical pixels. If null, there is none. Unlike a
+  /// [GridView], this grid doesn't add the insets of the screen.
   final EdgeInsetsGeometry? padding;
 
   // --- Columns by class ---
@@ -141,8 +150,8 @@ class ResponsiveGrid extends StatefulWidget {
   /// and [physics] have no effect, because the scroll view has its own.
   final bool useSliver;
 
-  /// Whether the grid is only as high as its tiles. Then it builds all of them at once, so
-  /// inside another scroll view, [useSliver] is better for many tiles.
+  /// Whether the grid is only as high as its tiles. Inside another scroll view, it builds all
+  /// of them at once then, so [useSliver] is better there for many tiles.
   final bool shrinkWrap;
 
   /// How the grid reacts to scrolling, like [ScrollView.physics].
