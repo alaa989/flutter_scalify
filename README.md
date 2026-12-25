@@ -874,7 +874,7 @@ scalify.Spacing.md.gap
 
 **Tables**
 
-- A table with 200 rows and 5 columns creates about 17,400 widgets at once. On a Redmi Note 8 that takes about 0.9 seconds when the phone is turned, with and without this package. All turns that were measured took between 0.7 and 1 second. See [Performance](#performance).
+- A table with 200 rows and 5 columns creates about 17,400 widgets at once. On a Redmi Note 8, turning the phone to that table takes 0.7 to 1 second, with and without this package. See [Performance](#performance).
 - With `onRowTap`, Flutter's `DataTable` makes a button of every cell. So 200 rows have about 1,000 stops for the Tab key. A filter or pages help.
 
 **Badges at very large text**
@@ -903,7 +903,7 @@ These builds and devices weren't available, so nothing here was seen on them:
 
 ## Performance
 
-Measured on a **Redmi Note 8** (2019, 60 Hz, Android 11) in profile mode with Flutter 3.50.4: the example app, once with this package, and once with a stand-in that has the same names, but fixed sizes and Flutter's plain widgets. Three runs each in turn, the phone in Arabic with its text size at 1.4×, airplane mode on, battery at 97% and about 25 °C, times from Flutter's own timeline. The numbers are those of the middle run, in milliseconds. A frame at 60 Hz has 16.7. A second round, three more runs each, measured the released example, which starts in English.
+Measured on a **Redmi Note 8** (2019, 60 Hz, Android 11) in profile mode with Flutter 3.50.4: the example app, once with this package, and once with a stand-in that has the same names, but fixed sizes and Flutter's plain widgets. Three runs each in turn, the phone in Arabic with its text size at 1.4×, airplane mode on, battery at 97% and about 25 °C, times from Flutter's own timeline. The numbers are those of the middle run, in milliseconds. A frame at 60 Hz has 16.7. A second round, three more runs each, measured the example in English, with its button for the language.
 
 | | Build: average, 99th percentile | Raster: average | Without the package: build, raster |
 |---|---|---|---|
@@ -912,13 +912,13 @@ Measured on a **Redmi Note 8** (2019, 60 Hz, Android 11) in profile mode with Fl
 | Open every tab for the first time | 4.8, 54.8 | 12.7 | 5.1, 53.9 and 12.9 |
 | Switch every tab, twice around | 4.2, 14.0 | 12.2 | 3.9, 11.6 and 12.3 |
 
-While scrolling and with the tabs, the package made the average frame between 0.2 ms shorter and 0.3 ms longer, to build and to draw, in both rounds. While the keyboard opens, a frame takes about 1.2 ms less to build, and 0.6 to 1.3 ms more to draw. **Turning the phone is where you see a cost.** Each turn takes one long frame. These are the middle ones:
+While scrolling and with the tabs, the package made the average frame between 0.2 ms shorter and 0.3 ms longer, to build and to draw, in both rounds. While the keyboard opens, a frame takes about 1.2 ms less to build, and 0.5 to 1.3 ms more to draw. **Turning the phone is where you see a cost.** Each turn takes one long frame. These are the middle ones:
 
 | One turn | With the package | Without | Second round, with and without |
 |---|---|---|---|
 | The home page | 54 ms (47 to 97) | 30 ms (27 to 41) | 48 and 35 ms |
 | 200 orders, from cards to the table | 895 ms | 864 ms | 771 and 744 ms |
-| 200 orders, from the table back to cards | 449 ms | 454 ms | 510 and 378 ms |
+| 200 orders, from the table back to cards | 449 ms | 454 ms | 502 and 377 ms |
 
 - The home page has 29 parts that find out their own width, like text that shrinks to fit and sections. The stand-in has 3.
 - Raster is the work of Flutter's renderer. A bare list of text takes 13.2 to 13.7 ms on this phone too. So some frames take longer than 16.7 ms to draw, with and without the package: 85 of 780 and 88 of 774 while scrolling.
@@ -1085,7 +1085,7 @@ void main() {
 }
 ```
 
-The package itself has 1,386 tests, and the example 187. In a clone of the repository, `flutter test` runs them, in the root and in `example`.
+The package itself has 1,386 tests, and the example 188. In a clone of the repository, `flutter test` runs them, in the root and in `example`.
 
 ## Example
 

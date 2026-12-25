@@ -6,11 +6,13 @@
 // each sample to .dart_tool/flutter_scalify/snippets/, and runs `dart analyze` there. An error or
 // a warning is reported with the place of the sample. The exit code is 0 only if there is none.
 //
-// A sample may be a whole file, a few declarations, statements or just expressions, which don't
-// need a semicolon. A fence that isn't "```dart", "```shell" or "```text" is an error, so that no
-// sample is left out because of how it is written. What a sample uses and doesn't show, like a `HomePage`, comes from tool/snippet_stand_ins.dart.txt. The stand-ins
-// are imported and never declared beside a sample. So if one of them had the name of something in
-// the package, the analyzer would report it.
+// A sample may be a whole file, a few declarations, statements or just expressions, which need no
+// semicolon. A fence that isn't "```dart", "```shell" or "```text" is an error, so that no sample
+// is left out because of how it is written.
+//
+// What a sample uses and doesn't show, like a `HomePage`, comes from
+// tool/snippet_stand_ins.dart.txt. The stand-ins are imported and never declared beside a sample.
+// So if one of them had the name of something in the package, the analyzer would report it.
 import 'dart:convert';
 import 'dart:io';
 
@@ -281,7 +283,9 @@ class _Part {
 
 /// How a statement begins that is no expression.
 final _isStatement = RegExp(
-  r'^(import|export|return|throw|final|late|var|const [\w<>?]+ \w+ =)\b',
+  r'^((import|export|return|throw|final|late|var)\b'
+  // A declaration with a type, or a new value for a name.
+  r'|(const\s+)?([\w<>?, ]+\s+)?\w+\s*=[^=>])',
 );
 
 /// Splits a sample wherever a line ends outside of all brackets, and gives an expression the
