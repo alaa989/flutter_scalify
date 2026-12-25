@@ -4,7 +4,7 @@ What changed in each version. Notes in italics correct what older entries of thi
 
 ## [4.0.0] - 2026-12-25
 
-A new way to compute sizes, one supported setup, and repairs in every widget. The names of all extensions, methods and widgets that 3.1.0 recommended still work. The README has a [guide for moving from 3.x](https://github.com/alaa989/flutter_scalify/blob/main/README.md#moving-from-3x-to-400).
+A new way to compute sizes, one supported setup, and repairs in every widget. All extensions for sizes, methods of the context and widgets that 3.1.0 recommended keep their names. Some settings and a few classes are gone, see "Removed". The README has a [guide for moving from 3.x](https://github.com/alaa989/flutter_scalify/blob/main/README.md#moving-from-3x-to-400).
 
 ### You have to do something
 
@@ -19,11 +19,11 @@ A new way to compute sizes, one supported setup, and repairs in every widget. Th
 - The shorter side of the window decides about `.s`, `.r`, `.p` and `.br`, so turning a device changes nothing. Up to 1.2 times the design they follow the window exactly, and beyond that they grow slowly.
 - `.w` and `.h` stay within 1.25 times of `.s`. At 1280×720, `16.w` is 25.8, where it was 54.6.
 - Text and icons have a curve of their own that grows more slowly. Text never gets smaller than 11 pixels because of the window.
-- **Text is no longer enlarged twice.** `.fz` multiplied by the system's text size, and Flutter did it again. At 1.5×, text of 16 was 36 pixels large. Now Flutter does it, once.
+- **Text is no longer enlarged twice.** `.fz` multiplied by the system's text size, and Flutter did it again. At 1.5×, text of 16 was 36 pixels large in a window of the size of the design. Now Flutter does it, once.
 - `context.sp()` is the same as `context.fz()`, and `.iz` follows the curve of text.
 - `.pw` and `.hp` are exact. They could be up to 4 pixels out of date.
 - The strange sizes on very small phones are gone: `16.fz` was 8 at 240×390, and is 12.8.
-- Negative, endless and NaN font sizes, and lists of a wrong length for padding, are errors that name the value.
+- Negative, endless and NaN values for `.fz`, `.si`, `ls.fz()` and `ls.si()`, and lists of a wrong length for padding, are errors that name the value. So are such spacing tokens, in debug builds.
 
 ### Updates
 
@@ -37,7 +37,7 @@ A new way to compute sizes, one supported setup, and repairs in every widget. Th
 
 - `ScalifyTheme` scales the theme of the app below the provider, with the text styles that `material_ui` has added.
 - Start and end: `.ps`, `.pe`, `[...].pd`, `.brs`, `.bre`, `Spacing.md.insetsS`, `Spacing.md.insetsE`.
-- A method of the context for every number extension and spacing token, such as `context.p(16)`, `context.br(12)` and `context.gap(Spacing.md)`.
+- A method of the context for every number extension and spacing token, such as `context.p(16)`, `context.br(12)` and `context.gap(Spacing.md)`. For `.sc` and `.ui`, that is `context.s()`.
 - `ScalifyAspect.size`, `ScalifyProvider.maybeOf`, `ResponsiveData.isShort`, `scaleFont`, `maybeFromSize`, `atDesignSize` and `roundScreenInset`.
 - `ScalifyConfig`: `exactScaleLimit`, `uiGrowth`, `fontGrowth`, `axisStretch`, `minFontScale`, `maxFontScale`, `spacing` and `watch`.
 - `ScalifyWatchConfig` turns on support for watches. Before, every window under 300 pixels counted as one, also small phones.
@@ -49,7 +49,7 @@ A new way to compute sizes, one supported setup, and repairs in every widget. Th
 
 ### Changed
 
-- `ThemeData.scale(context)` changes sizes and nothing else. In 2.2.0 to 3.1.0 it lost fonts, weights and some sizes.
+- `ThemeData.scale(context)` changes sizes and nothing else. In 3.0.0 and 3.1.0 it lost fonts, weights and some sizes.
 - `ResponsiveGrid`: `minItemWidth` is a real minimum, where it was a maximum. A class without a number of columns has that of the next smaller one. Changes of the settings are no longer ignored.
 - `ResponsiveFlex` becomes a row from 600 pixels on, where it was 900. `flipOnRtl` is true by default, and mirrors the row. `spacing` no longer counts as a child for the alignment.
 - `ResponsiveText` without `maxLines` wraps. `autoResize` measures the text as it is drawn, also its height, and never breaks a word while it can shrink.
@@ -64,6 +64,17 @@ A new way to compute sizes, one supported setup, and repairs in every widget. Th
 - `elevation` shows a shadow in `ResponsiveNavigation` and `ScalifySliverAppBar`, also with Material 3.
 - `ScalifyDebugOverlay` works around the whole app, and turning it on or off no longer starts the app again. "Updates" replaces "Rebuilds", which counted the panel itself.
 - `watch:` parameters only count with `ScalifyConfig.watch`.
+- The context of `ScalifyProvider.builder` is below the provider now, so it sees your settings. The builder only runs again if something that it uses changes.
+- `ResponsiveHelper.fromContext(context)` is the same as `context.responsiveHelper`. It used the default settings before.
+- `ResponsiveWrap` takes its gaps from the nearest provider or section, and needs one unless `scaleSpacing` is false.
+- `ResponsiveImage`: a `placeholder` has the width and height of the picture, and no longer comes back when the class of the window changes. A desktop without a picture of its own takes `smallDesktop` before `tablet`.
+- `ResponsiveTable`: with a `mobileCardBuilder`, `onRowTap` also works with the keyboard and screen readers. A table without columns is empty, where it was an error.
+- `ScalifySliverAppBar.foregroundColor` also colors the title.
+- `NavDestination.badge` has the colors and the text style of the theme. In the sidebar, it is at the end of the line. A rail without labels has 48 pixels for each destination, and a `ListTile` in the footer of the sidebar shows its ink.
+- `AnimatedResponsiveTransition`: `fadeSlide` comes from the left in right-to-left, and `fadeSlide` and `fadeScale` apply the curve once, where it counted twice.
+- `AppWidthLimiter`: above `maxWidth`, the page has to fill its space, as it does below that limit.
+- `ContainerQueryData` compares sizes exactly, where it ignored up to half a pixel. More than five breakpoints are an error in debug builds.
+- `ResponsiveText.stepGranularity: double.infinity` means the size of the style or `minFontSize`, and nothing between.
 
 ### Fixed
 
@@ -90,7 +101,7 @@ A new way to compute sizes, one supported setup, and repairs in every widget. Th
 
 - A new app: a small shop with a catalog, 200 orders and settings, a page for each feature of the package, and an inspector that simulates windows, text sizes, languages and settings.
 - It starts in English, whatever the language of the device is. A button in the bar changes to Arabic and back.
-- It works without a network, and has a benchmark in `example/integration_test/`.
+- It works without a network, except on the web, where Flutter loads its engine and fonts from Google. It has a benchmark in `example/integration_test/`.
 
 ## [3.1.0] - 2026-02-23
 
@@ -115,9 +126,11 @@ A new way to compute sizes, one supported setup, and repairs in every widget. Th
 - `ScalifyAspect` with `type`, `scale` and `text`, and whole numbers to compare the scales. *Neither had an effect until 4.0.0: every widget heard of every change.*
 - `ScalifyProvider.builder` and `observeMetrics`.
 - `ScalifySection`, a part of the page with sizes of its own.
-- `context.w()`, `context.h()`, `context.r()` and `context.sp()`.
+- `context.w()`, `context.h()`, `context.r()`, `context.s()`, `context.fz()`, `context.sp()`, `context.iz()`, `context.pw()` and `context.hp()`.
 - `.pw` and `.hp`.
-- `ScalifyConfig.autoSwapDimensions`, `rebuildScaleThreshold`, `rebuildWidthPxThreshold` and `debounceWindowMillis`. *The debounce had no effect. The thresholds left sizes out of date. All four are gone in 4.0.0.*
+- `ScalifyConfig.autoSwapDimensions`, `enableGranularNotifications`, `legacyContainerTierMapping`, `showDeprecationBanner` and `minWidth`. *All five are gone in 4.0.0.*
+- A banner in debug builds about `legacyContainerTierMapping`. *A tap on it crashed. It is gone in 4.0.0.*
+- `ContainerQuery.onChanged`. *From this version until 4.0.0, a `ContainerQuery` was also built again with every change of the provider.*
 - `AppWidthLimiter.minWidth`, which scrolls sideways in narrow windows.
 - 208 tests.
 
@@ -125,14 +138,9 @@ A new way to compute sizes, one supported setup, and repairs in every widget. Th
 
 - `scaleFactor` is the smaller one of the scales for the width and the height.
 - `textScaler` replaces `textScaleFactor` of older Flutter versions.
-- `ContainerQuery` takes its size from a `LayoutBuilder`. *It still heard of every change of the provider, until 4.0.0.*
 - `ResponsiveGrid` keeps its delegate. *So it ignored some later changes of its settings, until 4.0.0.*
 - `valueByScreen` goes through all smaller classes until one has a value.
 - `ScalifyBuilder` is deprecated. Use `ResponsiveBuilder`.
-
-### Fixed
-
-- The banner about deprecated settings no longer crashes when it appears. *A tap on it still did. It is gone in 4.0.0.*
 
 ## [2.2.4] - 2025-12-31
 
@@ -144,7 +152,7 @@ A new way to compute sizes, one supported setup, and repairs in every widget. Th
 
 ## [2.2.2] - 2025-12-20
 
-- `ScalifyBox` has an `alignment`, and its scaler has methods for icons, gaps, padding and corners: `w`, `h`, `iz`, `sbh`, `sbw`, `p`, `ph`, `pv`, `br` and `r`.
+- `ScalifyBox` has an `alignment`, and its scaler has new methods: `w`, `h`, `iz`, `si`, `sbh`, `sbw`, `ph` and `pv`.
 
 ## [2.2.1] - 2025-12-19
 
@@ -159,7 +167,8 @@ A new way to compute sizes, one supported setup, and repairs in every widget. Th
 
 ### Added
 
-- `ThemeData.scale(context)` for the text of a theme. *It lost fonts, weights and some sizes, until 4.0.0.*
+- `ThemeData.scale(context)` for the text of a theme. *With a plain `ThemeData`, whose styles have no sizes, it failed in debug builds. In 3.0.0 and 3.1.0 it lost fonts, weights and some sizes. 4.0.0 repairs it.*
+- `minFontSize` and `maxFontSize` in `ScalifyConfig`.
 - `ResponsiveVisibility`, `ResponsiveLayout` and `ResponsiveBuilder`.
 
 ## [2.1.0] - 2025-12-16
@@ -169,7 +178,6 @@ A new way to compute sizes, one supported setup, and repairs in every widget. Th
 - `ResponsiveGrid` with columns for six classes, or as many as fit.
 - `ResponsiveFlex`, a row that becomes a column.
 - `ContainerQuery` and `AdaptiveContainer`, which follow the width of their parent.
-- The classes `smallDesktop` and `largeDesktop`.
 
 ### Changed
 
@@ -182,16 +190,18 @@ A new way to compute sizes, one supported setup, and repairs in every widget. Th
 ## [2.0.1] - 2025-12-06
 
 - Removed the cache of 2.0.0 for padding and corners.
-- *This entry also named assertions for `GlobalResponsive`, which later versions didn't have, and whole numbers that avoid rebuilds, which had no effect.*
+- Scales are compared as whole numbers, so very small changes build nothing.
+- *This entry also named assertions for `GlobalResponsive`. The code for them checked nothing.*
 
 ## [2.0.0] - 2025-12-04
 
 ### Added
 
+- `designWidth` and `designHeight`. Sizes follow the window divided by the design, where every class had a fixed factor before.
 - `ScalifyBox` and `ScalifyFit`.
-- `memoryProtectionThreshold` and `highResScaleFactor`, for very wide screens. *They had no effect in 3.x, because the limit `maxScale` came first, and are gone in 4.0.0.*
+- `memoryProtectionThreshold` and `highResScaleFactor`, for very wide screens. *With a design for a phone they had no effect in 3.x, because the limit `maxScale` came first. They are gone in 4.0.0.*
 - A cache for padding and corners.
-- The provider waits for a resize to end. *This had no effect in 3.x, and is gone in 4.0.0.*
+- `debounceWindowMillis`, `rebuildScaleThreshold` and `rebuildWidthPxThreshold`: the provider waits for a resize to end, and ignores small changes. *The debounce had no effect in 3.x, and the thresholds left sizes out of date. All three are gone in 4.0.0.*
 
 ## [1.0.1] - 2025-12-03
 

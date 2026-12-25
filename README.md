@@ -43,7 +43,7 @@ It fits when
 
 - you have a design for one phone and want its proportions on other phones,
 - the app also runs on tablets, foldables, desktops or the web, in windows that people resize,
-- you want a grid, a navigation or a table that changes with the window, and that keeps what somebody has typed.
+- you want a grid, a navigation or a table that changes with the window, and pages that keep what somebody has typed.
 
 It is not the right tool when
 
@@ -81,7 +81,7 @@ An app from `flutter create` in Flutter 3.50.4 already does. An older app needs 
 dart fix --apply --code=migrate_design_widgets
 ```
 
-It changes the imports and adds `material_ui: any` to `pubspec.yaml`. Write `material_ui: ^1.14.0` there instead. If your app has localizations, `GlobalMaterialLocalizations` now comes from `material_ui` as well, and not from `flutter_localizations`.
+It changes the imports. If it adds `material_ui: any` to `pubspec.yaml`, write `material_ui: ^1.14.0` there instead. If your app has localizations, `GlobalMaterialLocalizations` now comes from `material_ui` as well, and not from `flutter_localizations`.
 
 In an app that still imports the old library, sizes, grids, sections and text work. But `ThemeData.scale()` doesn't compile, `ScalifyTheme` does nothing for the theme of the app, and `ResponsiveNavigation`, `ResponsiveTable` and `ScalifySliverAppBar` miss that theme and can fail.
 
@@ -155,18 +155,18 @@ class HomePage extends StatelessWidget {
 }
 ```
 
-**Why inside the `builder`?** There, the provider is above the navigator, so every page, dialog and menu gets it, and below the window and the theme, which it needs. When the window changes, what uses a size is built again, and the `MaterialApp` is not. A provider around the `MaterialApp` would build the whole app again instead, and its context doesn't have the theme yet. That was the advice for 3.x, and it was wrong.
+**Why inside the `builder`?** There, the provider is above the navigator, so every page, dialog and menu gets it, and below the window and the theme, which it needs. When the window changes, what uses a size is built again, and the `MaterialApp` is not. Around the `MaterialApp`, a provider would also build the `MaterialApp` again whenever a number extension gets a new value, and its context doesn't have the theme yet. The documentation of 3.x showed it there. Please move it.
 
-Without a provider, everything that takes a context throws an error that says so.
+Without a provider, the methods of the context throw an error that says so. Extensions on numbers like `16.w` don't: they give the size of the design, and a debug build prints a warning.
 
 ## How sizes work
 
-The **shorter side** of the window decides how large things are. So turning a phone changes nothing, and a low, wide window doesn't shrink the interface.
+The **shorter side** of the window decides how large things are. So turning a phone changes neither `.s` nor the size of text, and a window of 812×375 has the same ones as a phone of 375×812.
 
-- **Up to 1.2 times the design, sizes follow the window exactly.** On a phone 393 wide, a design of 375 is drawn 1.05 times as large.
-- **Beyond that, they grow slowly.** A large screen shows more, and not the same in huge. Text and icons grow even more slowly than the rest.
-- **Text never gets smaller than 11 pixels.** Text that was designed smaller keeps its size.
-- **The width and the height have a say, but a small one.** `.w` follows the width and `.h` the height, and both stay within 1.25 times of `.s`.
+- **Up to 1.2 times the design, sizes follow the window exactly.** On a phone 393 wide, a design of 375 is drawn 1.05 times as large. On very small phones, text stops shrinking at 0.8 times the design, and everything else at 0.5.
+- **Beyond that, they grow slowly.** A large screen shows more content instead of larger controls. Text and icons grow even more slowly than the rest.
+- **Text never shrinks below 11 pixels.** Text that was designed smaller than that doesn't shrink at all.
+- **`.w` and `.h` also follow the width and the height, but only a little.** Both stay within 1.25 times of `.s`.
 
 In numbers, for a design of 375×812 and the default settings. "Class" decides about the layout of the widgets, and only the width counts for that.
 
@@ -189,7 +189,7 @@ In numbers, for a design of 375×812 and the default settings. "Class" decides a
 
 "Real window" is a window of the example on Windows, and "phone" a Redmi Note 8, which also played the three smaller sizes with Android's own display settings. "Simulated" means the example's own frame, which scales a window of that size down to fit. No screen that large was at hand: the largest real window was 1709×1047.
 
-These sizes come before the system's text size. If somebody has set that to 1.5×, Flutter makes `16.fz` 1.5 times as large, once. The package doesn't touch it.
+These sizes come before the system's text size. If somebody has set that to 1.5×, Flutter makes `16.fz` 1.5 times as large, once. From Android 14 on, large text grows a little less than that. The package doesn't touch it.
 
 ### The classes
 
@@ -202,9 +202,9 @@ These sizes come before the system's text size. If somebody has set that to 1.5�
 | `ScreenType.largeDesktop` | 1800 and more |
 | `ScreenType.watch` | only with [watch support](#watches) |
 
-A phone that is held sideways is often as wide as a tablet, and so counts as one. `context.responsiveData.isShort` tells the two apart: it is true below 480 pixels of height.
+A phone that is held sideways usually has the class `tablet`, and a very long one `smallDesktop`. `context.responsiveData.isShort` tells it from a real tablet: it is true below 480 pixels of height.
 
-Where a widget or `valueByScreen` has values for some classes only, the others take that of the next smaller class that has one. So `mobile: 1` alone means one column everywhere.
+Where a widget or `valueByScreen` has values for some classes only, the others take that of the next smaller class that has one. So `mobile: 1` alone means one column everywhere. A watch without a value takes that of `mobile`.
 
 ## Sizes in your code
 
@@ -253,7 +253,9 @@ When do you need `.w` or `.h`? For something that should use more of a wide or a
 | `20.sbh` `20.sbw` | `context.sbh(20)` … | A `SizedBox` as a gap in a column or a row |
 | `20.sbhw(width: 10)` | `context.sbhw(20, width: 10)` | A `SizedBox` with both, and `.sbwh` the other way round |
 
-A size that makes no sense, like a negative font size or NaN, is an `ArgumentError` that names the value.
+Everything horizontal here uses `.w`, and everything vertical `.h`. Only `.p`, a list with one number, and round corners use `.s`. So `16.p` and `[16, 16].p` differ in most windows.
+
+A font size that is negative, infinite or NaN is an `ArgumentError` that names the value. So is `.si` of an infinite number or NaN. The other sizes are only multiplied, and not checked.
 
 ### Spacing tokens
 
@@ -280,10 +282,10 @@ Column(
 
 ### Text of the theme
 
-`ScalifyTheme` scales the theme of the app for everything below it. `Theme.of(context).scale(context)` does the same for a theme of your own. Exactly this changes:
+`ScalifyTheme` scales the theme of the app for everything below it. `myTheme.scale(context)` does the same for a theme of your own. Don't call it on `Theme.of(context)` below a `ScalifyTheme`: that theme is already scaled, and would be scaled twice. Exactly this changes:
 
 - the font size of every style in `textTheme` and `primaryTextTheme`, like `context.fz()`,
-- the sizes in `typography` where a style has none of its own, so that every language keeps its measures,
+- the sizes in `typography`. A style without a size of its own takes one from there, for the language of the app,
 - the size in `iconTheme` and `primaryIconTheme`, like `context.iz()`.
 
 Fonts, weights, colors and line heights stay as they are. So do the sizes in the theme of a single kind of widget, like `appBarTheme` or `chipTheme`, and all padding. If nothing changes, for example at the size of the design, you get the same theme back.
@@ -295,7 +297,7 @@ final columns = context.valueByScreen(mobile: 1, tablet: 2, desktop: 4);
 final isWide = context.responsiveData.width > 1000;
 ```
 
-`context.responsiveData` has everything that is known about the window: `size`, `width`, `height`, `screenType`, the four scales, `isShort` and the config. `context.responsiveHelper` offers the same as methods.
+`context.responsiveData` has everything that is known about the window: `size`, `width`, `height`, `screenType`, the four scales, `isShort` and the config. `context.responsiveHelper` offers the class and the scales as methods.
 
 ## Settings
 
@@ -322,7 +324,7 @@ All are parameters of `ScalifyConfig`. A new config while the app runs applies a
 | `watch` | none | [Watch support](#watches) |
 | `spacing` | see above | The [spacing tokens](#spacing-tokens) |
 
-A pane that is narrower than a phone gets the sizes of a very small phone. If it should keep those of the design, give its `ScalifySection` a config with `minScale: 1` and `minFontScale: 1`.
+A pane that is narrower than a phone gets the sizes of a very small phone. To keep `.s` and text at the size of the design there, give its `ScalifySection` the config `ScalifyProvider.of(context).config.copyWith(minScale: 1, minFontScale: 1)`. `.w` and `.h` can still be up to 1.25 times smaller. Add `axisStretch: 1` if they shouldn't be.
 
 ## How widgets update
 
@@ -337,13 +339,13 @@ Ask only for what you need, and a widget is built less often:
 final type = ScalifyProvider.of(context, aspect: ScalifyAspect.type).screenType;
 ```
 
-`ScalifyAspect.type` is the class, `.size` the size of the window, and `.scale` the four scales with the limits of text and the spacing tokens. `context.responsiveData` listens to everything. All the methods for sizes, like `context.w()`, already use the right one.
+`ScalifyAspect.type` is the class, `.size` the size of the window, and `.scale` the four scales with the limits of text and the spacing tokens. `context.responsiveData` listens to everything. The methods for sizes, like `context.s()`, listen to `.scale`, so to all four scales together.
 
 Only `build` methods follow. A size that you read in `initState`, or in a `CustomPainter`, stays as it was. And when number extensions build everything again, work that starts in a `build` method starts again too, like `FutureBuilder(future: load())`. Keep the future in the state, as Flutter asks for anyway.
 
 ## Widgets
 
-Each of them follows the nearest provider or section. The links lead to all parameters with their defaults.
+Most of them follow the nearest provider or section. `ContainerQuery`, `AdaptiveContainer` and `ScalifyBox` follow the space that they get. The link at the end of each part leads to all parameters.
 
 | | What it does |
 |---|---|
@@ -390,8 +392,10 @@ ResponsiveGrid(
 )
 ```
 
+- A tile is a square, unless you set `childAspectRatio`, its width divided by its height, or `mainAxisExtent`, a height in logical pixels. That one isn't scaled, because only you know how much of it is text.
+- It scrolls by itself, so in a `Column` it needs an `Expanded`. Without any number of columns, there are 2, 3, 4, 4 and 5, from `mobile` to `largeDesktop`.
 - With an `itemBuilder`, tiles are built when they get near the visible part.
-- The gaps and `minItemWidth` are sizes of the design. `mainAxisExtent`, a fixed height for the tiles, isn't scaled, because only you know how much of it is text.
+- The gaps and `minItemWidth` are sizes of the design. `padding` is in logical pixels, and unlike a `GridView`, the grid adds no space for system bars.
 - `useSliver: true` makes it a sliver for a `CustomScrollView`. Use that instead of `shrinkWrap` for many tiles.
 - `followParentWidth: true` lets the width of the grid decide about the class, and not that of the window.
 
@@ -409,7 +413,7 @@ ResponsiveFlex(
 )
 ```
 
-- `switchOn` is the largest class that shows a column. The default is `ScreenType.mobile`.
+- `switchOn` is the largest class that shows a column. The default is `ScreenType.mobile`. In the example above it is `tablet`, so the row begins at 900.
 - An `Expanded` child fills the width of the row, but the height of the column. That has to be limited then.
 - In right-to-left, the row starts on the right. `flipOnRtl: false` keeps it from left to right.
 
@@ -444,7 +448,7 @@ ResponsiveLayout(
 ```
 
 - It only compares the two sides. A desktop window of 1280×720 is a landscape too.
-- What was typed in one layout is lost when it goes. With `maintainState: true` it stays, but then both are built and laid out all the time, and they don't share what was typed.
+- When the other layout is shown, what was typed in the first one is lost. With `maintainState: true` it stays, but then both are built and laid out all the time, and they don't share what was typed.
 - With `maintainState`, some things reach further than the hidden layout: menus that it has opened, the fields of a `Form` around both, a `PopScope`. And on phones, two lists in it share the scroll controller of the page, unless you give them one.
 
 All parameters: [ResponsiveLayout](https://pub.dev/documentation/flutter_scalify/latest/flutter_scalify/ResponsiveLayout-class.html)
@@ -507,12 +511,13 @@ ResponsiveNavigation(
 )
 ```
 
+- The page keeps its state in every window. But with `_pages[_index]`, it loses it when somebody opens another tab. To keep it then too, use an `IndexedStack` as below.
 - `railFrom` and `sidebarFrom` name the first class with a rail or a sidebar. Null means never, so `sidebarFrom: null` keeps the rail in the widest window too.
 - `bottomNavBuilder` builds a bar of your own for phones.
 - `sidebarHeader` and `sidebarFooter` stand above and below the destinations of the sidebar.
 - A keyboard covers the navigation and doesn't move it. A `SafeArea` in the page keeps nothing free twice.
 - It needs at least two destinations. On a phone of 240 pixels, a bar has room for five with 48 pixels each.
-- `drawerWidth`, the width of the sidebar, isn't scaled and doesn't grow with the text. For larger text, give it more, for example `100 + 66 * MediaQuery.textScalerOf(context).scale(14) / 14`.
+- `drawerWidth`, the width of the sidebar, is 280 logical pixels. It isn't scaled and doesn't grow with the text. For larger text, make it wider, for example `100 + 180 * MediaQuery.textScalerOf(context).scale(14) / 14`. That is 280 at the normal text size and 460 at 2.0×.
 - On the smallest phones, larger labels don't fit under the icons and end with dots. Flutter's own `NavigationBarTheme` with `labelBehavior: NavigationDestinationLabelBehavior.alwaysHide` leaves them out there. Screen readers still say them.
 
 To give every tab pages of its own, put a `Navigator` for each into an `IndexedStack`. Then Android's back button needs a `NavigatorPopHandler`, or it leaves the app from every page:
@@ -581,14 +586,14 @@ AnimatedResponsiveTransition(
 ```
 
 - It animates when another widget is shown, and not at every new class. Two widgets of one type without a key count as different. Give both the same key if they are the same one.
-- If the window goes back in the middle of it, the old layout turns around with its state. Otherwise a layout that goes loses its state.
+- If the window changes back during the animation, the old layout returns and keeps its state. Once the animation is over, the state of the old layout is lost.
 - The types are `fade`, `fadeSlide`, `scale` and `fadeScale`. `customTransitionBuilder` takes one of your own.
 
 All parameters: [AnimatedResponsiveTransition](https://pub.dev/documentation/flutter_scalify/latest/flutter_scalify/AnimatedResponsiveTransition-class.html)
 
 ### ScalifySection
 
-A part of the page that counts as a window of its own, for example a list beside its details. In it, the methods of the context and all widgets of this package follow its width.
+A part of the page that counts as a window of its own, for example a list beside its details. In it, the methods of the context and the widgets of this package use the size of the section instead of that of the window.
 
 ```dart
 Row(
@@ -607,10 +612,10 @@ Row(
 
 - **Use the methods of the context in it.** `100.w` has no context, so it gives the size of the window there too.
 - Text of the theme follows the section only with a `ScalifyTheme` in it, as above.
-- It hears of the notches, system bars and the keyboard only as far as they reach into it. For that it needs a fixed width and height, like from a `SizedBox` or an `Expanded`. Where its content decides about the size, it may keep more space free than needed.
+- In a section, `MediaQuery` reports notches, system bars and the keyboard only as far as they cover a part of it. For that it needs a fixed width and height, like from a `SizedBox` or an `Expanded`. Where its content decides about the size, it may keep more space free than needed.
 - A `Scaffold` makes its body lower while a keyboard is open. A section in that body gets lower too, and if its height becomes the shorter side, everything in it gets smaller while somebody types. To prevent that, set `resizeToAvoidBottomInset: false` and leave the space for the keyboard free inside of the section, with `MediaQuery.viewInsetsOf(context).bottom`.
-- Beside or above a `ResponsiveNavigation`, a section hears of the part of the keyboard that really covers it.
-- Don't move a section because of the insets in it. It could go back and forth for ever. After a while, it notices and keeps the larger ones.
+- Beside or above a `ResponsiveNavigation`, it reports only the part of the keyboard that really covers the section.
+- Don't change the position of a section depending on its own insets. Each move would change the insets again. The section detects such a loop after a while, and then keeps the larger insets.
 
 All parameters: [ScalifySection](https://pub.dev/documentation/flutter_scalify/latest/flutter_scalify/ScalifySection-class.html)
 
@@ -625,8 +630,8 @@ AppWidthLimiter(
 )
 ```
 
-- In a wider window, the page stands in the middle. In a narrower one than `minWidth`, it scrolls sideways. It keeps its state at both limits.
-- Inside, `MediaQuery.sizeOf` and the methods of the context follow the width of the page. Number extensions and the text of the theme follow the window. A `ScalifyTheme` inside changes the latter.
+- In a wider window, the page stands in the middle, with at least `horizontalPadding` free on both sides, 16 by default. In a narrower one than `minWidth`, it scrolls sideways. It keeps its state at both limits. All of these numbers are logical pixels, and `maxWidth` is 1000 by default.
+- Inside, `MediaQuery.sizeOf` and the methods of the context follow the width of the page. Number extensions and the text of the theme follow the window. With a `ScalifyTheme` inside, the text of the theme follows the page too.
 - Put it around the content and not around the whole `Scaffold`. Then the app bar and the scroll bar still reach the edges of the window.
 - A `Text` without a style takes that of the `Scaffold`, which stands outside. A `DefaultTextStyle` inside of the limiter helps.
 
@@ -650,7 +655,7 @@ ContainerQuery(
 )
 ```
 
-- The tiers are `xs`, `sm`, `md`, `lg`, `xl` and `xxl`. Without `breakpoints`, they begin at 240, 600, 900, 1200 and 1800.
+- The tiers are `xs`, `sm`, `md`, `lg`, `xl` and `xxl`. `xs` is everything below the first breakpoint. Without `breakpoints`, `sm` begins at 240, `md` at 600, `lg` at 900, `xl` at 1200 and `xxl` at 1800.
 - `AdaptiveContainer` reports in debug builds if one of its widgets can never appear with these breakpoints.
 - `onChanged` is called for another tier, or once the size is 4 pixels away from the last report. It isn't called for the first size.
 - They change the layout and not the sizes. For sizes, use a `ScalifySection` or a `ScalifyBox`.
@@ -695,7 +700,7 @@ ResponsiveText(
 )
 ```
 
-- With `autoResize`, it has the largest size at which it fits into its lines, its height and without a broken word. It is measured as it is drawn, with the system's text size.
+- With `autoResize`, the text has the size of its `style` if it fits, and otherwise the largest smaller size that does, down to `minFontSize`, 8 by default. It fits if it needs no more than `maxLines`, isn't higher than its space, and no word is broken. It is measured as it is drawn, with the system's text size.
 - If it doesn't fit at `minFontSize` either, `overflow` decides. The default is dots.
 - `shortText` replaces it in windows and sections of the class `mobile` or `watch`.
 - Without `maxLines`, it takes as many lines as it needs.
@@ -737,13 +742,13 @@ ResponsiveTable(
 )
 ```
 
-- With `onSort`, people sort a table with the names of its columns, and cards with a row of chips above them. The table doesn't sort anything itself. `sortSemanticLabel` is what a screen reader says for the direction. Its default is English.
+- With `onSort`, people sort a table with the names of its columns, and cards with a row of chips above them. The table doesn't sort anything itself. Set `sortColumnIndex`, `sortAscending` and `showSortIndicator: true` to show an arrow at the sorted column. `sortSemanticLabel` is what a screen reader says for the direction. Its default is English.
 - `mobileCardBuilder` builds a card of your own.
 - **Cards are built when they get near the visible part, as long as the height of the table is limited**, like in the body of a page or an `Expanded`. Inside another scroll view, all of them are built at once.
 - **A table always builds all its rows**, because the widest cell decides about the width of a column. See [Performance](#performance). For many rows, show them in pages.
 - It takes the whole width, so a `Center` around it has no effect. In a dialog, it needs a `SizedBox` with a width.
 - To pull down a few cards in a `RefreshIndicator`, set `cardPhysics: const AlwaysScrollableScrollPhysics()`. A table with few rows can't be pulled down.
-- When the window changes from cards to a table, it starts at the first row again.
+- When the window changes between cards and a table, it starts at the first row again.
 
 All parameters: [ResponsiveTable](https://pub.dev/documentation/flutter_scalify/latest/flutter_scalify/ResponsiveTable-class.html)
 
@@ -795,10 +800,10 @@ A tap opens and closes it, and it can be moved. "Updates" isn't the number of re
 
 ## Accessibility
 
-- **Text size.** Flutter applies the system's setting, once, and nothing in this package limits it. That is also true for the curved sizes of Android 14, where large text grows less than small text. If your app must have a limit, `MediaQuery.withClampedTextScaling` of Flutter sets one.
+- **Text size.** Flutter applies the system's setting, once, and nothing in this package limits it. Flutter itself has one limit: the labels in its `NavigationBar`, which `ResponsiveNavigation` uses on phones, grow to at most 1.3 times. A bar of your own, with `bottomNavBuilder`, doesn't have it. The sizes of Android 14, where large text grows less than small text, work too. If your app must have a limit, `MediaQuery.withClampedTextScaling` of Flutter sets one.
 - **Icons don't grow with that setting,** as everywhere in Flutter. `IconThemeData(applyTextScaling: true)` in your theme changes that, and `ScalifyTheme` keeps it.
 - **Taps.** Everything to tap in these widgets has at least 48×48 pixels, down to a window of 240×390. A bar with more than five places on such a phone can't have that.
-- **Keyboard.** The Tab key scrolls to whatever it comes to in `ResponsiveNavigation` and `ResponsiveTable`, in both directions. Elsewhere, Flutter only scrolls on and not back to the start of a page. [`focus_in_sight.dart`](https://github.com/alaa989/flutter_scalify/blob/main/example/lib/shared/focus_in_sight.dart) of the example repairs that in 40 lines, for your own pages.
+- **Keyboard.** `ResponsiveNavigation` and `ResponsiveTable` scroll to whatever the Tab key reaches, up and down. In your own pages, Flutter doesn't scroll back up when the focus returns to the first control. [`focus_in_sight.dart`](https://github.com/alaa989/flutter_scalify/blob/main/example/lib/shared/focus_in_sight.dart) of the example repairs that in about 40 lines. Put it around whatever scrolls, and once above the navigator.
 - **Screen readers.** The bar, the rail and the sidebar are lists of tabs, with "Tab 1 of 3" in the language of the app. A card with `onRowTap` is a button.
 
 ## Right-to-left and localization
@@ -811,7 +816,7 @@ The example in Arabic. One button in its bar changes between English and Arabic,
 - **`ResponsiveFlex` mirrors its row** by default. With `flipOnRtl: false`, the first child stays on the left, for example for the buttons of a music player.
 - **Left and right stay left and right.** `.pl`, `.pr`, `.brl`, `.brr`, `.insetsL` and `.insetsR` don't mirror. `.ps`, `.pe`, `.pd`, `.brs`, `.bre`, `.insetsS` and `.insetsE` do.
 - **Text of the theme keeps the measures of its language.** Flutter has other sizes and heights for scripts like Arabic or Chinese, and `ScalifyTheme` scales those.
-- **One word is English unless you change it:** `sortSemanticLabel` of `ResponsiveTable`, which only a screen reader says.
+- **Two words are English unless you change them:** "ascending" and "descending", which only a screen reader says. `sortSemanticLabel` of `ResponsiveTable` changes them.
 
 ```dart
 Container(
@@ -879,7 +884,7 @@ scalify.Spacing.md.gap
 
 **Layout**
 
-- `ScalifySection`, `AppWidthLimiter`, `ScalifyBox`, `ContainerQuery`, `AdaptiveContainer`, `ResponsiveNavigation` and a text with `autoResize` have a `LayoutBuilder` in them. Flutter doesn't let anybody ask that for its natural size, so they can't be in an `IntrinsicHeight`, and in a dialog they need a `SizedBox` with a width.
+- `ScalifySection`, `AppWidthLimiter`, `ScalifyBox`, `ContainerQuery`, `AdaptiveContainer`, `ResponsiveNavigation`, `ResponsiveTable` as cards, and `ResponsiveText` with `autoResize` can't tell a parent how large they want to be, because they use a `LayoutBuilder`. So they don't work inside an `IntrinsicHeight` or `IntrinsicWidth`. In a dialog, put them into a `SizedBox` with a width.
 - The insets of a section that has just appeared or moved can be right one frame late.
 - For 200 ms after a change, text without a style of its own changes a little later than the rest. Flutter's `Material` animates it.
 
@@ -888,24 +893,25 @@ scalify.Spacing.md.gap
 These builds and devices weren't available, so nothing here was seen on them:
 
 - iOS, macOS and Linux
+- browsers other than Chrome and Edge
 - a screen reader by ear. The tree that a screen reader gets was checked in tests, on Android and in a browser
 - the text sizes of Android 14 on a device. They were tested with Android's own tables
 - the back gesture of Android 14 on a device. It was tested with the messages that Android sends
-- real windows larger than 1709×1047, and a real watch
+- real windows larger than 1709×1047, a real watch, and a screen with round corners that Android reports (Android 12)
 - Flutter 3.50.0 itself. Everything ran with 3.50.4
 
 ## Performance
 
-Measured on a **Redmi Note 8** (2019, 60 Hz, Android 11) in profile mode with Flutter 3.50.4: the example app, once with this package, and once with a stand-in that has the same names, but fixed sizes and Flutter's plain widgets. Three runs each in turn, airplane mode on, battery at 97% and about 25 °C, times from Flutter's own timeline. The numbers are those of the middle run, in milliseconds. A frame at 60 Hz has 16.7.
+Measured on a **Redmi Note 8** (2019, 60 Hz, Android 11) in profile mode with Flutter 3.50.4: the example app, once with this package, and once with a stand-in that has the same names, but fixed sizes and Flutter's plain widgets. Three runs each in turn, the phone in Arabic with its text size at 1.4×, airplane mode on, battery at 97% and about 25 °C, times from Flutter's own timeline. The numbers are those of the middle run, in milliseconds. A frame at 60 Hz has 16.7.
 
-| | Build: average, 99% within | Raster: average | Without the package: build, raster |
+| | Build: average, 99th percentile | Raster: average | Without the package: build, raster |
 |---|---|---|---|
 | Scroll 200 orders | 4.5, 24.0 | 13.0 | 4.7, 24.2 and 12.7 |
 | Open the keyboard three times | 5.3, 18.7 | 12.3 | 6.1, 16.6 and 11.2 |
 | Open every tab for the first time | 4.8, 54.8 | 12.7 | 5.1, 53.9 and 12.9 |
 | Switch every tab, twice around | 4.2, 14.0 | 12.2 | 3.9, 11.6 and 12.3 |
 
-While scrolling and switching tabs, the difference is within the scatter between two runs. **Turning the phone is where you see a cost.** Each turn takes one long frame. This is the middle one of 15:
+While scrolling and switching tabs, the difference is within the scatter between two runs. While the keyboard opens, a frame takes about 1.2 ms less to build and 1.3 ms more to draw. **Turning the phone is where you see a cost.** Each turn takes one long frame. This is the middle one of 15:
 
 | One turn | With the package | Without |
 |---|---|---|
@@ -914,7 +920,7 @@ While scrolling and switching tabs, the difference is within the scatter between
 | 200 orders, from the table back to cards | 449 ms | 454 ms |
 
 - The home page has 29 parts that find out their own width, like text that shrinks to fit and sections. The stand-in has 3.
-- Raster is the work of Flutter's renderer. A bare list of text takes 13.2 to 13.7 ms on this phone too. So part of the frames miss the 16.7 ms, with and without the package: 85 and 88 of 780 while scrolling.
+- Raster is the work of Flutter's renderer. A bare list of text takes 13.2 to 13.7 ms on this phone too. So some frames take longer than 16.7 ms to draw, with and without the package: 85 of 780 and 88 of 774 while scrolling.
 - Memory at the start: 147 MB with the package and 140 without.
 
 How many widgets are built again, counted on the same phone in a debug build, one sample each:
@@ -924,7 +930,7 @@ How many widgets are built again, counted on the same phone in a debug build, on
 | The keyboard opens once | 733 to 933 | 1,134 to 1,346 |
 | The phone is turned, home page | 453, and 318 new ones | 317, and 312 new ones |
 
-In a laptop window between 1280 and 1360 pixels wide, no size changes, and dragging it builds about 330 widgets for each step of 8 pixels. In a window narrower than about 450, every pixel changes all sizes, and a step builds thousands. The `MaterialApp` is never built again. If that is too much for a page, use the methods of the context instead of number extensions.
+In a laptop window between 1280 and 1360 pixels wide, no scale changes, and dragging it builds about 330 widgets for each step of 8 pixels. In a window between 400 and 480 pixels wide, most of these steps change all sizes, and each builds about 3,950 widgets on the home page. Most of those builds come from Flutter, which animates the text on a `Material` for 200 ms after the theme has changed. The `MaterialApp` is never built again.
 
 To repeat the measurement, connect a phone and run this in the folder `example`:
 
@@ -935,13 +941,13 @@ flutter drive --profile --no-dds --endless-trace-buffer --driver=test_driver/int
 ## Moving from 3.x to 4.0.0
 
 1. Raise your app to Flutter 3.50, and move it to `material_ui`: [one command](#your-app-has-to-use-material_ui).
-2. Put the provider into `MaterialApp.builder`, with a `ScalifyTheme` below it: [Setup](#setup). Remove `theme.scale(context)` from the `MaterialApp`, or the text is scaled twice.
+2. Put the provider into `MaterialApp.builder`, with a `ScalifyTheme` below it: [Setup](#setup). Remove `theme.scale(context)` from the `MaterialApp`: there is no provider above it any more, so it would throw an error. `ScalifyTheme` does that now.
 3. Remove the settings that are gone. The analyzer names them.
 4. Look at the app in a few sizes. Large windows look different now, on purpose.
 
 ### Sizes are different
 
-All names stay. What they give is the same on phones that are held upright and up to 450 pixels wide, except for `.h`, for text on small phones, and for the system's text size. Everywhere else it has changed:
+The names in these two tables all stay. On an upright phone of up to 450 pixels that has about the proportions of the design, like 360×800 or 393×851, they give almost the same sizes as before. What differs there is the system's text size, and text that would get smaller than 11 pixels. On shorter phones, `.s`, `.r`, `.p`, `.br`, icons and text are larger now: at 375×667, `16.s` was 13.1 and is 16.0. In all other windows, the sizes have changed:
 
 | Window | `16.fz` in 3.1 | `16.fz` now | `16.w` in 3.1 | `16.w` now |
 |---|---|---|---|---|
@@ -969,7 +975,7 @@ All names stay. What they give is the same on phones that are held upright and u
 | 3.x | 4.0.0 |
 |---|---|
 | `respectTextScaleFactor` | Nothing. Flutter does it |
-| `memoryProtectionThreshold`, `highResScaleFactor` | `uiGrowth`, `fontGrowth`. The old ones never took effect |
+| `memoryProtectionThreshold`, `highResScaleFactor` | `uiGrowth`, `fontGrowth`. With a design for a phone, the old ones never took effect |
 | `autoSwapDimensions` | Nothing. Turning works without it |
 | `debounceWindowMillis`, `observeMetrics` | Nothing. They had no effect |
 | `rebuildScaleThreshold`, `rebuildWidthPxThreshold` | Nothing. They caused old sizes |
@@ -996,7 +1002,7 @@ All names stay. What they give is the same on phones that are held upright and u
 - **`ResponsiveNavigation`**: its page keeps its state. The keyboard covers it. The labels take the fonts of the theme and the colors of the widget, and the rail has the full height.
 - **`elevation`** of `ResponsiveNavigation` and `ScalifySliverAppBar`: a real shadow, where Material 3 showed none.
 - **`ScalifySliverAppBar`**: the title stands where Flutter puts it, beside the back button and not over it.
-- **`ResponsiveImage`**: a small desktop shows `smallDesktop` or `tablet`. The old picture stays until the new one is there.
+- **`ResponsiveImage`**: with a `placeholder`, the old picture stays until the new one is there, where the placeholder came back at every new class. `smallDesktop` and `largeDesktop` are new, and a desktop without a picture of its own takes `smallDesktop` before `tablet`.
 - **`AnimatedResponsiveTransition`**: animates only if another widget is shown.
 - **`ContainerQuery`**: has default breakpoints, where it was always `xs`. `onChanged` gets the last report and the new size, where both were the same.
 - **`AdaptiveContainer`**: reports a widget that can never appear.
@@ -1007,7 +1013,7 @@ All names stay. What they give is the same on phones that are held upright and u
 - **`ScalifyBox`**: a fit other than `width` without a `referenceHeight` is an error in release builds too.
 - **`ScalifyDebugOverlay`**: "Updates" instead of "Rebuilds", which counted the panel itself.
 
-Everything else that changed is in the [changelog](https://github.com/alaa989/flutter_scalify/blob/main/CHANGELOG.md).
+All changes are in the [changelog](https://github.com/alaa989/flutter_scalify/blob/main/CHANGELOG.md).
 
 ## Coming from flutter_screenutil
 
@@ -1025,7 +1031,7 @@ Compared with version 5.9.3.
 
 What looks different: `.w` and `.h` there grow with the screen without a limit, so on a tablet and a desktop, things are smaller here. On phones, widths are the same.
 
-The names are the same, so one file can't use both packages. Move file by file, with [`hide ResponsiveExtension`](#name-clashes) where both are imported.
+Both packages put `.w`, `.h` and `.r` on numbers, so one file can't use these from both. Move file by file. Where both are imported, add [`hide ResponsiveExtension`](#name-clashes).
 
 ## Coming from sizer
 

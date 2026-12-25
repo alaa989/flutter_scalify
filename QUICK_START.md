@@ -87,7 +87,7 @@ class HomePage extends StatelessWidget {
 | `context.gap(Spacing.md)` | A gap in a column |
 | `context.w(200)`, `context.h(100)` | What should follow the width or the height of the window |
 
-There is a shorter way as well: `48.s`, `16.fz`, `16.p`. These always follow the whole window, and the methods of the context also a `ScalifySection` or an `AppWidthLimiter`.
+There is a shorter way as well: `48.s`, `16.fz`, `16.p`. These always follow the whole window. The methods of the context follow the nearest `ScalifySection` or `AppWidthLimiter`, if there is one.
 
 ## 4. Look at it in other sizes
 
@@ -96,6 +96,8 @@ Run it on a desktop or in a browser, and make the window narrower and wider:
 ```shell
 flutter run -d windows
 ```
+
+On other systems, write `macos`, `linux` or `chrome` instead of `windows`.
 
 - On a phone there are two columns, and more as soon as there is room.
 - Text and gaps grow a little on a large screen, and not in proportion to it.
