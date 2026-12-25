@@ -27,6 +27,18 @@ topics:
   - layout
   - container-queries
 
+screenshots:
+  - description: "The example app in a laptop window: a sidebar, four columns and a panel beside them."
+    path: screenshots/desktop.png
+  - description: "The same page on a phone with Android: one column, with the navigation at the bottom."
+    path: screenshots/phone.png
+  - description: "The same page in a tablet window: a navigation rail, and two columns of numbers."
+    path: screenshots/tablet.png
+  - description: "The catalog in Arabic: a grid beside the details of one print, and everything is mirrored."
+    path: screenshots/arabic.png
+  - description: "200 orders in dark mode: a table that can be sorted, beside the details of one order."
+    path: screenshots/dark.png
+
 platforms:
   android:
   ios:
