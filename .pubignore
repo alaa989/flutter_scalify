@@ -34,6 +34,10 @@ migrate_working_dir/
 # Local scripts
 /tool/
 
+# The tests of the package are in the repository. Nobody needs them to use it, and they are more
+# than a quarter of the download. Those of the example stay, because they show how to test an app.
+/test/
+
 # Large or draft images. The README links the GIF from GitHub.
 /screenshots/demo.gif
 /screenshots/drafts/
