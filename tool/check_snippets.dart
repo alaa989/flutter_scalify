@@ -6,8 +6,9 @@
 // each sample to .dart_tool/flutter_scalify/snippets/, and runs `dart analyze` there. An error or
 // a warning is reported with the place of the sample. The exit code is 0 only if there is none.
 //
-// A sample may be a whole file, a few declarations, statements or just expressions. What it uses
-// and doesn't show, like a `HomePage`, comes from tool/snippet_stand_ins.dart.txt. The stand-ins
+// A sample may be a whole file, a few declarations, statements or just expressions, which don't
+// need a semicolon. A fence that isn't "```dart", "```shell" or "```text" is an error, so that no
+// sample is left out because of how it is written. What a sample uses and doesn't show, like a `HomePage`, comes from tool/snippet_stand_ins.dart.txt. The stand-ins
 // are imported and never declared beside a sample. So if one of them had the name of something in
 // the package, the analyzer would report it.
 import 'dart:convert';
@@ -27,6 +28,9 @@ const _usualImports = [
   'package:flutter_scalify/flutter_scalify.dart',
   'package:material_ui/material_ui.dart',
 ];
+
+/// The one deprecated name that the documents show on purpose. The README says that it is.
+const _deprecatedOnPurpose = 'MaterialUiCompatibilityBridge';
 
 /// Has to be reported in every run. Otherwise the check itself doesn't work.
 const _broken = '''
@@ -77,6 +81,10 @@ Future<void> main() async {
     // SEVERITY|TYPE|CODE|FILE|LINE|COLUMN|LENGTH|MESSAGE
     final parts = line.split('|');
     if (parts.length < 8 || parts[0] == 'INFO') continue;
+    if (parts[2] == 'DEPRECATED_MEMBER_USE' &&
+        parts[7].contains(_deprecatedOnPurpose)) {
+      continue;
+    }
     final name = parts[3].split(RegExp(r'[\\/]+')).last;
     final file = files[name];
     if (file == null) {
@@ -121,6 +129,7 @@ analyzer:
     strict-casts: true
   errors:
     dead_code: ignore
+    deprecated_member_use: warning
     unused_element: ignore
     unused_element_parameter: ignore
     unused_field: ignore
@@ -143,7 +152,7 @@ class _Sample {
 /// of a Dart file.
 Iterable<_Sample> _samplesIn(String path, {required bool isMarkdown}) sync* {
   final source = File(path);
-  if (!source.existsSync()) return;
+  if (!source.existsSync()) throw FormatException('There is no $path');
   var lines = <String>[];
   int? start;
   var indent = 0;
@@ -161,6 +170,9 @@ Iterable<_Sample> _samplesIn(String path, {required bool isMarkdown}) sync* {
       line = comment.substring(3).replaceFirst(RegExp('^ '), '');
     }
     final text = line.trimLeft();
+    if (text.startsWith('~~~')) {
+      throw FormatException('Use ``` in $path:${index + 1}');
+    }
     if (!text.startsWith('```')) {
       if (start == null) continue;
       // A sample in a list is indented like its item.
@@ -169,7 +181,11 @@ Iterable<_Sample> _samplesIn(String path, {required bool isMarkdown}) sync* {
     } else if (start == null) {
       start = index + 2;
       indent = line.length - text.length;
-      isDart = text.trim() == '```dart';
+      final language = text.substring(3).trim();
+      if (!const ['dart', 'shell', 'text'].contains(language)) {
+        throw FormatException('"$language" in $path:${index + 1}');
+      }
+      isDart = language == 'dart';
       lines = [];
     } else {
       if (isDart) yield _Sample(path, start, lines);
@@ -263,6 +279,11 @@ class _Part {
       .trimLeft();
 }
 
+/// How a statement begins that is no expression.
+final _isStatement = RegExp(
+  r'^(import|export|return|throw|final|late|var|const [\w<>?]+ \w+ =)\b',
+);
+
 /// Splits a sample wherever a line ends outside of all brackets, and gives an expression the
 /// semicolon that makes it a statement.
 List<_Part> _partsOf(_Sample sample) {
@@ -287,7 +308,9 @@ List<_Part> _partsOf(_Sample sample) {
       continue;
     }
     final isWhole = code.endsWith(';') || code.endsWith('}');
-    if (!isWhole) {
+    // Only an expression can do without a semicolon.
+    final start = _Part(0, current).text;
+    if (!isWhole && !_isStatement.hasMatch(start)) {
       current.last =
           '${line.substring(0, code.length)};${line.substring(code.length)}';
     }

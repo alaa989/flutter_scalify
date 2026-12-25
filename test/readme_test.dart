@@ -63,7 +63,7 @@ void main() {
     }
   });
 
-  test('has the same sizes where it compares them with 3.x', () {
+  test('has the sizes of today where it compares them with 3.x', () {
     final windows = rows(RegExp(r'\| \d+×\d+ \| [\d.]+ \|'));
     expect(windows, hasLength(6));
     for (final [name, _, fz, _, w] in windows) {
@@ -177,10 +177,25 @@ void main() {
       ).allMatches(readme))
         link[1]!,
     };
-    final exported = File('lib/flutter_scalify.dart').readAsStringSync();
-    for (final name in linked) {
-      expect(exported, contains(RegExp('\\b$name\\b')), reason: name);
-    }
-    expect(linked.length, greaterThan(20));
+    final widgets = {
+      for (final file in Directory('lib/src').listSync().whereType<File>())
+        for (final widget in RegExp(
+          r'^class ([A-Z]\w*) extends State(?:less|ful)Widget',
+          multiLine: true,
+        ).allMatches(file.readAsStringSync()))
+          widget[1]!,
+    };
+    final exported = {
+      for (final export in RegExp(
+        r'show\s([^;]+);',
+      ).allMatches(File('lib/flutter_scalify.dart').readAsStringSync()))
+        for (final name in export[1]!.split(',')) name.trim(),
+    };
+    expect(linked.difference(exported), isEmpty);
+    // These two are the setup, which has a part of its own.
+    expect(widgets.intersection(exported).difference(linked), {
+      'ScalifyProvider',
+      'ScalifyTheme',
+    });
   });
 }
