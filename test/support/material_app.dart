@@ -98,6 +98,25 @@ Widget badgeTheme({
   child: child,
 );
 
+/// [child] with a place or a size of its own for badges, from a theme.
+Widget badgePlace({
+  Offset? offset,
+  Alignment? alignment,
+  double? largeSize,
+  required Widget child,
+}) => BadgeTheme(
+  data: BadgeThemeData(
+    offset: offset,
+    alignment: alignment,
+    largeSize: largeSize,
+  ),
+  child: child,
+);
+
+/// A badge of Flutter on an icon as large as those in a navigation, without this package.
+Widget plainBadge(String number, IconData icon) =>
+    Badge(label: Text(number), child: Icon(icon, size: 24));
+
 /// The colors of the theme at [context] that a navigation uses.
 ({Color surface, Color primary, Color error, Color onError}) colorsAt(
   BuildContext context,

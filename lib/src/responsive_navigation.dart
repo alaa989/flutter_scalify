@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,10 +20,12 @@ class NavDestination {
   /// The name of this destination. Screen readers say it too.
   final String label;
 
-  /// A number, for example of new messages: on the icon, or at the end of the line in the
-  /// sidebar. Above 99 it is shown as 99+. Without a number above 0, there is no badge.
+  /// A number, for example of new messages: on the icon, behind the label in an extended rail, or
+  /// at the end of the line in the sidebar. Above 99 it is shown as 99+. Without a number above 0,
+  /// there is no badge.
   ///
-  /// It has the colors of the theme, which a [BadgeTheme] can change.
+  /// It has the colors of the theme, which a [BadgeTheme] can change, and grows with the text size
+  /// of the system. On an icon, a theme with an `alignment` or an `offset` decides about its place.
   final int? badge;
 
   /// Whether the sidebar shows this destination. The bar and the rail always do.
@@ -324,12 +328,24 @@ class _Rail extends StatelessWidget {
               destinations: [
                 for (final destination in settings.destinations)
                   NavigationRailDestination(
-                    icon: _Icon(destination, look, isSelected: false),
-                    selectedIcon: _Icon(destination, look, isSelected: true),
+                    icon: _Icon(
+                      destination,
+                      look,
+                      isSelected: false,
+                      hasBadge: !railExtended,
+                    ),
+                    selectedIcon: _Icon(
+                      destination,
+                      look,
+                      isSelected: true,
+                      hasBadge: !railExtended,
+                    ),
                     // Flutter makes it a tab, but only in the bar also a button.
                     label: Semantics(
                       button: true,
-                      child: Text(destination.label),
+                      child: railExtended
+                          ? _LabelWithBadge(destination)
+                          : Text(destination.label),
                     ),
                     // Without a label below, Flutter makes it 44 pixels high.
                     padding: hasLabelsBelow
@@ -516,13 +532,51 @@ extension on NavDestination {
   };
 }
 
+/// The label of a destination in an extended rail, with its badge behind it, or below it where the
+/// rail has no more room. On the icon, a badge with large text would reach the label.
+class _LabelWithBadge extends StatelessWidget {
+  const _LabelWithBadge(this.destination);
+
+  final NavDestination destination;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = Text(destination.label);
+    final number = destination._number;
+    if (number == null) return label;
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        // A padding and no spacing, which a Wrap leaves out of the width that it asks for.
+        Padding(
+          padding: const EdgeInsetsDirectional.only(end: 12),
+          child: label,
+        ),
+        // Smaller only if it is wider than the whole space: Flutter's badge can't be that narrow.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Badge(label: Text(number)),
+        ),
+      ],
+    );
+  }
+}
+
 /// The icon of a destination, with its badge.
 class _Icon extends StatelessWidget {
-  const _Icon(this.destination, this.look, {required this.isSelected});
+  const _Icon(
+    this.destination,
+    this.look, {
+    required this.isSelected,
+    this.hasBadge = true,
+  });
 
   final NavDestination destination;
   final _Look look;
   final bool isSelected;
+
+  /// Whether the badge is here, and not somewhere else.
+  final bool hasBadge;
 
   @override
   Widget build(BuildContext context) {
@@ -531,6 +585,69 @@ class _Icon extends StatelessWidget {
       color: look.of(isSelected: isSelected),
     );
     final number = destination._number;
-    return number == null ? icon : Badge(label: Text(number), child: icon);
+    if (number == null || !hasBadge) return icon;
+    final theme = BadgeTheme.of(context);
+    if (theme.alignment != null || theme.offset != null) {
+      return Badge(label: Text(number), child: icon);
+    }
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        icon,
+        Positioned.fill(
+          child: CustomSingleChildLayout(
+            delegate: _BadgePlace(
+              Directionality.of(context),
+              usualHeight: theme.largeSize ?? 16,
+            ),
+            child: Badge(label: Text(number)),
+          ),
+        ),
+      ],
+    );
   }
+}
+
+/// The place of a badge on an icon. With left-to-right text of the usual size, it is where Flutter
+/// puts it. A theme with another padding or text style for badges, or with a `largeSize` below 16,
+/// can move it by a few pixels.
+///
+/// Flutter lets every badge grow to the right. So in Arabic, a large one hides nearly the whole
+/// icon. Here, right-to-left is the mirror image. And where there is room, a larger badge moves
+/// outwards, and leaves more of the icon.
+class _BadgePlace extends SingleChildLayoutDelegate {
+  const _BadgePlace(this.direction, {required this.usualHeight});
+
+  final TextDirection direction;
+
+  /// The smallest height of a badge. With text of the usual size, Flutter's own theme has no
+  /// larger one.
+  final double usualHeight;
+
+  /// So far from the start of an icon, there is room. Where each place in a bar has the 48 pixels
+  /// that a finger needs, the next icon begins there. A rail without labels goes on for 4 pixels.
+  static const _room = 48.0;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      const BoxConstraints();
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    final ofFlutter = size.width - usualHeight + 4;
+    final outwards = ((childSize.height - usualHeight) / 4).clamp(
+      0.0,
+      math.max(0.0, _room - childSize.width - ofFlutter),
+    );
+    final start = ofFlutter + outwards;
+    return Offset(switch (direction) {
+      TextDirection.ltr => start,
+      TextDirection.rtl => size.width - start - childSize.width,
+    }, 4 - childSize.height / 2);
+  }
+
+  @override
+  bool shouldRelayout(_BadgePlace oldDelegate) =>
+      direction != oldDelegate.direction ||
+      usualHeight != oldDelegate.usualHeight;
 }
