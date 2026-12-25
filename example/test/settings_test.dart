@@ -131,7 +131,8 @@ void main() {
       Theme.of(tester.element(find.byType(ResponsiveNavigation))).brightness,
       Brightness.dark,
     );
-    await window.tap(find.text('العربية'));
+    // The button in the bar says the same, so only the choice further down is meant.
+    await window.tap(find.widgetWithText(ChoiceChip, 'العربية'));
     expect(
       Directionality.of(tester.element(find.byType(ResponsiveNavigation))),
       TextDirection.rtl,

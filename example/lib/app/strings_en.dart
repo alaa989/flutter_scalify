@@ -20,6 +20,8 @@ class EnglishStrings extends AppStrings {
   String get previousPage => 'Previous page';
   @override
   String get nextPage => 'Next page';
+  @override
+  String get switchLanguage => 'Switch to Arabic';
 
   @override
   String get usualShopName => 'Dune Prints';

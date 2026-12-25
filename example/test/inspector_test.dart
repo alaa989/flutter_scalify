@@ -222,7 +222,7 @@ void main() {
       final window = ExampleWindow(tester, const Size(1440, 900));
       for (final (settings, side) in [
         (_open, 1.0),
-        (_open.copyWith(locale: () => const Locale('ar')), -1.0),
+        (_open.copyWith(locale: const Locale('ar')), -1.0),
       ]) {
         await window.open(
           settings.copyWith(window: () => const Size(400, 500)),
@@ -754,8 +754,8 @@ const ScalifyConfig(
     for (final change
         in <PlaygroundSettings Function(PlaygroundSettings settings)>[
           (settings) => settings.copyWith(isInspectorOpen: true),
-          (settings) => settings.copyWith(locale: () => const Locale('ar')),
-          (settings) => settings.copyWith(locale: () => const Locale('en')),
+          (settings) => settings.copyWith(locale: const Locale('ar')),
+          (settings) => settings.copyWith(locale: const Locale('en')),
           (settings) =>
               settings.copyWith(config: const ScalifyConfig(designWidth: 500)),
           (settings) => settings.copyWith(window: () => const Size(200, 200)),

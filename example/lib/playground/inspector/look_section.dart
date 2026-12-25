@@ -19,12 +19,9 @@ class LookSection extends StatelessWidget {
       children: [
         Choices(
           name: strings.language,
-          // Each language in its own words, so that everybody finds the way back.
-          choices: const {'en': 'English', 'ar': 'العربية'},
+          choices: AppStrings.languages,
           selected: Localizations.localeOf(context).languageCode,
-          onSelected: (language) => controller.update(
-            (settings) => settings.copyWith(locale: () => Locale(language)),
-          ),
+          onSelected: controller.changeLanguage,
         ),
         Choices<TextDirection?>(
           name: strings.direction,

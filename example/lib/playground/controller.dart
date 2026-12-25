@@ -46,6 +46,10 @@ class PlaygroundController extends ChangeNotifier {
     (settings) => settings.copyWith(isInspectorOpen: !settings.isInspectorOpen),
   );
 
+  /// Changes the language of the app, by its code in `AppStrings.languages`.
+  void changeLanguage(String code) =>
+      update((settings) => settings.copyWith(locale: Locale(code)));
+
   /// The latest report of the app, one frame after it was built.
   ValueListenable<LiveValues?> get liveValues => _liveValues;
   final _liveValues = ValueNotifier<LiveValues?>(null);

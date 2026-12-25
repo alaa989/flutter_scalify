@@ -11,8 +11,14 @@ abstract class AppStrings {
 
   static const LocalizationsDelegate<AppStrings> delegate = _Delegate();
 
-  /// The languages of the app. The first one is for everybody else.
   static const List<Locale> supportedLocales = [Locale('en'), Locale('ar')];
+
+  /// The languages of the app by their codes, each one in its own words, so that everybody finds
+  /// the way back.
+  static const Map<String, String> languages = {
+    'en': 'English',
+    'ar': 'العربية',
+  };
 
   static AppStrings of(BuildContext context) =>
       Localizations.of<AppStrings>(context, AppStrings)!;
@@ -48,6 +54,9 @@ abstract class AppStrings {
   String get lab;
   String get previousPage;
   String get nextPage;
+
+  /// Says that the button in the bar changes to the other language.
+  String get switchLanguage;
 
   // The shop.
   String get usualShopName;

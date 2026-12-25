@@ -16,8 +16,8 @@ enum WatchSupport {
 
 /// Everything that the inspector can change.
 ///
-/// Null means that nothing is simulated or limited: the real window, the text size and the
-/// language of the system, the direction of the language, a page as wide as its space.
+/// Null means that nothing is simulated or limited: the real window, the text size of the system,
+/// the direction of the language, a page as wide as its space.
 @immutable
 class PlaygroundSettings {
   const PlaygroundSettings({
@@ -25,7 +25,7 @@ class PlaygroundSettings {
     this.window,
     this.textScale,
     this.hasNonLinearText = false,
-    this.locale,
+    this.locale = const Locale('en'),
     this.direction,
     this.themeMode = ThemeMode.system,
     this.pageWidth = usualPageWidth,
@@ -47,7 +47,9 @@ class PlaygroundSettings {
   /// Whether [textScale] works like on Android 14 and later.
   final bool hasNonLinearText;
 
-  final Locale? locale;
+  /// The language of the app. It starts in English whatever the system says, so that everybody
+  /// who tries the package can read it.
+  final Locale locale;
   final TextDirection? direction;
   final ThemeMode themeMode;
 
@@ -91,7 +93,7 @@ class PlaygroundSettings {
     ValueGetter<Size?>? window,
     ValueGetter<double?>? textScale,
     bool? hasNonLinearText,
-    ValueGetter<Locale?>? locale,
+    Locale? locale,
     ValueGetter<TextDirection?>? direction,
     ThemeMode? themeMode,
     ValueGetter<double?>? pageWidth,
@@ -105,7 +107,7 @@ class PlaygroundSettings {
     window: window == null ? this.window : window(),
     textScale: textScale == null ? this.textScale : textScale(),
     hasNonLinearText: hasNonLinearText ?? this.hasNonLinearText,
-    locale: locale == null ? this.locale : locale(),
+    locale: locale ?? this.locale,
     direction: direction == null ? this.direction : direction(),
     themeMode: themeMode ?? this.themeMode,
     pageWidth: pageWidth == null ? this.pageWidth : pageWidth(),

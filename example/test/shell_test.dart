@@ -487,9 +487,9 @@ void main() {
 
     final forward = await goAround(isForward: true);
     final backward = await goAround(isForward: false);
-    // The button of the inspector, two fields, two sliders with two buttons each, a switch, 9
-    // choices and 5 destinations.
-    expect(forward, hasLength(1 + 2 + 6 + 1 + 9 + 5));
+    // The buttons for the language and the inspector, two fields, two sliders with two buttons
+    // each, a switch, 9 choices and 5 destinations.
+    expect(forward, hasLength(2 + 2 + 6 + 1 + 9 + 5));
     expect(backward, forward);
   });
 

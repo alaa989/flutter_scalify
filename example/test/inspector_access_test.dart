@@ -18,7 +18,7 @@ void main() {
       for (final size in windows) {
         for (final locale in AppStrings.supportedLocales) {
           final window = ExampleWindow(tester, size);
-          await window.open(_open.copyWith(locale: () => locale));
+          await window.open(_open.copyWith(locale: locale));
           await window.openAllSections();
           final targets = [
             ...find.byType(IconButton).evaluate(),

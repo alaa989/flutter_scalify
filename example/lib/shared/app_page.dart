@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../playground/controller.dart';
 import 'focus_in_sight.dart';
 import 'local_theme.dart';
+import 'switch_language_button.dart';
 import 'toggle_inspector_button.dart';
 
 /// The frame of a page: a bar with the title, and the content below it.
@@ -72,7 +73,11 @@ class AppPage extends StatelessWidget {
                   minFontSize: 11,
                   maxLines: 1,
                 ),
-                actions: const [ToggleInspectorButton(), SizedBox(width: 4)],
+                actions: const [
+                  SwitchLanguageButton(),
+                  ToggleInspectorButton(),
+                  SizedBox(width: 4),
+                ],
               ),
         // The Tab key goes through the whole page before it goes on to the navigation.
         body: FocusInSight(

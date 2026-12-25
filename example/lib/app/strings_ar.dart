@@ -20,6 +20,8 @@ class ArabicStrings extends AppStrings {
   String get previousPage => 'الصفحة السابقة';
   @override
   String get nextPage => 'الصفحة التالية';
+  @override
+  String get switchLanguage => 'التبديل إلى الإنجليزية';
 
   @override
   String get usualShopName => 'مطبوعات الكثبان';

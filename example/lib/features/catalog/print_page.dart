@@ -5,6 +5,7 @@ import '../../playground/controller.dart';
 import '../../shared/app_page.dart';
 import '../../shared/focus_in_sight.dart';
 import '../../shared/list_with_details.dart';
+import '../../shared/switch_language_button.dart';
 import '../../shared/toggle_inspector_button.dart';
 import '../shop/shop.dart';
 import 'print_details.dart';
@@ -39,17 +40,21 @@ class PrintPage extends StatelessWidget {
           slivers: [
             ScalifySliverAppBar(
               title: name,
-              // Room for the back button at the start, and for the other one at the end.
-              titlePadding: const EdgeInsetsDirectional.only(
+              // Room for the back button at the start, and for the others at the end.
+              titlePadding: EdgeInsetsDirectional.only(
                 start: 72,
-                end: 60,
+                end: SwitchLanguageButton.isShownIn(context) ? 108 : 60,
                 bottom: 16,
               ),
               mobileExpandedHeight: context.s(isShort ? 130 : 250),
               tabletExpandedHeight: context.s(isShort ? 130 : 300),
               backgroundColor: _barColor,
               foregroundColor: Colors.white,
-              actions: const [ToggleInspectorButton(), SizedBox(width: 4)],
+              actions: const [
+                SwitchLanguageButton(),
+                ToggleInspectorButton(),
+                SizedBox(width: 4),
+              ],
               flexibleBackground: _Picture(print, isLow: isShort),
             ),
             SliverToBoxAdapter(
