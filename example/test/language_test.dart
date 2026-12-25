@@ -117,7 +117,10 @@ void main() {
           await window.openTab(tab);
           _expectLanguage(tester, language, 'tab $tab, $where');
           if (tab != 3) continue;
-          expect(find.text('Amal 42').hitTestable(), findsWidgets);
+          expect(
+            find.widgetWithText(TextField, 'Amal 42').hitTestable(),
+            findsOneWidget,
+          );
         }
       }
       await tester.pumpWidget(const SizedBox());
@@ -157,6 +160,47 @@ void main() {
     expectSelected('ar', 'after the last choice');
     await window.tap(find.byTooltip(_toEnglish));
     expectSelected('en', 'after the button again');
+  });
+
+  testWidgets('the button is still there once a page on top has closed', (
+    tester,
+  ) async {
+    for (final size in const [
+      Size(240, 427),
+      Size(320, 568),
+      Size(393, 851),
+      Size(1440, 900),
+    ]) {
+      for (final isTurned in const [false, true]) {
+        final window = ExampleWindow(tester, size);
+        await window.open();
+        await window.openTab(4);
+        final button = find.byTooltip(_toArabic).hitTestable();
+        final before = tester.getRect(button);
+
+        // The first page is built again while it can't be seen.
+        await window.push(labFeatures.first.page);
+        if (isTurned) {
+          await window.change(size: size.flipped);
+          await window.change(size: size);
+        } else {
+          await window.update(
+            (settings) => settings.copyWith(locale: const Locale('ar')),
+          );
+          await window.update(
+            (settings) => settings.copyWith(locale: const Locale('en')),
+          );
+        }
+        window.navigator.pop();
+        await tester.pumpAndSettle();
+
+        final where = '$size, ${isTurned ? 'turned' : 'another language'}';
+        expect(button, findsOneWidget, reason: where);
+        expect(tester.getRect(button), before, reason: where);
+        window.expectNoError(where);
+        await tester.pumpWidget(const SizedBox());
+      }
+    }
   });
 
   testWidgets('every tab shows the button in every window', (tester) async {

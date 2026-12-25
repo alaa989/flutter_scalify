@@ -14,7 +14,12 @@ class SwitchLanguageButton extends StatelessWidget {
 
   /// On the smallest phones, a back button and this one would leave no room for the title.
   static bool isShownIn(BuildContext context) =>
-      !Navigator.of(context).canPop() || MediaQuery.widthOf(context) >= 360;
+      _isFirstPage(context) || MediaQuery.widthOf(context) >= 360;
+
+  /// Whether the page around this button is the first one of its tab. Asking the navigator would
+  /// be wrong: that one can go back as soon as any page is on top, also while this one is behind.
+  static bool _isFirstPage(BuildContext context) =>
+      ModalRoute.of(context)?.isFirst ?? true;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +32,7 @@ class SwitchLanguageButton extends StatelessWidget {
 
     const icon = Icon(Icons.translate);
     final hasRoom = context.valueByScreen(mobile: false, smallDesktop: true);
-    if (!hasRoom || Navigator.of(context).canPop()) {
+    if (!hasRoom || !_isFirstPage(context)) {
       return IconButton(
         icon: icon,
         tooltip: strings.switchLanguage,
