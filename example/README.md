@@ -1,61 +1,63 @@
-# Flutter Scalify Example (Ultimate Showcase) 🧪
+# The example of flutter_scalify
 
-This project demonstrates the full power of the **Scalify Layout System v3.1.0**. It is a comprehensive showcase of how to build complex, responsive, and adaptive UIs that work perfectly on everything from a small Watch to a 4K Desktop.
+A small shop for art prints that fits a phone of 240×390 as well as a large desktop window, and a page for every feature of the package.
 
-## What to Look For? 👁️
-
-When running the app (resize the window to see the magic):
-
-1.  **Builder Pattern:** The app uses `ScalifyProvider` with the `builder` pattern, placing it **above** `MaterialApp` for optimal rebuild performance.
-2.  **The Profile Header:** Watch it switch from a vertical `Column` (Mobile) to a horizontal `Row` (Desktop) automatically using `ResponsiveFlex`.
-3.  **Adaptive Cards:** Notice how the product cards change their internal layout (Icon on top vs Icon on left) based on how squeezed they are.
-4.  **Theme Auto-Scaling:** All text scales perfectly without manually adding `.fz` to every widget, using the `ScalifyAspect.scale` with manual `fontSizeFactor`.
-5.  **Smart Visibility:** Watch certain elements vanish or appear based on the device type using `ResponsiveVisibility`.
-6.  **Geometric Scaling:** Check the **ScalifyBox Grid** section. The items scale up and down geometrically without changing their layout structure.
-7.  **Auto-Fit Grid:** The last section simulates an API list that lazily loads and wraps items automatically based on available width.
-
-## Features Demonstrated 🛠️
-
-### 1. Builder Pattern & Granular Notifications (v3.0.0)
-- **Builder Pattern**: `ScalifyProvider` wraps `MaterialApp` using `builder:` — prevents cascading rebuilds on window resize.
-- **`ScalifyAspect.scale`**: Only subscribes to scale changes (not type or text), reducing unnecessary rebuilds.
-- **`enableGranularNotifications: true`**: Enables `InheritedModel`-based selective notifications.
-
-### 2. Responsive Layouts
-- **`ResponsiveFlex`**: Used in the Profile Header. It intelligently switches axis based on screen width breakpoints.
-- **`ResponsiveGrid`**: Used throughout the app. It supports 6 tiers of breakpoints (Watch → Large Desktop).
-
-### 3. Component-Driven Design
-- **`AdaptiveContainer`**: Used in the "Adaptive Cards" section. Unlike media queries which look at the *screen*, this widget looks at the *parent container width*.
-
-### 4. Local & Proportional Scaling
-- **`ScalifyBox`**: Used in the "ScalifyBox Grid". It creates a sandbox where everything inside scales proportionally relative to a reference size (100×120).
-
-### 5. Enterprise-Grade Features
-- **🛡️ 4K Protection**: The app is wrapped in `AppWidthLimiter` (maxWidth: 1200, minWidth: 230).
-- **🔄 Auto Swap Dimensions**: `autoSwapDimensions: true` for landscape support.
-- **⚡ Zero-Allocation Math**: All scaling uses O(1) inline engine with `vm:prefer-inline`.
-
-## 🧩 API Cheat Sheet
-
-| Extension | Meaning | Example |
-| :--- | :--- | :--- |
-| `.fz` | Font Size | Scaled + clamped + accessibility |
-| `.iz` | Icon Size | Proportional scaling |
-| `.s` | Size/Space | General scaling factor |
-| `.w` | Width | Width-based scaling |
-| `.h` | Height | Height-based scaling |
-| `.pw` | % Width | `50.pw` = 50% of screen width |
-| `.hp` | % Height | `25.hp` = 25% of screen height |
-| `.p` | Padding | `16.p`, `[10, 20].p`, `[10, 5, 10, 5].p` |
-| `.br` | Border Radius | `12.br` (Circular) |
-| `.sbh` | SizedBox Height | `20.sbh` |
-| `.sbw` | SizedBox Width | `10.sbw` |
-
-## Running the Example
-
-```bash
+```shell
 cd example
-flutter pub get
 flutter run
 ```
+
+It starts in **English**, whatever the language of your device is. The button with the two letters in the bar changes the whole app to **Arabic**, from right to left, and back. The open page, the text in a form and the place in a list stay. It is the same setting as the language on the page "Settings" and in the inspector.
+
+It works without a network: all pictures are in the app. Only the web version loads Flutter's engine and its fonts from Google's servers.
+
+## The shop
+
+| Page | What to look at |
+|---|---|
+| **Home** | A bar, a rail or a sidebar, depending on the window. Four numbers in one, two or four columns. A ring that keeps its proportions (`ScalifyBox`), and a chart that follows its own width (`ContainerQuery`) |
+| **Catalog** | A grid with as many columns as fit. In a wide window, the details of a print are beside it, and in a narrow one on a page of their own, with a picture that closes to a title (`ScalifySliverAppBar`). They stand below each other or side by side, depending on their own space (`AdaptiveContainer`) |
+| **Orders** | 200 orders: cards on a phone, and a table that can be sorted in a wider window (`ResponsiveTable`) |
+| **Settings** | A form that keeps its text and its focus while the phone is turned. Also the language, the colors and the text size of the app |
+
+## The lab
+
+28 pages, one for each feature. Each has a demo that you can change, the live values, an explanation, and the code to copy:
+
+- **Sizes:** numbers and methods, shares of the window, padding, gaps, corners, spacing tokens, the theme, watches
+- **Parts of a page:** sections, the width limiter, insets, container queries, `AdaptiveContainer`, `ScalifyBox`
+- **Layout by class:** values, grid, flex, wrap, orientation, visibility, constraints, navigation, transitions
+- **Content and tools:** text, images, tables, slivers, the debug panel
+
+## The inspector
+
+The button with the sliders opens it. It simulates a window of any size up to 5120×2880, a watch, a notch, a keyboard, larger text and the text sizes of Android 14, changes the language, the direction, the theme and every setting of the package, and shows the four scales. It also counts what is built again.
+
+## How it is built
+
+The setup is the one that the package supports, in [`lib/app/example_app.dart`](lib/app/example_app.dart): a `ScalifyProvider` in the `builder` of the `MaterialApp`, and a `ScalifyTheme` directly below it. Your own app needs nothing else. The simulated window, the inspector and the counters around it are tools of this example.
+
+Worth a look for your own app:
+
+- [`lib/app/app_shell.dart`](lib/app/app_shell.dart): tabs with pages of their own, and Android's back button
+- [`lib/shared/list_with_details.dart`](lib/shared/list_with_details.dart): what is open stays open when the window gets wider or narrower
+- [`lib/shared/focus_in_sight.dart`](lib/shared/focus_in_sight.dart): the Tab key scrolls to whatever it comes to
+- [`lib/shared/app_page.dart`](lib/shared/app_page.dart): a page that isn't wider than 1200 pixels, while its bar reaches the edges
+
+## What was checked
+
+- **Real:** windows on Windows from 240×390 to 1709×1047, and a Redmi Note 8, also with its display set to 240×390, 240×427 and 320×568. In both languages, light and dark, with text at 1.0×, 1.4× and 2.0×.
+- **Simulated,** in the inspector: 1920×1080 to 5120×2880, and a watch of 200×200.
+- **Not checked:** iOS, macOS and Linux.
+
+The tests of the example open every page in 15 windows from 240×390 to 5120×2880: `flutter test`.
+
+## Measure it yourself
+
+[`integration_test/frame_times_test.dart`](integration_test/frame_times_test.dart) records Flutter's timeline while the example scrolls, turns, types and changes tabs. With a phone connected, in this folder:
+
+```shell
+flutter drive --profile --no-dds --endless-trace-buffer --driver=test_driver/integration_test.dart --target=integration_test/frame_times_test.dart
+```
+
+`build/` then has two files for each part: one for a viewer like Perfetto, and one with the times. What came out on a Redmi Note 8 is in the [README of the package](https://github.com/alaa989/flutter_scalify/blob/main/README.md#performance).

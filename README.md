@@ -1,119 +1,108 @@
-# Flutter Scalify 🚀
+# flutter_scalify
 
 [![pub package](https://img.shields.io/pub/v/flutter_scalify.svg)](https://pub.dev/packages/flutter_scalify)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-[![Flutter](https://img.shields.io/badge/Flutter-3.0+-blue.svg)](https://flutter.dev)
-[![Dart](https://img.shields.io/badge/Dart-3.0+-0175C2.svg)](https://dart.dev)
-[![Tests](https://img.shields.io/badge/Tests-312%20passed-brightgreen.svg)](#)
-[![Platform](https://img.shields.io/badge/Platform-Android%20|%20iOS%20|%20Web%20|%20macOS%20|%20Linux%20|%20Windows-purple.svg)](#)
 
-**The Intelligent Scaling Engine for Flutter.**
+Sizes, text and spacing that follow the window, and widgets that change their layout with it: grids, navigation, tables, images and slivers. One design then works on small phones, tablets and large desktop windows, from left to right and from right to left.
 
-A complete, high-performance responsive system — not just a sizing tool. Scale your entire UI across Mobile, Web, and Desktop with simple extensions, smart container queries, and zero overhead.
+<img src="https://raw.githubusercontent.com/alaa989/flutter_scalify/main/screenshots/desktop.png" alt="The example app in a window of 1280×720: a sidebar, four numbers side by side and a panel beside them" width="100%">
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/alaa989/flutter_scalify/master/screenshots/demo.gif" alt="Scalify Responsive Demo" width="600"/>
-</p>
+| Tablet window, 768×1024 | Phone, Redmi Note 8 | Laptop window, dark |
+|---|---|---|
+| <img src="https://raw.githubusercontent.com/alaa989/flutter_scalify/main/screenshots/tablet.png" alt="The same page in a tablet window: a navigation rail and two columns" width="260"> | <img src="https://raw.githubusercontent.com/alaa989/flutter_scalify/main/screenshots/phone.png" alt="The same page on a phone: one column and a bar at the bottom" width="190"> | <img src="https://raw.githubusercontent.com/alaa989/flutter_scalify/main/screenshots/dark.png" alt="200 orders as a table that can be sorted, beside the details of one order, in dark mode" width="400"> |
 
----
+The same app while its window gets wider and narrower again:
 
-## 📑 Table of Contents
+![The example app in a real window, from 390 to 1280 pixels wide and back](https://raw.githubusercontent.com/alaa989/flutter_scalify/main/screenshots/demo.gif)
 
-| Section | Description |
-| :--- | :--- |
-| [⚡️ Why Scalify?](#️-why-scalify-️) | Full feature checklist |
-| [📦 Installation](#-installation) | Setup guide |
-| [🚀 Quick Start](#-quick-start) | First integration |
-| [⚙️ ScalifyConfig](#️-scalifyconfig--full-reference) | Foundation — design dimensions, breakpoints, performance |
-| [📚 API Cheat Sheet](#-api-cheat-sheet) | All extensions at a glance |
-| [💻 Complete Example](#-complete-example) | Full working code |
-| [📏 Best Practices](#-best-practices--consistent-ui) | Which extension for which element |
-| [🎨 Theme Auto-Scaling](#-theme-auto-scaling) | One-line theme scaling |
-| [📱 Screen Breakpoints](#-screen-breakpoints) | 6-tier breakpoint reference |
-| **— Widgets —** | |
-| [🚀 Core Layout Widgets](#-responsive-widgets) | Grid, Flex, Layout, Visibility, Builder |
-| [📦 Container Queries](#-container-queries) | ContainerQuery, AdaptiveContainer |
-| [🧱 ScalifyBox](#-scalifybox--local-scaling) | Local container scaling |
-| [🧩 ScalifySection](#-scalifysection--independent-section-scaling) | Split-screen scaling |
-| [🛡️ AppWidthLimiter](#️-appwidthlimiter--ultra-wide-protection) | Ultra-wide protection |
-| [🔤 ResponsiveText](#-responsivetext--smart-auto-resizing-text) | Auto-resize text |
-| [📏 ResponsiveSpacing](#-responsivespacing--design-token-system) | Design token spacing |
-| [🔍 ScalifyDebugOverlay](#-scalifydebugoverlay--developer-tools) | Debug metrics panel |
-| [🌐 ResponsiveNavigation](#-responsivenavigation--adaptive-navigation) | Bottom/Rail/Sidebar |
-| [🔄 ResponsiveWrap](#-responsivewrap--smart-auto-wrapping) | Auto line-wrapping |
-| [🖼️ ResponsiveImage](#️-responsiveimage--screen-adaptive-images) | Per-screen images |
-| [🎭 AnimatedResponsiveTransition](#-animatedresponsivetransition--smooth-layout-switching) | Smooth layout switching |
-| [📊 ResponsiveTable](#-responsivetable--adaptive-data-display) | DataTable ↔ Cards |
-| [🧮 ResponsiveConstraints](#-responsiveconstraints--screen-adaptive-constraints) | Per-screen BoxConstraints |
-| [🏗️ ScalifySliver](#️-scalifysliver--responsive-sliver-widgets) | SliverAppBar/Header/Persistent |
-| **— Reference —** | |
-| [🔄 Live Resizing](#-live-resizing-desktop--web) | Desktop/Web resize handling |
-| [🧠 Engine Internals](#-advanced-how-the-engine-works) | Performance deep-dive |
-| [📋 Migration Guide](#-migration-from-v2x--v300) | v2.x → v3.0.0 |
-| [🧪 Testing](#-testing) | 312 tests |
+## Contents
 
----
+- [When to use it](#when-to-use-it)
+- [Requirements](#requirements)
+- [Setup](#setup)
+- [How sizes work](#how-sizes-work)
+- [Sizes in your code](#sizes-in-your-code)
+- [Settings](#settings)
+- [How widgets update](#how-widgets-update)
+- [Widgets](#widgets)
+- [Accessibility](#accessibility)
+- [Right-to-left and localization](#right-to-left-and-localization)
+- [Watches](#watches)
+- [Several windows](#several-windows)
+- [Name clashes](#name-clashes)
+- [Known limits](#known-limits)
+- [Performance](#performance)
+- [Moving from 3.x to 4.0.0](#moving-from-3x-to-400)
+- [Coming from flutter_screenutil](#coming-from-flutter_screenutil)
+- [Coming from sizer](#coming-from-sizer)
+- [Testing an app that uses it](#testing-an-app-that-uses-it)
+- [Example](#example)
 
-## ⚡️ Why Scalify?
+## When to use it
 
-| Feature | Scalify |
-| :--- | :---: |
-| **O(1) Inline Math** (vm:prefer-inline) | ✅ |
-| **Container Queries** (Rebuild by parent size) | ✅ |
-| **4K/Ultra-Wide Smart Dampening** | ✅ |
-| **Responsive Grid System** (6-Tier) | ✅ |
-| **Builder Pattern** (Above MaterialApp) | ✅ |
-| **InheritedModel** (Granular Rebuild) | ✅ |
-| **Debounce on Resize** (Desktop/Web) | ✅ |
-| **Section Scaling** (ScalifySection) | ✅ |
-| **Local Scaler** (ScalifyBox) | ✅ |
-| **6 Screen Types** (Watch → Large Desktop) | ✅ |
-| **Theme Auto-Scaling** (One line) | ✅ |
-| **Percentage Scaling** (.pw .hp) | ✅ |
-| **Responsive Text** (Auto-resize + ShortText) | ✅ |
-| **Design Token Spacing** (xs → xxl) | ✅ |
-| **Debug Overlay** (Draggable, Live Metrics) | ✅ |
-| **Adaptive Navigation** (Bottom/Rail/Sidebar) | ✅ |
-| **Responsive Wrap** (Auto line-wrapping) | ✅ |
-| **Responsive Image** (Per-screen sources) | ✅ |
-| **Animated Transitions** (Smooth layout switch) | ✅ |
-| **Responsive Table** (DataTable ↔ Cards) | ✅ |
-| **Responsive Constraints** (Per-screen BoxConstraints) | ✅ |
-| **Sliver Widgets** (AppBar/Header/Persistent) | ✅ |
-| **Simple `.w` `.h` `.sp` Extensions** | ✅ |
-| **Zero External Dependencies** | ✅ |
-| **312 Tests Passing** | ✅ |
+It fits when
 
----
+- you have a design for one phone and want its proportions on other phones,
+- the app also runs on tablets, foldables, desktops or the web, in windows that people resize,
+- you want a grid, a navigation or a table that changes with the window, and that keeps what somebody has typed.
 
-## 🖼️ Responsive Preview
+It is not the right tool when
 
-![Responsive Design Screenshots](./screenshots/screen.jpg)
+- your app looks right with Flutter's own sizes. A logical pixel is already about as large on every phone, and `MediaQuery.sizeOf` with a few `if`s may be all you need,
+- you have to support Flutter before 3.50, or can't move to `material_ui` yet, see [Requirements](#requirements),
+- a whole scene has to be larger or smaller as one picture, like in a game. That is what Flutter's `FittedBox` does.
 
----
+You don't have to use all of it. The sizes work without the widgets, and most widgets don't care how you write your sizes.
 
-## 📦 Installation
+## Requirements
 
-```yaml
-dependencies:
-  flutter_scalify: ^3.1.0
+| | |
+|---|---|
+| Flutter | 3.50 or later |
+| Dart | 3.14 or later, which comes with Flutter 3.50 |
+| Platforms | Android, iOS, Linux, macOS, web and Windows. [Known limits](#known-limits) says what was tested where |
+| Dependencies | One direct dependency: [`material_ui`](https://pub.dev/packages/material_ui), published by flutter.dev. It brings a few packages of its own |
+
+```shell
+flutter pub add flutter_scalify material_ui
 ```
 
-```bash
-flutter pub get
-```
+### Your app has to use `material_ui`
 
----
-
-## 🚀 Quick Start
-
-### ✅ Recommended: Builder Pattern (ScalifyProvider wraps MaterialApp)
-
-This is the **best practice** for maximum performance. Placing `ScalifyProvider` **above** `MaterialApp` prevents cascading rebuilds when screen size changes.
+Flutter has moved its Material library into the package `material_ui`, and `package:flutter/material.dart` is deprecated. The two have a `ThemeData`, a `Theme` and localizations of their own, and neither knows the other. This package uses the new one, so the app has to import it too:
 
 ```dart
-import 'package:flutter/material.dart';
 import 'package:flutter_scalify/flutter_scalify.dart';
+import 'package:material_ui/material_ui.dart';
+```
+
+An app from `flutter create` in Flutter 3.50.4 already does. An older app needs one command:
+
+```shell
+dart fix --apply --code=migrate_design_widgets
+```
+
+It changes the imports and adds `material_ui: any` to `pubspec.yaml`. Write `material_ui: ^1.14.0` there instead. If your app has localizations, `GlobalMaterialLocalizations` now comes from `material_ui` as well, and not from `flutter_localizations`.
+
+In an app that still imports the old library, sizes, grids, sections and text work. But `ThemeData.scale()` doesn't compile, `ScalifyTheme` does nothing for the theme of the app, and `ResponsiveNavigation`, `ResponsiveTable` and `ScalifySliverAppBar` miss that theme and can fail.
+
+If your app has moved, and another package of yours hasn't, `material_ui` has a `MaterialUiCompatibilityBridge` that hands the new theme to old widgets. Put it below `ScalifyTheme`, so that they get the scaled sizes too. It is meant to be temporary, and the analyzer reports it as deprecated:
+
+```dart
+MaterialApp(
+  builder: (context, child) => ScalifyProvider(
+    child: ScalifyTheme(child: MaterialUiCompatibilityBridge(child: child!)),
+  ),
+  home: const HomePage(),
+)
+```
+
+## Setup
+
+There is one supported setup: a `ScalifyProvider` in the `builder` of the `MaterialApp`, and a `ScalifyTheme` directly below it. Set `designWidth` and `designHeight` to the size of your design.
+
+```dart
+import 'package:flutter_scalify/flutter_scalify.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(const MyApp());
 
@@ -122,1498 +111,988 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ScalifyProvider(
-      config: const ScalifyConfig(
-        designWidth: 375,    // Your Figma/XD design width
-        designHeight: 812,   // Your Figma/XD design height
+    return MaterialApp(
+      theme: ThemeData(colorSchemeSeed: Colors.teal),
+      darkTheme: ThemeData(
+        colorSchemeSeed: Colors.teal,
+        brightness: Brightness.dark,
       ),
-      builder: (context, child) => MaterialApp(
-        theme: ThemeData.light().scale(context), // 🎨 Auto-scale theme
-        home: child,
+      builder: (context, child) => ScalifyProvider(
+        config: const ScalifyConfig(designWidth: 375, designHeight: 812),
+        child: ScalifyTheme(child: child!),
       ),
-      child: const HomeScreen(),
+      home: const HomePage(),
+    );
+  }
+}
+
+class HomePage extends StatelessWidget {
+  const HomePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Home')),
+      body: ListView(
+        padding: context.p(16),
+        children: [
+          // The text of the theme is already scaled.
+          Text('Welcome', style: Theme.of(context).textTheme.headlineSmall),
+          context.gap(Spacing.md),
+          Container(
+            height: context.s(120),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.primaryContainer,
+              borderRadius: context.br(12),
+            ),
+            child: Text('Card', style: TextStyle(fontSize: context.fz(20))),
+          ),
+        ],
+      ),
     );
   }
 }
 ```
 
-### Alternative: Child Pattern (ScalifyProvider inside MaterialApp)
+**Why inside the `builder`?** There, the provider is above the navigator, so every page, dialog and menu gets it, and below the window and the theme, which it needs. When the window changes, what uses a size is built again, and the `MaterialApp` is not. A provider around the `MaterialApp` would build the whole app again instead, and its context doesn't have the theme yet. That was the advice for 3.x, and it was wrong.
 
-```dart
-MaterialApp(
-  builder: (context, child) {
-    return ScalifyProvider(
-      config: const ScalifyConfig(designWidth: 375, designHeight: 812),
-      child: child ?? const SizedBox(),
-    );
-  },
-  home: const HomeScreen(),
-);
-```
+Without a provider, everything that takes a context throws an error that says so.
 
-> 💡 **Tip:** The builder pattern is recommended because it puts `ScalifyProvider` above `MaterialApp`, so changing window size doesn't rebuild `MaterialApp` itself.
+## How sizes work
 
----
+The **shorter side** of the window decides how large things are. So turning a phone changes nothing, and a low, wide window doesn't shrink the interface.
 
-## ⚙️ ScalifyConfig — Full Reference
+- **Up to 1.2 times the design, sizes follow the window exactly.** On a phone 393 wide, a design of 375 is drawn 1.05 times as large.
+- **Beyond that, they grow slowly.** A large screen shows more, and not the same in huge. Text and icons grow even more slowly than the rest.
+- **Text never gets smaller than 11 pixels.** Text that was designed smaller keeps its size.
+- **The width and the height have a say, but a small one.** `.w` follows the width and `.h` the height, and both stay within 1.25 times of `.s`.
 
-> **This is the foundation of Scalify.** Every developer should understand `ScalifyConfig` first — it controls design dimensions, breakpoints, font clamping, scaling bounds, 4K protection, and performance tuning. All other features depend on these settings.
+In numbers, for a design of 375×812 and the default settings. "Class" decides about the layout of the widgets, and only the width counts for that.
 
-```dart
-ScalifyConfig(
-  // ─── 📐 Design Baseline ──────────────────────────────────────────
-  // These values should match your UI design file (e.g., Figma, XD).
-  // Scalify calculates scale factors by comparing actual screen size
-  // to these reference dimensions.
-  designWidth: 375.0,             // Your design's reference width in pixels
-  designHeight: 812.0,            // Your design's reference height in pixels
+| Window | Class | `16.s` | `16.w` | `16.h` | `16.fz` | `12.fz` | Looked at |
+|---|---|---|---|---|---|---|---|
+| 240×390 | mobile | 10.2 | 10.2 | 8.2 | 12.8 | 11.0 | real window, phone |
+| 240×427 | mobile | 10.2 | 10.2 | 8.4 | 12.8 | 11.0 | real window, phone |
+| 320×568 | mobile | 13.7 | 13.7 | 11.2 | 13.7 | 11.0 | real window, phone |
+| 375×812 | mobile | 16.0 | 16.0 | 16.0 | 16.0 | 12.0 | real window |
+| 393×851 | mobile | 16.8 | 16.8 | 16.8 | 16.8 | 12.6 | phone |
+| 812×375 | tablet | 16.0 | 20.0 | 12.8 | 16.0 | 12.0 | real window |
+| 768×1024 | tablet | 20.8 | 26.0 | 20.2 | 20.0 | 15.0 | real window |
+| 1024×768 | smallDesktop | 20.8 | 26.0 | 16.6 | 20.0 | 15.0 | real window |
+| 1280×720 | desktop | 20.6 | 25.8 | 16.5 | 19.9 | 15.0 | real window |
+| 1440×900 | desktop | 21.3 | 26.6 | 17.7 | 20.3 | 15.2 | real window |
+| 1920×1080 | largeDesktop | 21.9 | 27.4 | 21.3 | 20.6 | 15.4 | simulated |
+| 2560×1440 | largeDesktop | 22.9 | 28.6 | 28.4 | 21.1 | 15.8 | simulated |
+| 3840×2160 | largeDesktop | 24.3 | 30.4 | 30.4 | 21.8 | 16.3 | simulated |
+| 5120×2880 | largeDesktop | 25.4 | 31.7 | 31.7 | 22.3 | 16.7 | simulated |
 
-  // ─── 📱 Breakpoints ──────────────────────────────────────────────
-  // Define exact pixel boundaries for each screen type.
-  // These control when ResponsiveGrid, ResponsiveVisibility,
-  // ResponsiveNavigation, etc. switch their layout.
-  watchBreakpoint: 300.0,         // < 300px = Watch
-  mobileBreakpoint: 600.0,        // 300–600px = Mobile
-  tabletBreakpoint: 900.0,        // 600–900px = Tablet
-  smallDesktopBreakpoint: 1200.0, // 900–1200px = Small Desktop
-  desktopBreakpoint: 1800.0,      // 1200–1800px = Desktop
-  //                               // > 1800px = Large Desktop
+"Real window" is a window of the example on Windows, and "phone" a Redmi Note 8, which also played the three smaller sizes with Android's own display settings. "Simulated" means the example's own frame, which scales a window of that size down to fit. No screen that large was at hand: the largest real window was 1709×1047.
 
-  // ─── 🔡 Font Control ─────────────────────────────────────────────
-  // These ensure font sizes remain readable on all devices.
-  // .fz extension uses these bounds for clamping.
-  minFontSize: 6.0,               // Minimum allowed font size (floor)
-  maxFontSize: 256.0,             // Maximum allowed font size (ceiling)
-  respectTextScaleFactor: true,   // Respect system accessibility text scaling
+These sizes come before the system's text size. If somebody has set that to 1.5×, Flutter makes `16.fz` 1.5 times as large, once. The package doesn't touch it.
 
-  // ─── 📏 Scale Bounds ──────────────────────────────────────────────
-  // Prevent extreme scaling that would distort the UI.
-  // E.g., on a 4K monitor, the scale might be 5.0x — maxScale caps it.
-  minScale: 0.5,                  // UI never scales below 50%
-  maxScale: 4.0,                  // UI never scales above 400%
+### The classes
 
-  // ─── 🛡️ 4K / Ultra-Wide Protection ───────────────────────────────
-  // On very wide screens (e.g., 3840px), raw scaling would make text
-  // enormous. Smart Dampening kicks in above the threshold width.
-  memoryProtectionThreshold: 1920.0,  // Width where dampening starts
-  highResScaleFactor: 0.65,           // Dampening strength (0.0–1.0)
-  //   0.0 = full dampening (scale stops growing)
-  //   1.0 = no dampening (linear scaling continues)
-  //   0.65 = balanced (recommended)
+| Class | Width of the window |
+|---|---|
+| `ScreenType.mobile` | below 600 |
+| `ScreenType.tablet` | 600 to 899 |
+| `ScreenType.smallDesktop` | 900 to 1199 |
+| `ScreenType.desktop` | 1200 to 1799 |
+| `ScreenType.largeDesktop` | 1800 and more |
+| `ScreenType.watch` | only with [watch support](#watches) |
 
-  // ─── ⚡ Performance Tuning ────────────────────────────────────────
-  // These prevent excessive widget rebuilds during window resizing
-  // (Desktop/Web). Most apps can use defaults.
-  debounceWindowMillis: 120,          // Wait 120ms after last resize event
-  rebuildScaleThreshold: 0.01,        // Ignore scale changes < 1%
-  rebuildWidthPxThreshold: 4.0,       // Ignore width changes < 4px
-  enableGranularNotifications: false, // Enable InheritedModel aspect filtering
+A phone that is held sideways is often as wide as a tablet, and so counts as one. `context.responsiveData.isShort` tells the two apart: it is true below 480 pixels of height.
 
-  // ─── 🔄 Orientation ──────────────────────────────────────────────
-  // If true, swaps designWidth/designHeight in landscape orientation.
-  // Useful for apps that have separate landscape designs.
-  autoSwapDimensions: false,
+Where a widget or `valueByScreen` has values for some classes only, the others take that of the next smaller class that has one. So `mobile: 1` alone means one column everywhere.
 
-  // ─── 🔧 Minimum Window Width ──────────────────────────────────────
-  // If > 0, enables horizontal scrolling when the window is narrower
-  // than this value. Prevents content from being crushed on tiny windows.
-  minWidth: 0.0,
+## Sizes in your code
 
-  // ─── 🏷️ Legacy Compatibility ─────────────────────────────────────
-  // Only needed when migrating from v1.x with ContainerQuery tier system.
-  legacyContainerTierMapping: false,
-  showDeprecationBanner: true,        // Shows debug banner when legacy = true
-)
-```
-
-### 📐 What Each Setting Affects
-
-| Setting | What it controls | Default |
-| :--- | :--- | :---: |
-| `designWidth` / `designHeight` | Base reference for `.w`, `.h`, `.s`, `.fz` etc. | `375` / `812` |
-| `watchBreakpoint` → `desktopBreakpoint` | `ScreenType` classification for all responsive widgets | See above |
-| `minFontSize` / `maxFontSize` | `.fz` clamping range | `6` / `256` |
-| `minScale` / `maxScale` | Scale factor bounds for all extensions | `0.5` / `4.0` |
-| `memoryProtectionThreshold` | 4K dampening activation width | `1920` |
-| `highResScaleFactor` | Dampening strength on ultra-wide | `0.65` |
-| `debounceWindowMillis` | Resize debounce for Desktop/Web | `120` |
-| `rebuildScaleThreshold` | Minimum scale change to trigger rebuild | `0.01` |
-| `rebuildWidthPxThreshold` | Minimum px change to trigger rebuild | `4.0` |
-
-> 💡 **Most apps only need to set `designWidth` and `designHeight`.** All other values have smart defaults.
-
----
-
-## 📚 API Cheat Sheet
-
-### 1. Size & Font
-
-| Extension | Example | Description |
-| :---: | :--- | :--- |
-| `.w` | `100.w` | **Width** — Scales based on screen width ratio |
-| `.h` | `50.h` | **Height** — Scales based on screen height ratio |
-| `.s` | `20.s` | **Size** — General scaling (min of width/height) |
-| `.fz` | `16.fz` | **Font Size** — Scaled + clamped + accessibility |
-| `.iz` | `24.iz` | **Icon Size** — Proportional icon scaling |
-| `.r` | `12.r` | **Radius** — Based on min(scaleWidth, scaleHeight) |
-| `.si` | `10.si` | **Scaled Int** — Rounded integer for native APIs |
-| `.sc` | `16.sc` | **Scale** — Alias for `.s` |
-| `.ui` | `16.ui` | **UI** — Alias for `.s` |
-
-### 2. Percentage Scaling
-
-| Extension | Example | Description |
-| :---: | :--- | :--- |
-| `.pw` | `50.pw` | **50% of screen width** |
-| `.hp` | `25.hp` | **25% of screen height** |
-
-### 3. Spacing (SizedBox)
-
-| Extension | Example | Output |
-| :---: | :--- | :--- |
-| `.sbh` | `20.sbh` | `SizedBox(height: 20.h)` |
-| `.sbw` | `10.sbw` | `SizedBox(width: 10.w)` |
-| `.sbhw()` | `20.sbhw(width: 10)` | `SizedBox(height: 20.h, width: 10.w)` |
-| `.sbwh()` | `10.sbwh(height: 20)` | `SizedBox(width: 10.w, height: 20.h)` |
-
-### 4. Padding (EdgeInsets)
-
-| Extension | Example | Output |
-| :---: | :--- | :--- |
-| `.p` | `16.p` | `EdgeInsets.all(16.s)` |
-| `.ph` | `16.ph` | `EdgeInsets.symmetric(horizontal: 16.w)` |
-| `.pv` | `16.pv` | `EdgeInsets.symmetric(vertical: 16.h)` |
-| `.pt` | `16.pt` | `EdgeInsets.only(top: 16.h)` |
-| `.pb` | `16.pb` | `EdgeInsets.only(bottom: 16.h)` |
-| `.pl` | `16.pl` | `EdgeInsets.only(left: 16.w)` |
-| `.pr` | `16.pr` | `EdgeInsets.only(right: 16.w)` |
-
-**List Shorthand:**
-
-```dart
-[20, 10].p      // EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h)
-[10, 5, 10, 5].p // EdgeInsets.fromLTRB(10.w, 5.h, 10.w, 5.h)
-```
-
-### 5. Border Radius
-
-| Extension | Example | Output |
-| :---: | :--- | :--- |
-| `.br` | `12.br` | `BorderRadius.circular(12.r)` |
-| `.brt` | `12.brt` | Top corners only |
-| `.brb` | `12.brb` | Bottom corners only |
-| `.brl` | `12.brl` | Left corners only |
-| `.brr` | `12.brr` | Right corners only |
-
-### 6. Context API (for `const` widgets)
-
-When widgets are inside a `const` tree and can't use global extensions, use context:
-
-```dart
-context.w(100)    // Width scaling
-context.h(50)     // Height scaling
-context.r(12)     // Radius (min of scaleWidth/scaleHeight)
-context.sp(16)    // Scale factor
-context.fz(18)    // Font size (clamped + accessibility)
-context.iz(24)    // Icon size
-context.s(10)     // General scale
-context.pw(50)    // 50% of screen width
-context.hp(25)    // 25% of screen height
-```
-
----
-
-## 💻 Complete Example
+There are two ways to write the same size. **Methods of the context are the better choice**, because they follow the nearest section and build only the widget that uses them. Extensions on numbers are shorter, and always follow the whole window.
 
 ```dart
 Container(
-  padding: [20, 10].p,           // Symmetric padding
-  width: 300.w,                   // Responsive width
-  height: 200.h,                  // Responsive height
-  decoration: BoxDecoration(
-    color: Colors.white,
-    borderRadius: 20.brt,         // Top border radius
-    boxShadow: [
-      BoxShadow(
-        color: Colors.black12,
-        offset: Offset(0, 4.s),   // Scaled offset
-        blurRadius: 10.s,
-      )
-    ],
-  ),
-  child: Column(
-    children: [
-      Icon(Icons.star, size: 32.iz),                                  // Scaled icon
-      16.sbh,                                                          // Spacing
-      Text("Scalify", style: TextStyle(fontSize: 24.fz)),             // Scaled font
-      8.sbh,
-      Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text("Start", style: TextStyle(fontSize: 14.fz)),
-          8.sbw,                                                       // Width spacing
-          Icon(Icons.arrow_forward, size: 16.iz),
-        ],
-      )
-    ],
-  ),
+  width: context.w(200),
+  padding: context.p(16),
+  child: Text('Hello', style: TextStyle(fontSize: context.fz(16))),
+)
+
+// The same, shorter, and with the size of the window also inside of a section.
+Container(
+  width: 200.w,
+  padding: 16.p,
+  child: Text('Hello', style: TextStyle(fontSize: 16.fz)),
 )
 ```
 
----
-
-## 📏 Best Practices — Consistent UI
-
-Use the right extension for each element to maintain a consistent UI across all screen sizes:
-
-| Element | Use | Why |
-| :--- | :---: | :--- |
-| **Text / Fonts** | `.fz` | Scaled + clamped + accessibility |
-| **Icons** | `.iz` / `.s` | Proportional to screen |
-| **Button height** | `.s` | ❌ Never `.h` — distorts on wide screens |
-| **Input field height** | `.s` | ❌ Never `.h` — text overflows |
-| **Container width** | `.w` | Follows screen width |
-| **Container height** | `.s` | Stays proportional |
-| **Horizontal padding** | `.w` | Follows width |
-| **Vertical spacing** | `.h` | Adapts to screen height |
-| **General spacing** | `.s` | Balanced proportional |
-| **Border radius** | `.r` / `.br` | Uses min(scaleW, scaleH) |
-
-> ⚠️ **Common Mistake:** Using `.h` for button/input heights causes them to shrink on wide screens (where height < width), making text overflow.
->
-> ✅ **Fix:** Use `.s` — it uses `min(scaleWidth, scaleHeight)` which stays balanced.
-
-```dart
-// ❌ Wrong — height shrinks on wide screens
-SizedBox(height: 48.h, child: ElevatedButton(...))
-
-// ✅ Correct — stays proportional everywhere
-SizedBox(height: 48.s, child: ElevatedButton(...))
-```
-
----
-
-## 🎨 Theme Auto-Scaling
-
-Scale your **entire** app theme with one line — no need to add `.fz` to every text widget.
-
-```dart
-ScalifyProvider(
-  builder: (context, child) => MaterialApp(
-    theme: ThemeData.light().scale(context),  // ✨ One line!
-    home: child,
-  ),
-  child: const HomeScreen(),
-)
-```
-
-> 💡 Automatically skips scaling when `scaleFactor == 1.0` for zero overhead.
-
----
-
-## 📱 Screen Breakpoints
-
-```
-┌──────────────┬─────────────────┬──────────────────────────┐
-│  Screen Type │   Width Range   │        Enum Value        │
-├──────────────┼─────────────────┼──────────────────────────┤
-│  Watch       │     < 300px     │  ScreenType.watch        │
-│  Mobile      │  300px - 600px  │  ScreenType.mobile       │
-│  Tablet      │  600px - 900px  │  ScreenType.tablet       │
-│  Small DT    │  900px - 1200px │  ScreenType.smallDesktop │
-│  Desktop     │ 1200px - 1800px │  ScreenType.desktop      │
-│  Large DT    │    > 1800px     │  ScreenType.largeDesktop │
-└──────────────┴─────────────────┴──────────────────────────┘
-```
-
----
-
-## 🚀 Responsive Widgets
-
-### ResponsiveGrid — The Ultimate Grid
-
-Supports **Manual Columns** (per screen type) and **Auto-Fit** (dynamic data).
-
-**Manual Mode:**
-
-```dart
-ResponsiveGrid(
-  spacing: 16,
-  runSpacing: 16,
-  watch: 1,
-  mobile: 2,
-  tablet: 3,
-  smallDesktop: 3,
-  desktop: 4,
-  largeDesktop: 5,
-  children: [/* widgets */],
-)
-```
-
-**Auto-Fit Mode (API data):**
-
-```dart
-ResponsiveGrid(
-  minItemWidth: 150,
-  itemCount: products.length,
-  itemBuilder: (context, index) => ProductCard(data: products[index]),
-)
-```
-
-**Sliver Mode (infinite scroll):**
-
-```dart
-CustomScrollView(
-  slivers: [
-    ResponsiveGrid(
-      useSliver: true,
-      mobile: 2,
-      desktop: 4,
-      itemCount: 100,
-      itemBuilder: (context, i) => ItemCard(i),
-    ),
-  ],
-)
-```
-
----
-
-### ResponsiveFlex — Row ↔ Column
-
-Automatically switches between `Row` and `Column` based on screen width.
-
-```dart
-ResponsiveFlex(
-  switchOn: ScreenType.mobile,    // Column on mobile, Row on larger
-  spacing: 20,
-  flipOnRtl: true,                // RTL support
-  children: [
-    UserAvatar(),
-    UserInfo(),
-  ],
-)
-```
-
-**Custom breakpoint:**
-
-```dart
-ResponsiveFlex(
-  breakpoint: 600,                // Column when width < 600
-  children: [Widget1(), Widget2()],
-)
-```
-
----
-
-### ResponsiveLayout — Orientation Switch
-
-```dart
-ResponsiveLayout(
-  portrait: Column(children: [Image(), Bio()]),
-  landscape: Row(children: [Image(), Bio()]),
-)
-```
-
----
-
-### ResponsiveVisibility — Show/Hide by Screen Type
-
-```dart
-// Whitelist: Show ONLY on mobile
-ResponsiveVisibility(
-  visibleOn: [ScreenType.mobile],
-  child: MobileNavBar(),
-)
-
-// Blacklist: Hide on desktop
-ResponsiveVisibility(
-  hiddenOn: [ScreenType.desktop, ScreenType.largeDesktop],
-  replacement: DesktopSidebar(),   // Optional replacement widget
-  child: MobileDrawer(),
-)
-```
-
----
-
-### ResponsiveBuilder — Direct Data Access
-
-```dart
-ResponsiveBuilder(
-  builder: (context, data) {
-    return Text("Screen: ${data.screenType} — ${data.width.toInt()}px");
-  },
-)
-```
-
----
-
-### Conditional Logic — `valueByScreen`
-
-```dart
-final columns = context.valueByScreen<int>(
-  mobile: 2,
-  tablet: 3,
-  desktop: 4,
-  largeDesktop: 6,
-);
-```
-
----
-
-## 📦 Container Queries
-
-### ContainerQuery — Rebuild by Parent Size
-
-Unlike `MediaQuery` which reads the **screen** size, `ContainerQuery` reads the **parent widget's** size. Perfect for reusable components.
-
-```dart
-ContainerQuery(
-  breakpoints: [200, 400, 800],
-  onChanged: (prev, current) => print("Tier: ${current.tier}"),
-  builder: (context, query) {
-    if (query.isMobile) return CompactCard();
-    if (query.isTablet) return MediumCard();
-    return FullCard();
-  },
-)
-```
-
-**QueryTier values:** `xs`, `sm`, `md`, `lg`, `xl`, `xxl`
-
----
-
-### AdaptiveContainer — Tier-Based Widgets
-
-```dart
-AdaptiveContainer(
-  breakpoints: [200, 500],
-  xs: Icon(Icons.home),                    // < 200px
-  sm: Column(children: [Icon(), Text()]),  // 200-500px
-  lg: Row(children: [Icon(), Text(), Button()]),  // > 500px
-)
-```
-
----
-
-## 🧱 ScalifyBox — Local Scaling
-
-Scale elements relative to a **specific container** instead of the screen. Perfect for credit cards, game UIs, and embedded components.
-
-```dart
-ScalifyBox(
-  referenceWidth: 320,
-  referenceHeight: 200,
-  fit: ScalifyFit.contain,    // width | height | contain | cover
-  builder: (context, ls) {
-    return Container(
-      width: ls.w(300),         // Local width scaling
-      height: ls.h(180),        // Local height scaling
-      padding: ls.p(20),        // Local padding
-      decoration: BoxDecoration(
-        borderRadius: ls.br(12), // Local border radius
-      ),
-      child: Column(
-        children: [
-          Text("VISA", style: TextStyle(fontSize: ls.fz(18))),
-          ls.sbh(10),            // Local spacing
-        ],
-      ),
-    );
-  },
-)
-```
-
-**LocalScaler API:**
-
-| Method | Description |
-| :--- | :--- |
-| `ls.w(value)` | Local width scaling |
-| `ls.h(value)` | Local height scaling |
-| `ls.s(value)` | Local general scaling |
-| `ls.fz(value)` | Local font size (clamped) |
-| `ls.iz(value)` | Local icon size |
-| `ls.si(value)` | Rounded int |
-| `ls.p(value)` | `EdgeInsets.all` |
-| `ls.ph(value)` | Horizontal padding |
-| `ls.pv(value)` | Vertical padding |
-| `ls.br(value)` | `BorderRadius.circular` |
-| `ls.r(value)` | `Radius.circular` |
-| `ls.sbh(value)` | `SizedBox(height:)` |
-| `ls.sbw(value)` | `SizedBox(width:)` |
-| `ls.scaleFactor` | Current scale value |
-
----
-
-## 🧩 ScalifySection — Independent Section Scaling
-
-Creates an **independent scaling context** for any part of your UI. Essential for **split-screen** / **master-detail** layouts where each section should scale based on its own width.
-
-```dart
-Row(
-  children: [
-    // Sidebar: scales based on 300px width
-    SizedBox(
-      width: 300,
-      child: ScalifySection(child: Sidebar()),
-    ),
-    // Main content: scales based on remaining width
-    Expanded(
-      child: ScalifySection(child: MainContent()),
-    ),
-  ],
-)
-```
-
-> 💡 **Tip:** Inside a `ScalifySection`, use **context-based** extensions (`context.fz(16)`, `context.w(100)`) instead of global extensions (`16.fz`, `100.w`) for accurate section-local scaling.
-
-**Full Master-Detail Example:**
-
-```dart
-class MasterDetailLayout extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
-
-    // Mobile: bottom navigation
-    if (width < 900) {
-      return Scaffold(
-        body: MainPages(),
-        bottomNavigationBar: BottomNav(),
-      );
-    }
-
-    // Desktop: sidebar + content — each scales independently
-    return Row(
-      children: [
-        SizedBox(
-          width: 300,
-          child: ScalifySection(child: Sidebar()),
-        ),
-        Expanded(
-          child: ScalifySection(child: MainPages()),
-        ),
-      ],
-    );
-  }
-}
-```
-
----
-
-## 🛡️ AppWidthLimiter — Ultra-Wide Protection
-
-Centers and constrains your app on ultra-wide monitors.
-
-```dart
-AppWidthLimiter(
-  maxWidth: 1400,
-  minWidth: 360,               // Enables horizontal scroll below 360px
-  horizontalPadding: 16,
-  backgroundColor: Color(0xFFE2E8F0),
-  child: YourApp(),
-)
-```
-
----
-
-## 🔤 ResponsiveText — Smart Auto-Resizing Text
-
-A text widget that automatically shrinks font size to fit available space, and optionally shows shorter text on small screens.
-
-### Basic Usage
-
-```dart
-ResponsiveText(
-  'Welcome to our Amazing Application',
-  style: TextStyle(fontSize: 18.fz),
-  maxLines: 2,
-)
-```
-
-### Auto-Resize (Shrink to Fit)
-
-```dart
-ResponsiveText(
-  'This long heading will shrink to fit any container width',
-  style: TextStyle(fontSize: 24.fz, fontWeight: FontWeight.bold),
-  autoResize: true,        // Enables auto-shrinking
-  minFontSize: 12,         // Never shrinks below 12px
-  maxLines: 1,
-)
-```
-
-### Short Text for Small Screens
-
-```dart
-ResponsiveText(
-  'Welcome to our Premium Shopping Experience',
-  shortText: 'Welcome',   // Shows on mobile/watch
-  style: TextStyle(fontSize: 20.fz),
-)
-```
-
-### API Reference
-
-| Parameter | Type | Default | Description |
-| :--- | :--- | :---: | :--- |
-| `text` | `String` | required | The full text to display |
-| `shortText` | `String?` | `null` | Abbreviated text for small screens |
-| `autoResize` | `bool` | `false` | Enable auto font-size shrinking |
-| `minFontSize` | `double` | `8.0` | Floor for auto-resize |
-| `stepGranularity` | `double` | `0.5` | Precision of resize steps |
-| `maxLines` | `int?` | `null` | Maximum number of lines |
-| `overflow` | `TextOverflow` | `ellipsis` | Overflow behavior |
-
-> 💡 **Performance**: When `autoResize` is `false`, no `LayoutBuilder` is used — zero overhead.
-
----
-
-## 📏 ResponsiveSpacing — Design Token System
-
-A unified spacing system with predefined, scaled values — like design tokens in Figma.
-
-### Setup (Optional)
-
-```dart
-// Customize spacing values (or use defaults: 4, 8, 16, 24, 32, 48)
-ScalifySpacing.init(const SpacingScale(
-  xs: 4,
-  sm: 8,
-  md: 16,
-  lg: 24,
-  xl: 32,
-  xxl: 48,
-));
-```
-
-### Usage
+| Number | Context | What it is |
+|---|---|---|
+| `16.s` | `context.s(16)` | A size of any kind: buttons, cards, gaps. **Take this if you aren't sure** |
+| `16.r` `.sc` `.ui` | `context.r(16)` | Other names for `.s` |
+| `16.si` | `context.si(16)` | `.s`, rounded to a whole number |
+| `16.fz` | `context.fz(16)`, `context.sp(16)` | The size of a text, with its limits. Numbers have no `.sp` |
+| `24.iz` | `context.iz(24)` | The size of an icon. It grows like text, but has no limits in pixels |
+| `200.w` | `context.w(200)` | Follows the width of the window |
+| `100.h` | `context.h(100)` | Follows the height of the window |
+| `50.pw` | `context.pw(50)` | 50% of the width of the window, exactly |
+| `25.hp` | `context.hp(25)` | 25% of its height, exactly |
+
+When do you need `.w` or `.h`? For something that should use more of a wide or a high window than the rest, like the space at the sides of a page. At 1280×720, `16.w` is 25.8, `16.s` is 20.6 and `16.h` is 16.5. For a square or a circle, use one of them for both sides, and best `.s`.
+
+| Number | Context | What it is |
+|---|---|---|
+| `16.p` | `context.p(16)` | Padding on all sides, with `.s` |
+| `16.ph` `16.pv` | `context.ph(16)` `context.pv(16)` | At the sides, with `.w`. Above and below, with `.h` |
+| `16.pt` `.pb` `.pl` `.pr` | `context.pt(16)` … | One side: top, bottom, left, right |
+| `16.ps` `16.pe` | `context.ps(16)` `context.pe(16)` | Start and end, which follow the direction of the text |
+| `[16, 8].p` | `context.pList([16, 8])` | One number for all sides, two for horizontal and vertical, four for left, top, right, bottom. Any other length is an error |
+| `[16, 8, 24, 8].pd` | `context.pd([16, 8, 24, 8])` | The same with start and end instead of left and right |
+| `12.br` | `context.br(12)` | Four round corners |
+| `12.brt` `.brb` `.brl` `.brr` | `context.brt(12)` … | Two of them: top, bottom, left, right |
+| `12.brs` `12.bre` | `context.brs(12)` … | Two of them: start, end |
+| `20.sbh` `20.sbw` | `context.sbh(20)` … | A `SizedBox` as a gap in a column or a row |
+| `20.sbhw(width: 10)` | `context.sbhw(20, width: 10)` | A `SizedBox` with both, and `.sbwh` the other way round |
+
+A size that makes no sense, like a negative font size or NaN, is an `ArgumentError` that names the value.
+
+### Spacing tokens
+
+Six names instead of numbers all over the app. They are sizes of the design, and scaled like `.s`:
 
 ```dart
 Column(
   children: [
-    Text('Title', style: TextStyle(fontSize: 24.fz)),
-    Spacing.sm.gap,         // SizedBox(height: 8 * scaleFactor)
-    Text('Subtitle'),
-    Spacing.md.gap,         // SizedBox(height: 16 * scaleFactor)
-    Text('Body text'),
+    const Text('Title'),
+    context.gap(Spacing.sm),
+    Padding(padding: context.insetsH(Spacing.lg), child: const Text('Body')),
   ],
 )
+```
 
-Container(
-  padding: Spacing.lg.insets,    // EdgeInsets.all(24 * scaleFactor)
-  margin: Spacing.sm.insetsH,   // EdgeInsets.symmetric(horizontal: 8.s)
-  child: Content(),
+| | `xs` | `sm` | `md` | `lg` | `xl` | `xxl` |
+|---|---|---|---|---|---|---|
+| Default | 4 | 8 | 16 | 24 | 32 | 48 |
+
+- Gaps: `Spacing.md.gap` for a column, `.gapW` for a row, `.gapAll` for both.
+- Padding: `.insets`, `.insetsH`, `.insetsV`, `.insetsT`, `.insetsB`, `.insetsL`, `.insetsR`, and `.insetsS` and `.insetsE` for start and end.
+- The number itself: `Spacing.md.value`, or `context.spacing(Spacing.md)`.
+- Your own numbers: `ScalifyConfig(spacing: SpacingScale(sm: 6, md: 12))`.
+
+### Text of the theme
+
+`ScalifyTheme` scales the theme of the app for everything below it. `Theme.of(context).scale(context)` does the same for a theme of your own. Exactly this changes:
+
+- the font size of every style in `textTheme` and `primaryTextTheme`, like `context.fz()`,
+- the sizes in `typography` where a style has none of its own, so that every language keeps its measures,
+- the size in `iconTheme` and `primaryIconTheme`, like `context.iz()`.
+
+Fonts, weights, colors and line heights stay as they are. So do the sizes in the theme of a single kind of widget, like `appBarTheme` or `chipTheme`, and all padding. If nothing changes, for example at the size of the design, you get the same theme back.
+
+### A value for each class
+
+```dart
+final columns = context.valueByScreen(mobile: 1, tablet: 2, desktop: 4);
+final isWide = context.responsiveData.width > 1000;
+```
+
+`context.responsiveData` has everything that is known about the window: `size`, `width`, `height`, `screenType`, the four scales, `isShort` and the config. `context.responsiveHelper` offers the same as methods.
+
+## Settings
+
+All are parameters of `ScalifyConfig`. A new config while the app runs applies at once.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `designWidth` | 375 | The size of your design |
+| `designHeight` | 812 | |
+| `mobileBreakpoint` | 600 | Where the class `tablet` begins |
+| `tabletBreakpoint` | 900 | Where `smallDesktop` begins |
+| `smallDesktopBreakpoint` | 1200 | Where `desktop` begins |
+| `desktopBreakpoint` | 1800 | Where `largeDesktop` begins |
+| `exactScaleLimit` | 1.2 | Up to this ratio, sizes follow the window exactly |
+| `uiGrowth` | 0.15 | How fast sizes grow beyond that: 0 not at all, 1 fully |
+| `fontGrowth` | 0.08 | The same for text and icons |
+| `axisStretch` | 1.25 | How far `.w` and `.h` may be away from `.s` |
+| `minScale` | 0.5 | Limits for `.s`. The upper one also holds for `.w` and `.h` |
+| `maxScale` | 2 | |
+| `minFontScale` | 0.8 | Limits for how much text and icons shrink and grow |
+| `maxFontScale` | 1.5 | |
+| `minFontSize` | 11 | The smallest size of a text in pixels. It never makes text larger than designed |
+| `maxFontSize` | 256 | The largest one |
+| `watch` | none | [Watch support](#watches) |
+| `spacing` | see above | The [spacing tokens](#spacing-tokens) |
+
+A pane that is narrower than a phone gets the sizes of a very small phone. If it should keep those of the design, give its `ScalifySection` a config with `minScale: 1` and `minFontScale: 1`.
+
+## How widgets update
+
+- **Methods of the context** build the widget that uses them again, and nothing else.
+- **Extensions on numbers** can't know who uses them. When a value changes that any of them has used, everything below the provider is built once, also `const` widgets. All of it keeps its state. A value that nobody uses builds nothing: an app with only `.s` and `.fz` isn't built again when a phone is turned.
+- **A keyboard** that opens changes no size, so the provider builds nothing for it. Nor does another text size of the system. Flutter does that part by itself.
+
+Ask only for what you need, and a widget is built less often:
+
+```dart
+// Only when the class changes, and not with every pixel of a resize.
+final type = ScalifyProvider.of(context, aspect: ScalifyAspect.type).screenType;
+```
+
+`ScalifyAspect.type` is the class, `.size` the size of the window, and `.scale` the four scales with the limits of text and the spacing tokens. `context.responsiveData` listens to everything. All the methods for sizes, like `context.w()`, already use the right one.
+
+Only `build` methods follow. A size that you read in `initState`, or in a `CustomPainter`, stays as it was. And when number extensions build everything again, work that starts in a `build` method starts again too, like `FutureBuilder(future: load())`. Keep the future in the state, as Flutter asks for anyway.
+
+## Widgets
+
+Each of them follows the nearest provider or section. The links lead to all parameters with their defaults.
+
+| | What it does |
+|---|---|
+| **Layout** | |
+| [`ResponsiveGrid`](#responsivegrid) | A grid with columns for each class, or as many as fit |
+| [`ResponsiveFlex`](#responsiveflex) | A column that becomes a row |
+| [`ResponsiveWrap`](#responsivewrap) | A `Wrap` with scaled gaps |
+| [`ResponsiveLayout`](#responsivelayout) | One layout upright, another one sideways |
+| [`ResponsiveVisibility`](#responsivevisibility) | Shows something in some classes only |
+| [`ResponsiveConstraints`](#responsiveconstraints) | Other limits for each class |
+| [`ResponsiveBuilder`](#responsivebuilder) | A builder with the data of the window |
+| [`ResponsiveNavigation`](#responsivenavigation) | A bar, a rail or a sidebar |
+| [`AnimatedResponsiveTransition`](#animatedresponsivetransition) | Animates from one layout to another |
+| **Parts of a page** | |
+| [`ScalifySection`](#scalifysection) | A part of the page with sizes of its own |
+| [`AppWidthLimiter`](#appwidthlimiter) | Keeps a page from getting too wide |
+| [`ContainerQuery`, `AdaptiveContainer`](#containerquery-and-adaptivecontainer) | Follow the space of a widget, and not the window |
+| [`ScalifyBox`](#scalifybox) | A component that grows like a picture |
+| **Content** | |
+| [`ResponsiveText`](#responsivetext) | Text that shrinks until it fits |
+| [`ResponsiveImage`](#responsiveimage) | Another picture for each class |
+| [`ResponsiveTable`](#responsivetable) | A table, or a card for each row |
+| [`ScalifySliverAppBar` and two more](#slivers) | Slivers with a height or a content for each class |
+| **While you develop** | |
+| [`ScalifyDebugOverlay`](#scalifydebugoverlay) | Shows the size, the class and the scales |
+
+### ResponsiveGrid
+
+Give the columns for the classes, or a smallest width for a tile:
+
+```dart
+ResponsiveGrid(
+  mobile: 2,
+  tablet: 3,
+  desktop: 5,
+  children: tiles,
+)
+
+// As many columns as fit. With 375 pixels, that is 2 of 182.5 each.
+ResponsiveGrid(
+  minItemWidth: 150,
+  itemCount: products.length,
+  itemBuilder: (context, index) => ProductCard(products[index]),
 )
 ```
 
-### Spacing API
+- With an `itemBuilder`, tiles are built when they get near the visible part.
+- The gaps and `minItemWidth` are sizes of the design. `mainAxisExtent`, a fixed height for the tiles, isn't scaled, because only you know how much of it is text.
+- `useSliver: true` makes it a sliver for a `CustomScrollView`. Use that instead of `shrinkWrap` for many tiles.
+- `followParentWidth: true` lets the width of the grid decide about the class, and not that of the window.
 
-| Extension | Output | Example |
-| :--- | :--- | :--- |
-| `.gap` | `SizedBox(height: scaled)` | `Spacing.md.gap` |
-| `.gapW` | `SizedBox(width: scaled)` | `Spacing.sm.gapW` |
-| `.gapAll` | `SizedBox(width: s, height: s)` | `Spacing.lg.gapAll` |
-| `.value` | `double` (raw scaled value) | `Spacing.xl.value` |
-| `.insets` | `EdgeInsets.all(scaled)` | `Spacing.md.insets` |
-| `.insetsH` | `EdgeInsets.symmetric(horizontal:)` | `Spacing.lg.insetsH` |
-| `.insetsV` | `EdgeInsets.symmetric(vertical:)` | `Spacing.sm.insetsV` |
-| `.insetsT` | `EdgeInsets.only(top:)` | `Spacing.md.insetsT` |
-| `.insetsB` | `EdgeInsets.only(bottom:)` | `Spacing.md.insetsB` |
-| `.insetsL` | `EdgeInsets.only(left:)` | `Spacing.sm.insetsL` |
-| `.insetsR` | `EdgeInsets.only(right:)` | `Spacing.sm.insetsR` |
+All parameters: [ResponsiveGrid](https://pub.dev/documentation/flutter_scalify/latest/flutter_scalify/ResponsiveGrid-class.html)
 
-### Default Scale Values
+### ResponsiveFlex
 
-| Tier | Value | Use Case |
-| :---: | :---: | :--- |
-| `xs` | 4 | Tight spacing, chip gaps |
-| `sm` | 8 | List item padding, small gaps |
-| `md` | 16 | Card padding, section gaps |
-| `lg` | 24 | Section spacing, content margins |
-| `xl` | 32 | Large section gaps |
-| `xxl` | 48 | Page-level spacing |
-
-> 💡 All spacing values are automatically scaled via `GlobalResponsive.scaleFactor`.
-
----
-
-## 🔍 ScalifyDebugOverlay — Developer Tools
-
-A draggable, collapsible debug panel showing live responsive metrics. **Zero overhead in release builds.**
-
-### Usage
+A column on phones and a row from 600 pixels on. `breakpoint` or `switchOn` change that. The children keep their state.
 
 ```dart
-ScalifyProvider(
-  builder: (context, child) => MaterialApp(
-    home: ScalifyDebugOverlay(
-      child: child!,
-    ),
-  ),
-  child: const HomeScreen(),
+ResponsiveFlex(
+  spacing: 16,
+  switchOn: ScreenType.tablet,
+  children: const [Photo(), Description()],
 )
 ```
 
-### What It Shows
+- `switchOn` is the largest class that shows a column. The default is `ScreenType.mobile`.
+- An `Expanded` child fills the width of the row, but the height of the column. That has to be limited then.
+- In right-to-left, the row starts on the right. `flipOnRtl: false` keeps it from left to right.
 
-```
-┌─────────────────────────────────┐
-│ 📱 MOBILE                       │
-│ 📐 Size     375 × 812           │
-│ ⚖️  Scale    1.000               │
-│ ↔️  ScaleW   1.000               │
-│ ↕️  ScaleH   1.000               │
-│ 🔤 TextSF   1.00                │
-│ 🔄 Rebuilds 3                   │
-└─────────────────────────────────┘
-```
+All parameters: [ResponsiveFlex](https://pub.dev/documentation/flutter_scalify/latest/flutter_scalify/ResponsiveFlex-class.html)
 
-### Features
+### ResponsiveWrap
 
-- 🎨 **Color-coded** screen type indicator
-- 🖱️ **Draggable** — move anywhere on screen
-- 📐 **Collapsible** — tap header to toggle
-- 🛡️ **Zero production cost** — uses `kDebugMode` guard
-- 🎯 **RepaintBoundary** — isolated repaints
-
-### API
-
-| Parameter | Type | Default | Description |
-| :--- | :--- | :---: | :--- |
-| `enabled` | `bool` | `true` | Enable/disable (still debug-only) |
-| `initialTop` | `double` | `50.0` | Initial Y position |
-| `initialRight` | `double` | `16.0` | Initial X position |
-
----
-
-## 🌐 ResponsiveNavigation — Adaptive Navigation
-
-Automatically switches between `BottomNavigationBar`, `NavigationRail`, and a sidebar drawer based on screen size.
-
-### Usage
-
-```dart
-class MyApp extends StatefulWidget {
-  @override
-  State<MyApp> createState() => _MyAppState();
-}
-
-class _MyAppState extends State<MyApp> {
-  int _selectedIndex = 0;
-
-  final _pages = [
-    const HomePage(),
-    const SearchPage(),
-    const ProfilePage(),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return ResponsiveNavigation(
-      destinations: const [
-        NavDestination(icon: Icons.home, label: 'Home'),
-        NavDestination(icon: Icons.search, label: 'Search'),
-        NavDestination(
-          icon: Icons.person,
-          label: 'Profile',
-          badge: 3,  // Badge support!
-        ),
-      ],
-      selectedIndex: _selectedIndex,
-      onChanged: (i) => setState(() => _selectedIndex = i),
-      body: _pages[_selectedIndex],
-    );
-  }
-}
-```
-
-### Navigation Modes
-
-```
-┌───────────┬───────────────────┬─────────────────────┐
-│  Screen   │   Navigation      │    Breakpoint        │
-├───────────┼───────────────────┼─────────────────────┤
-│  Mobile   │  BottomNavBar     │  ≤ railBreakpoint    │
-│  Tablet   │  NavigationRail   │  ≤ sidebarBreakpoint │
-│  Desktop  │  Sidebar Drawer   │  > sidebarBreakpoint │
-└───────────┴───────────────────┴─────────────────────┘
-```
-
-### Custom Bottom Navigation
-
-Use `bottomNavBuilder` for **full UI control** over the bottom navigation bar:
-
-```dart
-ResponsiveNavigation(
-  destinations: destinations,
-  selectedIndex: _index,
-  onChanged: (i) => setState(() => _index = i),
-  body: pages[_index],
-  bottomNavBuilder: (context, destinations, selected, onChanged) {
-    return BottomNavigationBar(
-      currentIndex: selected,
-      onTap: onChanged,
-      items: destinations.map((d) => BottomNavigationBarItem(
-        icon: Icon(d.icon),
-        label: d.label,
-      )).toList(),
-    );
-  },
-)
-```
-
-### Sidebar Footer, Header & Hidden Items
-
-Add custom widgets to the sidebar and hide specific destinations from it:
-
-```dart
-ResponsiveNavigation(
-  destinations: [
-    NavDestination(icon: Icons.home, label: 'Home'),
-    NavDestination(icon: Icons.search, label: 'Search'),
-    NavDestination(
-      icon: Icons.person,
-      label: 'Profile',
-      showInSidebar: false,  // ✅ Hidden from sidebar, visible in bottom nav
-    ),
-  ],
-  selectedIndex: _index,
-  onChanged: (i) => setState(() => _index = i),
-  body: pages[_index],
-  sidebarHeader: Padding(
-    padding: EdgeInsets.all(16),
-    child: Row(
-      children: [Icon(Icons.apps), SizedBox(width: 8), Text('My App')],
-    ),
-  ),
-  sidebarFooter: ListTile(
-    leading: CircleAvatar(child: Text('A')),
-    title: Text('Alaa Hassan'),
-    subtitle: Text('Admin'),
-  ),
-)
-```
-
-### Nested Navigation
-
-`ResponsiveNavigation` supports nested navigation — the sidebar stays fixed while tab content navigates independently:
-
-```dart
-ResponsiveNavigation(
-  destinations: destinations,
-  selectedIndex: _index,
-  onChanged: (i) => setState(() => _index = i),
-  body: IndexedStack(
-    index: _index,
-    children: [
-      Navigator(  // Each tab has its own navigation stack
-        key: _navKeys[0],
-        onGenerateRoute: (_) => MaterialPageRoute(
-          builder: (_) => ListPage(navKey: _navKeys[0]),
-        ),
-      ),
-      Navigator(key: _navKeys[1], /* ... */),
-    ],
-  ),
-)
-```
-
-> 💡 **Key:** Use `IndexedStack` + per-tab `Navigator` with `GlobalKey<NavigatorState>` to preserve tab state and enable push/pop within each tab while the sidebar remains visible.
-
-### API Reference
-
-| Parameter | Type | Default | Description |
-| :--- | :--- | :---: | :--- |
-| `destinations` | `List<NavDestination>` | required | Nav items |
-| `selectedIndex` | `int` | required | Current selection |
-| `onChanged` | `ValueChanged<int>` | required | Selection callback |
-| `body` | `Widget` | required | Main content |
-| `bottomNavBuilder` | `BottomNavBuilder?` | `null` | Full custom bottom nav UI |
-| `sidebarHeader` | `Widget?` | `null` | Widget above sidebar items |
-| `sidebarFooter` | `Widget?` | `null` | Widget below sidebar items |
-| `drawerWidth` | `double` | `280.0` | Sidebar width |
-| `railExtended` | `bool` | `false` | Rail shows labels inline |
-| `showLabels` | `bool` | `true` | Show rail labels |
-| `elevation` | `double` | `0.0` | Surface elevation |
-| `railBreakpoint` | `ScreenType` | `mobile` | Bottom→Rail switch |
-| `sidebarBreakpoint` | `ScreenType` | `smallDesktop` | Rail→Sidebar switch |
-| `backgroundColor` | `Color?` | theme | Background color |
-| `selectedColor` | `Color?` | primary | Selected item color |
-
-### NavDestination Properties
-
-| Property | Type | Default | Description |
-| :--- | :--- | :---: | :--- |
-| `icon` | `IconData` | required | Icon for the destination |
-| `label` | `String` | required | Label text |
-| `selectedIcon` | `IconData?` | `null` | Icon when selected |
-| `badge` | `int?` | `null` | Badge count (shows as chip) |
-| `showInSidebar` | `bool` | `true` | Whether to show in sidebar mode |
-
----
-
-## 🔄 ResponsiveWrap — Smart Auto-Wrapping
-
-A widget that lays out children horizontally and wraps to the next line automatically when space runs out — perfect for chips, tags, and button groups.
-
-### Usage
+Flutter's `Wrap` with gaps in the size of the design, for chips and tags.
 
 ```dart
 ResponsiveWrap(
   spacing: 12,
   runSpacing: 8,
   children: [
-    FilterChip(label: Text('All')),
-    FilterChip(label: Text('Clothes')),
-    FilterChip(label: Text('Electronics')),
-    FilterChip(label: Text('Shoes')),
-    FilterChip(label: Text('Books')),
+    for (final name in ['All', 'Clothes', 'Shoes'])
+      FilterChip(label: Text(name), onSelected: (isSelected) {}),
   ],
 )
 ```
 
-### API
+`scaleSpacing: false` turns the scaling off. All parameters: [ResponsiveWrap](https://pub.dev/documentation/flutter_scalify/latest/flutter_scalify/ResponsiveWrap-class.html)
 
-| Parameter | Type | Default | Description |
-| :--- | :--- | :---: | :--- |
-| `children` | `List<Widget>` | required | Widgets to layout |
-| `spacing` | `double` | `8.0` | Horizontal gap (auto-scaled) |
-| `runSpacing` | `double` | `8.0` | Vertical gap between lines |
-| `alignment` | `WrapAlignment` | `start` | Main axis alignment |
-| `crossAxisAlignment` | `WrapCrossAlignment` | `center` | Cross axis alignment |
-| `scaleSpacing` | `bool` | `true` | Scale spacing via `.s` |
-| `padding` | `EdgeInsetsGeometry?` | `null` | Outer padding |
+### ResponsiveLayout
 
-> 💡 Unlike `ResponsiveFlex` (Row↔Column), `ResponsiveWrap` wraps items **line by line** without switching direction.
-
----
-
-## 🖼️ ResponsiveImage — Screen-Adaptive Images
-
-Displays different image sources based on screen type, optimizing memory and visual quality.
-
-### Usage
+One layout while the window is higher than wide, or square, and another one while it is wider.
 
 ```dart
-ResponsiveImage(
-  mobile: AssetImage('assets/banner_sm.webp'),
-  tablet: AssetImage('assets/banner_md.webp'),
-  desktop: AssetImage('assets/banner_lg.webp'),
-  fit: BoxFit.cover,
-  height: 200.s,
-  borderRadius: BorderRadius.circular(12),
+ResponsiveLayout(
+  portrait: const SingleColumn(),
+  landscape: const TwoColumns(),
 )
 ```
 
-### With Placeholder & Auto-Optimize
+- It only compares the two sides. A desktop window of 1280×720 is a landscape too.
+- What was typed in one layout is lost when it goes. With `maintainState: true` it stays, but then both are built and laid out all the time, and they don't share what was typed.
+- With `maintainState`, some things reach further than the hidden layout: menus that it has opened, the fields of a `Form` around both, a `PopScope`. And on phones, two lists in it share the scroll controller of the page, unless you give them one.
+
+All parameters: [ResponsiveLayout](https://pub.dev/documentation/flutter_scalify/latest/flutter_scalify/ResponsiveLayout-class.html)
+
+### ResponsiveVisibility
 
 ```dart
-ResponsiveImage(
-  mobile: NetworkImage('https://example.com/sm.jpg'),
-  desktop: NetworkImage('https://example.com/lg.jpg'),
-  autoOptimize: true,  // Decodes at display size to save memory
-  width: 300.w,
-  height: 200.s,
-  placeholder: Center(child: CircularProgressIndicator()),
-  errorWidget: Icon(Icons.broken_image),
+ResponsiveVisibility(
+  hiddenOn: const [ScreenType.watch, ScreenType.mobile],
+  replacement: const MenuButton(),
+  child: const Sidebar(),
 )
 ```
 
-### API
+Give `visibleOn` or `hiddenOn`, not both. `maintainState` works as in `ResponsiveLayout`. All parameters: [ResponsiveVisibility](https://pub.dev/documentation/flutter_scalify/latest/flutter_scalify/ResponsiveVisibility-class.html)
 
-| Parameter | Type | Default | Description |
-| :--- | :--- | :---: | :--- |
-| `mobile` | `ImageProvider` | required | Image for mobile (fallback) |
-| `tablet` | `ImageProvider?` | `null` | Image for tablet |
-| `desktop` | `ImageProvider?` | `null` | Image for desktop |
-| `fit` | `BoxFit` | `cover` | How to fit the image |
-| `autoOptimize` | `bool` | `false` | Decode at display size |
-| `placeholder` | `Widget?` | `null` | Loading placeholder |
-| `errorWidget` | `Widget?` | `null` | Error fallback |
-| `borderRadius` | `BorderRadius?` | `null` | Rounded corners |
-
-> 💡 Fallback chain: `desktop → tablet → mobile` — always displays something.
-
----
-
-## 🎭 AnimatedResponsiveTransition — Smooth Layout Switching
-
-Animates smoothly between different responsive layouts when the screen type changes. Essential for polished Desktop/Web experiences.
-
-### Usage
-
-```dart
-AnimatedResponsiveTransition(
-  duration: Duration(milliseconds: 300),
-  transition: ResponsiveTransitionType.fadeSlide,
-  mobile: CompactCard(),
-  tablet: MediumCard(),
-  desktop: ExpandedCard(),
-)
-```
-
-### Available Transitions
-
-| Type | Visual Effect |
-| :--- | :--- |
-| `ResponsiveTransitionType.fade` | Simple fade between layouts |
-| `ResponsiveTransitionType.fadeSlide` | Fade + horizontal slide |
-| `ResponsiveTransitionType.scale` | Scale up/down transition |
-| `ResponsiveTransitionType.fadeScale` | Fade + subtle scale |
-
-### Custom Transition
-
-```dart
-AnimatedResponsiveTransition(
-  mobile: MobileLayout(),
-  desktop: DesktopLayout(),
-  customTransitionBuilder: (child, animation) {
-    return RotationTransition(turns: animation, child: child);
-  },
-)
-```
-
-### API
-
-| Parameter | Type | Default | Description |
-| :--- | :--- | :---: | :--- |
-| `mobile` | `Widget` | required | Mobile layout (fallback) |
-| `tablet` | `Widget?` | `null` | Tablet layout |
-| `desktop` | `Widget?` | `null` | Desktop layout |
-| `duration` | `Duration` | `300ms` | Animation duration |
-| `curve` | `Curve` | `easeInOut` | Animation curve |
-| `transition` | `ResponsiveTransitionType` | `fade` | Transition type |
-| `customTransitionBuilder` | `Function?` | `null` | Custom override |
-
-> 💡 Animation only triggers on **ScreenType** change — not on sub-pixel resize events.
-
----
-
-## 📊 ResponsiveTable — Adaptive Data Display
-
-A table that automatically switches between a full `DataTable` on desktop and a card list on mobile. Supports sorting, column hiding, and custom card layouts.
-
-### Basic Usage
-
-```dart
-ResponsiveTable(
-  columns: ['Name', 'Price', 'Status', 'Date'],
-  rows: [
-    ['iPhone 15', '\$999', 'Available', '2024-01-15'],
-    ['MacBook Pro', '\$1999', 'Sold Out', '2024-02-20'],
-    ['AirPods', '\$249', 'Available', '2024-03-10'],
-  ],
-  hiddenColumnsOnMobile: [3],  // Hide 'Date' on mobile
-)
-```
-
-### Custom Mobile Cards
-
-```dart
-ResponsiveTable(
-  columns: ['Name', 'Price', 'Status'],
-  rows: products.map((p) => [p.name, p.price, p.status]).toList(),
-  mobileCardBuilder: (context, row, headers) => Card(
-    child: ListTile(
-      leading: Icon(Icons.shopping_bag),
-      title: Text(row[0].toString()),
-      subtitle: Text(row[1].toString()),
-      trailing: Chip(label: Text(row[2].toString())),
-    ),
-  ),
-  onRowTap: (index, row) => print('Tapped: $row'),
-)
-```
-
-### With Sorting
-
-```dart
-ResponsiveTable(
-  columns: ['Name', 'Price'],
-  rows: data,
-  showSortIndicator: true,
-  sortColumnIndex: _sortIndex,
-  sortAscending: _ascending,
-  onSort: (column, ascending) {
-    setState(() {
-      _sortIndex = column;
-      _ascending = ascending;
-      _sortData();
-    });
-  },
-)
-```
-
-### Modes
-
-```
-┌──────────┬───────────────────────────┐
-│  Screen  │   Display Mode            │
-├──────────┼───────────────────────────┤
-│  Mobile  │  Card list (lazy loaded)  │
-│  Tablet  │  Full DataTable           │
-│  Desktop │  Full DataTable           │
-└──────────┴───────────────────────────┘
-```
-
-### API
-
-| Parameter | Type | Default | Description |
-| :--- | :--- | :---: | :--- |
-| `columns` | `List<String>` | required | Column headers |
-| `rows` | `List<List<dynamic>>` | required | Row data |
-| `mobileCardBuilder` | `Function?` | `null` | Custom card builder |
-| `hiddenColumnsOnMobile` | `List<int>?` | `null` | Columns to hide |
-| `onRowTap` | `Function?` | `null` | Row tap callback |
-| `tableBreakpoint` | `ScreenType` | `mobile` | Card→Table switch |
-| `showSortIndicator` | `bool` | `false` | Show sort arrows |
-| `onSort` | `Function?` | `null` | Sort callback |
-| `horizontalScroll` | `bool` | `true` | Scroll on overflow |
-| `cardSpacing` | `double` | `8.0` | Gap between cards |
-
-> 💡 Mobile cards use `ListView.builder` for lazy rendering — O(visible) performance even with 1000+ rows.
-
----
-
-## 🧮 ResponsiveConstraints — Screen-Adaptive Constraints
-
-Applies different `BoxConstraints` based on screen type — precise control over min/max dimensions per device.
-
-### Usage
-
-```dart
-ResponsiveConstraints(
-  mobile: BoxConstraints(maxWidth: 350, minHeight: 100),
-  tablet: BoxConstraints(maxWidth: 500, minHeight: 120),
-  desktop: BoxConstraints(maxWidth: 800, minHeight: 150),
-  child: ProductCard(),
-)
-```
-
-### Centered with Alignment
+### ResponsiveConstraints
 
 ```dart
 ResponsiveConstraints(
   alignment: Alignment.center,
-  mobile: BoxConstraints(maxWidth: 350),
-  desktop: BoxConstraints(maxWidth: 600),
-  child: LoginForm(),
+  mobile: const BoxConstraints(maxWidth: 350),
+  desktop: const BoxConstraints(maxWidth: 600),
+  child: const LoginForm(),
 )
 ```
 
-### With Scaled Constraints
+- Without an `alignment`, it can't make a child smaller than its parent demands. That is how constraints work in Flutter.
+- The limits are logical pixels. `scaleConstraints: true` makes them sizes of the design.
+
+All parameters: [ResponsiveConstraints](https://pub.dev/documentation/flutter_scalify/latest/flutter_scalify/ResponsiveConstraints-class.html)
+
+### ResponsiveBuilder
 
 ```dart
-ResponsiveConstraints(
-  scaleConstraints: true,  // Values multiply by scaleFactor
-  mobile: BoxConstraints(maxWidth: 300),
-  desktop: BoxConstraints(maxWidth: 700),
-  child: ContentArea(),
+ResponsiveBuilder(
+  builder: (context, data) => Text(
+    data.isSmallScreen ? 'Menu' : 'Menu and settings',
+    style: TextStyle(fontSize: context.fz(14)),
+  ),
 )
 ```
 
-### API
+It is built again with every change of the window. For the class alone, `context.valueByScreen` is built less often. All parameters: [ResponsiveBuilder](https://pub.dev/documentation/flutter_scalify/latest/flutter_scalify/ResponsiveBuilder-class.html)
 
-| Parameter | Type | Default | Description |
-| :--- | :--- | :---: | :--- |
-| `mobile` | `BoxConstraints` | required | Constraints for mobile |
-| `tablet` | `BoxConstraints?` | `null` | Constraints for tablet |
-| `desktop` | `BoxConstraints?` | `null` | Constraints for desktop |
-| `alignment` | `AlignmentGeometry?` | `null` | Align constrained child |
-| `scaleConstraints` | `bool` | `false` | Scale values by `scaleFactor` |
+### ResponsiveNavigation
 
----
+A `NavigationBar` at the bottom of a phone, a `NavigationRail` from 600 pixels on, and a sidebar from 1200 on. The page in it keeps its state when the navigation changes: its text, its focus, its place in a list and its own pages.
 
-## 🏗️ ScalifySliver — Responsive Sliver Widgets
+```dart
+ResponsiveNavigation(
+  destinations: const [
+    NavDestination(icon: Icons.home, label: 'Home'),
+    NavDestination(icon: Icons.receipt_long, label: 'Orders', badge: 3),
+    NavDestination(icon: Icons.settings, label: 'Settings'),
+  ],
+  selectedIndex: _index,
+  onChanged: (index) => setState(() => _index = index),
+  body: _pages[_index],
+)
+```
 
-A complete set of responsive Sliver widgets for `CustomScrollView`. Includes 3 widgets:
+- `railFrom` and `sidebarFrom` name the first class with a rail or a sidebar. Null means never, so `sidebarFrom: null` keeps the rail in the widest window too.
+- `bottomNavBuilder` builds a bar of your own for phones.
+- `sidebarHeader` and `sidebarFooter` stand above and below the destinations of the sidebar.
+- A keyboard covers the navigation and doesn't move it. A `SafeArea` in the page keeps nothing free twice.
+- It needs at least two destinations. On a phone of 240 pixels, a bar has room for five with 48 pixels each.
+- `drawerWidth`, the width of the sidebar, isn't scaled and doesn't grow with the text. For larger text, give it more, for example `100 + 66 * MediaQuery.textScalerOf(context).scale(14) / 14`.
+- On the smallest phones, larger labels don't fit under the icons and end with dots. Flutter's own `NavigationBarTheme` with `labelBehavior: NavigationDestinationLabelBehavior.alwaysHide` leaves them out there. Screen readers still say them.
 
-### ScalifySliverAppBar
+To give every tab pages of its own, put a `Navigator` for each into an `IndexedStack`. Then Android's back button needs a `NavigatorPopHandler`, or it leaves the app from every page:
 
-A responsive `SliverAppBar` with per-screen expanded heights.
+```dart
+class ShopTabs extends StatefulWidget {
+  const ShopTabs({super.key});
+
+  @override
+  State<ShopTabs> createState() => _ShopTabsState();
+}
+
+class _ShopTabsState extends State<ShopTabs> {
+  final _navigators = [
+    GlobalKey<NavigatorState>(),
+    GlobalKey<NavigatorState>(),
+  ];
+  int _tab = 0;
+
+  @override
+  Widget build(BuildContext context) => ResponsiveNavigation(
+    destinations: const [
+      NavDestination(icon: Icons.storefront, label: 'Catalog'),
+      NavDestination(icon: Icons.settings, label: 'Settings'),
+    ],
+    selectedIndex: _tab,
+    onChanged: (tab) => setState(() => _tab = tab),
+    body: IndexedStack(
+      index: _tab,
+      children: [
+        for (final (index, navigator) in _navigators.indexed)
+          NavigatorPopHandler<void>(
+            enabled: index == _tab,
+            // Flutter asks the hidden tabs too. They must not close a page.
+            onPopWithResult: index == _tab
+                ? (_) => navigator.currentState!.maybePop()
+                : null,
+            child: Navigator(
+              key: navigator,
+              onGenerateRoute: (settings) => MaterialPageRoute<void>(
+                builder: (context) => index == 0
+                    ? const CatalogPage()
+                    : const SettingsPage(),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+}
+```
+
+From Android 14 on, Flutter's default transition also shows a preview while somebody swipes back. With several navigators, it closed a page in every tab at once. The example sets `FadeForwardsPageTransitionsBuilder` for Android in its theme, and then the gesture is an ordinary step back.
+
+All parameters: [ResponsiveNavigation](https://pub.dev/documentation/flutter_scalify/latest/flutter_scalify/ResponsiveNavigation-class.html), [NavDestination](https://pub.dev/documentation/flutter_scalify/latest/flutter_scalify/NavDestination-class.html)
+
+### AnimatedResponsiveTransition
+
+```dart
+AnimatedResponsiveTransition(
+  transition: ResponsiveTransitionType.fadeSlide,
+  mobile: const CompactCard(),
+  tablet: const MediumCard(),
+  desktop: const ExpandedCard(),
+)
+```
+
+- It animates when another widget is shown, and not at every new class. Two widgets of one type without a key count as different. Give both the same key if they are the same one.
+- If the window goes back in the middle of it, the old layout turns around with its state. Otherwise a layout that goes loses its state.
+- The types are `fade`, `fadeSlide`, `scale` and `fadeScale`. `customTransitionBuilder` takes one of your own.
+
+All parameters: [AnimatedResponsiveTransition](https://pub.dev/documentation/flutter_scalify/latest/flutter_scalify/AnimatedResponsiveTransition-class.html)
+
+### ScalifySection
+
+A part of the page that counts as a window of its own, for example a list beside its details. In it, the methods of the context and all widgets of this package follow its width.
+
+```dart
+Row(
+  crossAxisAlignment: CrossAxisAlignment.stretch,
+  children: const [
+    SizedBox(
+      width: 300,
+      child: ScalifySection(child: ScalifyTheme(child: Sidebar())),
+    ),
+    Expanded(
+      child: ScalifySection(child: ScalifyTheme(child: Details())),
+    ),
+  ],
+)
+```
+
+- **Use the methods of the context in it.** `100.w` has no context, so it gives the size of the window there too.
+- Text of the theme follows the section only with a `ScalifyTheme` in it, as above.
+- It hears of the notches, system bars and the keyboard only as far as they reach into it. For that it needs a fixed width and height, like from a `SizedBox` or an `Expanded`. Where its content decides about the size, it may keep more space free than needed.
+- A `Scaffold` makes its body lower while a keyboard is open. A section in that body gets lower too, and if its height becomes the shorter side, everything in it gets smaller while somebody types. To prevent that, set `resizeToAvoidBottomInset: false` and leave the space for the keyboard free inside of the section, with `MediaQuery.viewInsetsOf(context).bottom`.
+- Beside or above a `ResponsiveNavigation`, a section hears of the part of the keyboard that really covers it.
+- Don't move a section because of the insets in it. It could go back and forth for ever. After a while, it notices and keeps the larger ones.
+
+All parameters: [ScalifySection](https://pub.dev/documentation/flutter_scalify/latest/flutter_scalify/ScalifySection-class.html)
+
+### AppWidthLimiter
+
+```dart
+AppWidthLimiter(
+  maxWidth: 1200,
+  minWidth: 360,
+  backgroundColor: const Color(0xFFE2E8F0),
+  child: const MyPage(),
+)
+```
+
+- In a wider window, the page stands in the middle. In a narrower one than `minWidth`, it scrolls sideways. It keeps its state at both limits.
+- Inside, `MediaQuery.sizeOf` and the methods of the context follow the width of the page. Number extensions and the text of the theme follow the window. A `ScalifyTheme` inside changes the latter.
+- Put it around the content and not around the whole `Scaffold`. Then the app bar and the scroll bar still reach the edges of the window.
+- A `Text` without a style takes that of the `Scaffold`, which stands outside. A `DefaultTextStyle` inside of the limiter helps.
+
+All parameters: [AppWidthLimiter](https://pub.dev/documentation/flutter_scalify/latest/flutter_scalify/AppWidthLimiter-class.html)
+
+### ContainerQuery and AdaptiveContainer
+
+Both follow the space that a widget gets, and not the window. So one card can look different in a narrow list and in a wide one.
+
+```dart
+AdaptiveContainer(
+  breakpoints: const [300, 500],
+  xs: const CompactCard(),
+  sm: const NormalCard(),
+  md: const DetailedCard(),
+)
+
+ContainerQuery(
+  onChanged: (previous, current) => debugPrint('Now ${current.tier}'),
+  builder: (context, query) => Text('${query.width.round()} pixels wide'),
+)
+```
+
+- The tiers are `xs`, `sm`, `md`, `lg`, `xl` and `xxl`. Without `breakpoints`, they begin at 240, 600, 900, 1200 and 1800.
+- `AdaptiveContainer` reports in debug builds if one of its widgets can never appear with these breakpoints.
+- `onChanged` is called for another tier, or once the size is 4 pixels away from the last report. It isn't called for the first size.
+- They change the layout and not the sizes. For sizes, use a `ScalifySection` or a `ScalifyBox`.
+
+All parameters: [ContainerQuery](https://pub.dev/documentation/flutter_scalify/latest/flutter_scalify/ContainerQuery-class.html), [AdaptiveContainer](https://pub.dev/documentation/flutter_scalify/latest/flutter_scalify/AdaptiveContainer-class.html)
+
+### ScalifyBox
+
+A component with a design of its own, that keeps its proportions at every size, like a picture. For a ticket, a credit card or a gauge.
+
+```dart
+ScalifyBox(
+  referenceWidth: 320,
+  referenceHeight: 200,
+  fit: ScalifyFit.contain,
+  builder: (context, ls) => Container(
+    width: ls.w(320),
+    height: ls.h(200),
+    padding: ls.p(16),
+    decoration: BoxDecoration(borderRadius: ls.br(12)),
+    child: Text('4,056', style: TextStyle(fontSize: ls.fz(40))),
+  ),
+)
+```
+
+- Only the sizes that go through `ls` follow the box.
+- The default fit is `ScalifyFit.width`, which ignores the height. `contain` looks at both and needs a `referenceHeight`.
+- Text in it can get as small as 4 pixels, and as large as 400. `minFontSize` and `maxFontSize` change that. The system's text size still comes on top.
+
+All parameters: [ScalifyBox](https://pub.dev/documentation/flutter_scalify/latest/flutter_scalify/ScalifyBox-class.html), [LocalScaler](https://pub.dev/documentation/flutter_scalify/latest/flutter_scalify/LocalScaler-class.html)
+
+### ResponsiveText
+
+```dart
+ResponsiveText(
+  'Welcome to our amazing shop',
+  shortText: 'Welcome',
+  style: TextStyle(fontSize: context.fz(24)),
+  autoResize: true,
+  minFontSize: 12,
+  maxLines: 1,
+)
+```
+
+- With `autoResize`, it has the largest size at which it fits into its lines, its height and without a broken word. It is measured as it is drawn, with the system's text size.
+- If it doesn't fit at `minFontSize` either, `overflow` decides. The default is dots.
+- `shortText` replaces it in windows and sections of the class `mobile` or `watch`.
+- Without `maxLines`, it takes as many lines as it needs.
+- `stepGranularity` says how far apart the sizes are that it tries. The default is 0.5 pixels.
+- There is a `LayoutBuilder` in it only with `autoResize`. Then it can't be in an `IntrinsicHeight`.
+
+All parameters: [ResponsiveText](https://pub.dev/documentation/flutter_scalify/latest/flutter_scalify/ResponsiveText-class.html)
+
+### ResponsiveImage
+
+```dart
+ResponsiveImage(
+  mobile: const AssetImage('assets/banner_small.jpg'),
+  tablet: const AssetImage('assets/banner_medium.jpg'),
+  desktop: const AssetImage('assets/banner_large.jpg'),
+  height: context.s(200),
+  width: double.infinity,
+  autoOptimize: true,
+)
+```
+
+- Only the picture of the current class is loaded. When the class changes, the old one stays until the new one is there.
+- `autoOptimize` decodes only as many pixels as the screen shows, which saves memory for large files. It is good for photos as JPEG. Thin lines and small text in a PNG suffer if the file has more than about twice as many pixels in each direction as needed.
+- With `autoOptimize`, a new size can decode the file once more. A `NetworkImage` is downloaded again for that.
+- `width` and `height` are logical pixels and aren't scaled.
+
+All parameters: [ResponsiveImage](https://pub.dev/documentation/flutter_scalify/latest/flutter_scalify/ResponsiveImage-class.html)
+
+### ResponsiveTable
+
+A `DataTable` from 600 pixels on, and a card for each row below that.
+
+```dart
+ResponsiveTable(
+  columns: const ['Name', 'Price', 'Status', 'Date'],
+  rows: [for (final p in products) [p.name, p.price, p.status, p.date]],
+  hiddenColumnsOnMobile: const [3],
+  onRowTap: (index, row) => open(products[index]),
+)
+```
+
+- With `onSort`, people sort a table with the names of its columns, and cards with a row of chips above them. The table doesn't sort anything itself. `sortSemanticLabel` is what a screen reader says for the direction. Its default is English.
+- `mobileCardBuilder` builds a card of your own.
+- **Cards are built when they get near the visible part, as long as the height of the table is limited**, like in the body of a page or an `Expanded`. Inside another scroll view, all of them are built at once.
+- **A table always builds all its rows**, because the widest cell decides about the width of a column. See [Performance](#performance). For many rows, show them in pages.
+- It takes the whole width, so a `Center` around it has no effect. In a dialog, it needs a `SizedBox` with a width.
+- To pull down a few cards in a `RefreshIndicator`, set `cardPhysics: const AlwaysScrollableScrollPhysics()`. A table with few rows can't be pulled down.
+- When the window changes from cards to a table, it starts at the first row again.
+
+All parameters: [ResponsiveTable](https://pub.dev/documentation/flutter_scalify/latest/flutter_scalify/ResponsiveTable-class.html)
+
+### Slivers
+
+`ScalifySliverAppBar` has a height for each class, `ScalifySliverHeader` another sliver for each class, and `ScalifySliverPersistentHeader` a header that shrinks and stays at the top.
 
 ```dart
 CustomScrollView(
   slivers: [
     ScalifySliverAppBar(
       title: 'My Store',
-      mobileExpandedHeight: 200,
-      desktopExpandedHeight: 350,
+      mobileExpandedHeight: context.s(200),
+      desktopExpandedHeight: context.s(280),
       flexibleBackground: Image.asset('assets/banner.jpg', fit: BoxFit.cover),
-      pinned: true,
-    ),
-    // ... more slivers
-  ],
-)
-```
-
-### ScalifySliverHeader
-
-Displays different sliver widgets based on screen type.
-
-```dart
-ScalifySliverHeader(
-  mobile: SliverToBoxAdapter(child: CompactSearchBar()),
-  desktop: SliverToBoxAdapter(child: ExpandedSearchBar()),
-)
-```
-
-### ScalifySliverPersistentHeader
-
-A responsive sticky header with adjustable max/min heights.
-
-```dart
-ScalifySliverPersistentHeader(
-  mobileMaxHeight: 60,
-  desktopMaxHeight: 100,
-  pinned: true,
-  builder: (context, shrinkOffset, overlapsContent) {
-    final progress = shrinkOffset / 40;
-    return Container(
-      color: Colors.blue.withAlpha((200 * (1 - progress)).toInt()),
-      child: Center(child: Text('Sticky Header')),
-    );
-  },
-)
-```
-
-### Full Example
-
-```dart
-CustomScrollView(
-  slivers: [
-    ScalifySliverAppBar(
-      title: 'Products',
-      mobileExpandedHeight: 180,
-      desktopExpandedHeight: 300,
-      flexibleBackground: Image.network(bannerUrl, fit: BoxFit.cover),
     ),
     ScalifySliverPersistentHeader(
-      mobileMaxHeight: 50,
-      desktopMaxHeight: 80,
-      builder: (_, __, ___) => FilterBar(),
+      mobileMaxHeight: 80,
+      builder: (context, shrinkOffset, overlapsContent) => ColoredBox(
+        color: Theme.of(context).colorScheme.surface,
+        child: Center(
+          // The offset goes on growing, so keep the value between 0 and 1.
+          child: Opacity(
+            opacity: (1 - shrinkOffset / 40).clamp(0.0, 1.0),
+            child: const Text('Filters'),
+          ),
+        ),
+      ),
     ),
-    ResponsiveGrid(
-      useSliver: true,
-      mobile: 2,
-      desktop: 4,
-      itemCount: products.length,
-      itemBuilder: (ctx, i) => ProductCard(products[i]),
-    ),
+    ResponsiveGrid(useSliver: true, mobile: 2, desktop: 4, children: tiles),
   ],
 )
 ```
 
-### ScalifySliverAppBar API
+- The heights are logical pixels and aren't scaled. Write `context.s(200)` if they should be.
+- A long title in the closed bar ends with dots. If there are `actions`, give it a `titlePadding` with room for them.
 
-| Parameter | Type | Default | Description |
-| :--- | :--- | :---: | :--- |
-| `title` | `String` | required | Title text |
-| `mobileExpandedHeight` | `double` | `200.0` | Height on mobile |
-| `tabletExpandedHeight` | `double?` | `null` | Height on tablet |
-| `desktopExpandedHeight` | `double?` | `null` | Height on desktop |
-| `flexibleBackground` | `Widget?` | `null` | Background widget |
-| `pinned` | `bool` | `true` | Stay visible on scroll |
-| `floating` | `bool` | `false` | Show on scroll up |
-| `stretch` | `bool` | `true` | Stretch on over-scroll |
+All parameters: [ScalifySliverAppBar](https://pub.dev/documentation/flutter_scalify/latest/flutter_scalify/ScalifySliverAppBar-class.html), [ScalifySliverHeader](https://pub.dev/documentation/flutter_scalify/latest/flutter_scalify/ScalifySliverHeader-class.html), [ScalifySliverPersistentHeader](https://pub.dev/documentation/flutter_scalify/latest/flutter_scalify/ScalifySliverPersistentHeader-class.html)
 
----
+### ScalifyDebugOverlay
 
-## 🔄 Live Resizing (Desktop & Web)
-
-For instant UI updates while dragging the window:
-
-**Option 1: ResponsiveBuilder (Recommended)**
+A small panel with the size, the class, the four scales, the system's text size, and how often the provider had new data. It only exists in debug builds. It can stand around the whole app:
 
 ```dart
-ResponsiveBuilder(
-  builder: (context, data) {
-    return Scaffold(
-      body: Center(
-        child: Text("${data.width.toInt()}px", style: TextStyle(fontSize: 20.fz)),
-      ),
-    );
-  },
+void main() => runApp(const ScalifyDebugOverlay(child: MyApp()));
+```
+
+A tap opens and closes it, and it can be moved. "Updates" isn't the number of rebuilds in your app. All parameters: [ScalifyDebugOverlay](https://pub.dev/documentation/flutter_scalify/latest/flutter_scalify/ScalifyDebugOverlay-class.html)
+
+## Accessibility
+
+- **Text size.** Flutter applies the system's setting, once, and nothing in this package limits it. That is also true for the curved sizes of Android 14, where large text grows less than small text. If your app must have a limit, `MediaQuery.withClampedTextScaling` of Flutter sets one.
+- **Icons don't grow with that setting,** as everywhere in Flutter. `IconThemeData(applyTextScaling: true)` in your theme changes that, and `ScalifyTheme` keeps it.
+- **Taps.** Everything to tap in these widgets has at least 48×48 pixels, down to a window of 240×390. A bar with more than five places on such a phone can't have that.
+- **Keyboard.** The Tab key scrolls to whatever it comes to in `ResponsiveNavigation` and `ResponsiveTable`, in both directions. Elsewhere, Flutter only scrolls on and not back to the start of a page. [`focus_in_sight.dart`](https://github.com/alaa989/flutter_scalify/blob/main/example/lib/shared/focus_in_sight.dart) of the example repairs that in 40 lines, for your own pages.
+- **Screen readers.** The bar, the rail and the sidebar are lists of tabs, with "Tab 1 of 3" in the language of the app. A card with `onRowTap` is a button.
+
+## Right-to-left and localization
+
+<img src="https://raw.githubusercontent.com/alaa989/flutter_scalify/main/screenshots/arabic.png" alt="The catalog of the example in Arabic: the sidebar is on the right, and the details of a print are on the left" width="100%">
+
+The example in Arabic. One button in its bar changes between English and Arabic, and everything is mirrored: the sidebar, the order of the tiles, the table, the badges and the place of the back button.
+
+- **All widgets follow the direction of the text,** without a setting.
+- **`ResponsiveFlex` mirrors its row** by default. With `flipOnRtl: false`, the first child stays on the left, for example for the buttons of a music player.
+- **Left and right stay left and right.** `.pl`, `.pr`, `.brl`, `.brr`, `.insetsL` and `.insetsR` don't mirror. `.ps`, `.pe`, `.pd`, `.brs`, `.bre`, `.insetsS` and `.insetsE` do.
+- **Text of the theme keeps the measures of its language.** Flutter has other sizes and heights for scripts like Arabic or Chinese, and `ScalifyTheme` scales those.
+- **One word is English unless you change it:** `sortSemanticLabel` of `ResponsiveTable`, which only a screen reader says.
+
+```dart
+Container(
+  padding: context.ps(16),
+  decoration: BoxDecoration(borderRadius: context.brs(12)),
+  child: const Text('Starts where the text starts'),
 )
 ```
 
-**Option 2: Direct Subscription**
+## Watches
 
-```dart
-@override
-Widget build(BuildContext context) {
-  context.responsiveData;  // 👈 Subscribe to resize events
-  return Scaffold(/* ... */);
-}
-```
-
----
-
-## 🧠 Advanced: How the Engine Works
-
-### Configurable Rebuild Tolerance
-
-Scalify uses a **dual-tolerance** system to prevent unnecessary rebuilds:
-
-- **`rebuildWidthPxThreshold`** (default 4.0px) — Ignores sub-pixel size changes
-- **`rebuildScaleThreshold`** (default 0.01) — Ignores scale changes < 1%
-
-```
-Screen: 375px → 377px (2px diff < 4px threshold)
-Scale:  1.000 → 1.005 (0.005 diff < 0.01 threshold)
-→ No rebuild! ✅
-```
-
-Internally, Quantized IDs (×1000) are still used for `InheritedModel` aspect-based comparisons to ensure fast integer equality checks.
-
-### InheritedModel Aspects
-
-Enable granular notifications to rebuild widgets **only** when specific data changes:
-
-```dart
-// Only rebuilds when screen TYPE changes (not on every pixel resize)
-ScalifyProvider.of(context, aspect: ScalifyAspect.type);
-
-// Only rebuilds when scale FACTOR changes
-ScalifyProvider.of(context, aspect: ScalifyAspect.scale);
-
-// Only rebuilds when text scale changes (accessibility)
-ScalifyProvider.of(context, aspect: ScalifyAspect.text);
-```
-
-Enable in config:
-
-```dart
-ScalifyConfig(enableGranularNotifications: true)
-```
-
-### Debounce on Resize
-
-On Desktop/Web, window resizing fires hundreds of events per second. Scalify debounces platform-driven resize events with a configurable window (`debounceWindowMillis`, default 120ms), calculating the layout **once** after the user stops dragging. Parent-driven updates (e.g., `didChangeDependencies`) remain synchronous for instant response.
-
-```dart
-// Disable debounce for instant updates:
-ScalifyConfig(debounceWindowMillis: 0)
-
-// Increase debounce for weaker devices:
-ScalifyConfig(debounceWindowMillis: 200)
-```
-
-### Nested Providers & Performance (`observeMetrics`)
-
-When nesting `ScalifyProvider` (e.g., for a split-screen section), the inner provider should **not** listen to window resize events directly, as this creates a "double debounce" race condition with the parent provider, causing UI lag.
-
-To fix this, set `observeMetrics: false` on the nested provider:
+Off by default, because Flutter doesn't say whether a screen is a watch. Without it, a window of 200×200 is a very small phone.
 
 ```dart
 ScalifyProvider(
-  config: sectionConfig,
-  observeMetrics: false, // ⚡️ Disables internal resize listener
-  child: SectionContent(),
+  config: const ScalifyConfig(watch: ScalifyWatchConfig(isRound: true)),
+  child: child,
 )
 ```
 
-This ensures the inner provider updates **synchronously** when its parent rebuilds, resulting in 60fps performance during window resizing. `ScalifySection` handles this automatically.
+- A window counts as a watch if its shorter side is under 250 pixels and the longer one at most 1.35 times as long. So phones of 240×390 stay phones.
+- Watches have a design of their own, 200×200, and all four scales are the same, from 0.9 to 1.2.
+- `context.responsiveData.roundScreenInset` is what content has to keep free at the edges of a round screen: 29.3 pixels at 200×200. Put that padding into the content, and not around an `AppWidthLimiter`. What it leaves would be too long for a watch.
+- `watch:` parameters, like those of `ResponsiveGrid` and `valueByScreen`, only count with this on.
 
-### 4K Smart Dampening
+This was tested in windows of the size of a watch, and not on a real one.
 
-For screens wider than `memoryProtectionThreshold` (default 1920px):
+## Several windows
 
-```
-Normal: scale = screenWidth / designWidth
-4K:     scale = thresholdScale + (excessWidth / designWidth × dampFactor)
-```
+Every window needs a `ScalifyProvider` of its own. Use the methods of the context in such an app: number extensions have no context, so in all windows they follow the first provider, and the other windows get those values one frame later. Debug builds warn about that.
 
-This prevents text from becoming 5× the intended size on ultra-wide monitors.
+The same is true for a frame that only plays another size, like the preview of the example. Number extensions follow it only if it is above the provider.
 
----
+## Name clashes
 
-## 📋 Migration from v2.x → v3.0.0
-
-### 1. Builder Pattern (Recommended)
-
-```diff
-- MaterialApp(
--   builder: (context, child) => ScalifyProvider(child: child),
--   home: HomeScreen(),
-- )
-+ ScalifyProvider(
-+   builder: (context, child) => MaterialApp(home: child),
-+   child: const HomeScreen(),
-+ )
-```
-
-### 2. Context API for `const` Widgets
-
-```diff
-- // Won't update in const trees
-- Text("Hi", style: TextStyle(fontSize: 16.fz))
-
-+ // Always updates via context
-+ Builder(
-+   builder: (context) => Text(
-+     "Hi",
-+     style: TextStyle(fontSize: context.sp(16)),
-+   ),
-+ )
-```
-
-### 3. Percentage Scaling (New)
+Other packages also put `.w`, `.h` or `.r` on numbers. If a file imports two of them, Dart can't decide. Hide the ones of this package there, and use the methods of the context, which stay:
 
 ```dart
-SizedBox(width: 50.pw)   // 50% of screen width
-SizedBox(height: 25.hp)  // 25% of screen height
+import 'package:flutter_scalify/flutter_scalify.dart' hide ResponsiveExtension;
+
+SizedBox(width: context.w(100), height: context.h(40))
 ```
 
-### 4. Theme Scaling (New)
+A prefix doesn't help here, because Dart applies extensions also through a prefix. For the class `Spacing`, it does:
 
 ```dart
-MaterialApp(
-  theme: ThemeData.light().scale(context),
-)
+import 'package:flutter_scalify/flutter_scalify.dart' hide Spacing;
+import 'package:flutter_scalify/flutter_scalify.dart' as scalify show Spacing;
+
+scalify.Spacing.md.gap
 ```
 
----
+## Known limits
 
-## 🧪 Testing
+**Tables**
 
-The package includes **312 comprehensive tests** covering all widgets, extensions, and edge cases:
+- A table with 200 rows and 5 columns creates about 17,400 widgets at once. On a Redmi Note 8 that takes about 0.9 seconds when the phone is turned, with and without this package. See [Performance](#performance).
+- With `onRowTap`, Flutter's `DataTable` makes a button of every cell. So 200 rows have about 1,000 stops for the Tab key. A filter or pages help.
 
-```bash
-flutter test --reporter compact
-# 00:04 +312: All tests passed!
+**Badges at very large text**
+
+- The number on an icon is never made smaller than the user wants. With a text size of 2.0×, one digit covers 32% of its icon in the bar of a phone 393 pixels wide. Flutter's own badge covers 43% there. The label below stays readable.
+- In right-to-left it is the mirror image. In an extended rail and in the sidebar, it stands behind the label.
+- In a bar of 240 pixels with five places, "99+" at 2.0× reaches the next icon.
+
+**Layout**
+
+- `ScalifySection`, `AppWidthLimiter`, `ScalifyBox`, `ContainerQuery`, `AdaptiveContainer`, `ResponsiveNavigation` and a text with `autoResize` have a `LayoutBuilder` in them. Flutter doesn't let anybody ask that for its natural size, so they can't be in an `IntrinsicHeight`, and in a dialog they need a `SizedBox` with a width.
+- The insets of a section that has just appeared or moved can be right one frame late.
+- For 200 ms after a change, text without a style of its own changes a little later than the rest. Flutter's `Material` animates it.
+
+**Not checked**
+
+These builds and devices weren't available, so nothing here was seen on them:
+
+- iOS, macOS and Linux
+- a screen reader by ear. The tree that a screen reader gets was checked in tests, on Android and in a browser
+- the text sizes of Android 14 on a device. They were tested with Android's own tables
+- the back gesture of Android 14 on a device. It was tested with the messages that Android sends
+- real windows larger than 1709×1047, and a real watch
+- Flutter 3.50.0 itself. Everything ran with 3.50.4
+
+## Performance
+
+Measured on a **Redmi Note 8** (2019, 60 Hz, Android 11) in profile mode with Flutter 3.50.4: the example app, once with this package, and once with a stand-in that has the same names, but fixed sizes and Flutter's plain widgets. Three runs each in turn, airplane mode on, battery at 97% and about 25 °C, times from Flutter's own timeline. The numbers are those of the middle run, in milliseconds. A frame at 60 Hz has 16.7.
+
+| | Build: average, 99% within | Raster: average | Without the package: build, raster |
+|---|---|---|---|
+| Scroll 200 orders | 4.5, 24.0 | 13.0 | 4.7, 24.2 and 12.7 |
+| Open the keyboard three times | 5.3, 18.7 | 12.3 | 6.1, 16.6 and 11.2 |
+| Open every tab for the first time | 4.8, 54.8 | 12.7 | 5.1, 53.9 and 12.9 |
+| Switch every tab, twice around | 4.2, 14.0 | 12.2 | 3.9, 11.6 and 12.3 |
+
+While scrolling and switching tabs, the difference is within the scatter between two runs. **Turning the phone is where you see a cost.** Each turn takes one long frame. This is the middle one of 15:
+
+| One turn | With the package | Without |
+|---|---|---|
+| The home page | 54 ms (47 to 97) | 30 ms (27 to 41) |
+| 200 orders, from cards to the table | 895 ms | 864 ms |
+| 200 orders, from the table back to cards | 449 ms | 454 ms |
+
+- The home page has 29 parts that find out their own width, like text that shrinks to fit and sections. The stand-in has 3.
+- Raster is the work of Flutter's renderer. A bare list of text takes 13.2 to 13.7 ms on this phone too. So part of the frames miss the 16.7 ms, with and without the package: 85 and 88 of 780 while scrolling.
+- Memory at the start: 147 MB with the package and 140 without.
+
+How many widgets are built again, counted on the same phone in a debug build, one sample each:
+
+| | With the package | Without |
+|---|---|---|
+| The keyboard opens once | 733 to 933 | 1,134 to 1,346 |
+| The phone is turned, home page | 453, and 318 new ones | 317, and 312 new ones |
+
+In a laptop window between 1280 and 1360 pixels wide, no size changes, and dragging it builds about 330 widgets for each step of 8 pixels. In a window narrower than about 450, every pixel changes all sizes, and a step builds thousands. The `MaterialApp` is never built again. If that is too much for a page, use the methods of the context instead of number extensions.
+
+To repeat the measurement, connect a phone and run this in the folder `example`:
+
+```shell
+flutter drive --profile --no-dds --endless-trace-buffer --driver=test_driver/integration_test.dart --target=integration_test/frame_times_test.dart
 ```
 
-### Test Coverage by Feature
+## Moving from 3.x to 4.0.0
 
-| Feature | Tests |
-| :--- | :---: |
-| Core Extensions (`.w`, `.h`, `.s`, `.fz`, etc.) | 50 |
-| ResponsiveGrid | 30+ |
-| ResponsiveVisibility | 15+ |
-| ResponsiveFlex | 15+ |
-| ResponsiveText | 8 |
-| ResponsiveSpacing | 12 |
-| ScalifyDebugOverlay | 4 |
-| ResponsiveNavigation | 11 |
-| ResponsiveWrap | 10 |
-| ResponsiveImage | 11 |
-| AnimatedResponsiveTransition | 12 |
-| ResponsiveTable | 9 |
-| ResponsiveConstraints | 9 |
-| ScalifySliver (AppBar/Header/Persistent) | 10 |
-| Container Queries, ScalifyBox, etc. | 30+ |
+1. Raise your app to Flutter 3.50, and move it to `material_ui`: [one command](#your-app-has-to-use-material_ui).
+2. Put the provider into `MaterialApp.builder`, with a `ScalifyTheme` below it: [Setup](#setup). Remove `theme.scale(context)` from the `MaterialApp`, or the text is scaled twice.
+3. Remove the settings that are gone. The analyzer names them.
+4. Look at the app in a few sizes. Large windows look different now, on purpose.
 
----
+### Sizes are different
 
-## Author
+All names stay. What they give is the same on phones that are held upright and up to 450 pixels wide, except for `.h`, for text on small phones, and for the system's text size. Everywhere else it has changed:
 
-**Alaa Hassan Damad**
-- Email: alaahassanak772@gmail.com
-- Country: Iraq
+| Window | `16.fz` in 3.1 | `16.fz` now | `16.w` in 3.1 | `16.w` now |
+|---|---|---|---|---|
+| 240×427 | 8.4 | 12.8 | 10.2 | 10.2 |
+| 375×812 | 16.0 | 16.0 | 16.0 | 16.0 |
+| 812×375 | 8.0 | 16.0 | 34.6 | 20.0 |
+| 1280×720 | 14.2 | 19.9 | 54.6 | 25.8 |
+| 1920×1080 | 21.3 | 20.6 | 64.0 | 27.4 |
+| 3840×2160 | 42.6 | 21.8 | 64.0 | 30.4 |
 
----
+| Name | 3.x | 4.0.0 |
+|---|---|---|
+| `.fz`, `context.fz()` | Multiplied by the system's text size, which Flutter did too | Flutter does it, once. Never below 11 pixels because of the window |
+| `context.sp()` | The scale of `.s`, without limits | The same as `context.fz()` |
+| `.iz` | The same as `.s` | Grows like text |
+| `.s` `.r` `.p` `.br` | The smaller one of width and height | The shorter side, so a turn changes nothing |
+| `.w` `.h` and their paddings | Up to 4 times the design | Within 1.25 times of `.s` |
+| `.pw` `.hp` | Up to 4 pixels out of date | Exact |
+| Extensions on numbers in a section | Whatever provider wrote last | The window. Use the context there |
+| `const` widgets with such numbers | Kept old sizes | Follow, and keep their state |
+| `ThemeData.scale(context)` | Lost fonts, weights and some sizes | Changes sizes only. A `ThemeData()` of its own has no sizes to read before `Theme.of` |
 
-## License
+### Gone, or with another name
 
-MIT License — see [LICENSE](LICENSE) for details.
+| 3.x | 4.0.0 |
+|---|---|
+| `respectTextScaleFactor` | Nothing. Flutter does it |
+| `memoryProtectionThreshold`, `highResScaleFactor` | `uiGrowth`, `fontGrowth`. The old ones never took effect |
+| `autoSwapDimensions` | Nothing. Turning works without it |
+| `debounceWindowMillis`, `observeMetrics` | Nothing. They had no effect |
+| `rebuildScaleThreshold`, `rebuildWidthPxThreshold` | Nothing. They caused old sizes |
+| `enableGranularNotifications` | `ScalifyAspect`, which always works now |
+| `legacyContainerTierMapping`, `showDeprecationBanner` | Nothing |
+| `ScalifyConfig.minWidth` | `AppWidthLimiter.minWidth` |
+| `watchBreakpoint` | `ScalifyConfig.watch` |
+| `ScalifyAspect.text`, `textScaleFactor` of the data and the helper | `MediaQuery.textScalerOf(context)` |
+| `ResponsiveData.identity`, `fromMediaQuery`, `isOverMaxWidth`, the getters that end with `Id` | `ScalifyProvider.of(context)`, or `ResponsiveData.maybeFromSize` for a size of your own |
+| `GlobalResponsive.update` | Nothing. `GlobalResponsive.data` can only be read |
+| `ScalifySpacing.init` | `ScalifyConfig(spacing: ...)` |
+| `ScalifyBuilder` | `ResponsiveBuilder` |
+| `railBreakpoint: ScreenType.tablet` | `railFrom: ScreenType.smallDesktop`: the first class with a rail, and not the last one without. For never, null instead of `largeDesktop` |
+| `sidebarBreakpoint` | `sidebarFrom`, in the same way |
+| Imports of `package:flutter_scalify/responsive_scale/...` | `package:flutter_scalify/flutter_scalify.dart` |
+
+### Widgets that behave differently
+
+- **`ScalifyProvider`**: `of(context)` throws without a provider, where it returned defaults. `maybeOf` returns null. A `ScalifySection` needs a provider above it.
+- **`ResponsiveGrid`**: `minItemWidth` is a real minimum, so there are fewer and wider tiles. A class without a number takes that of the next smaller one, so `mobile: 1` alone is one column everywhere.
+- **`ResponsiveFlex`**: becomes a row from 600 pixels on, and not from 900. `flipOnRtl` is true by default. `spacing` is no box between the children any more, which shows with `spaceEvenly`.
+- **`ResponsiveText`**: wraps without `maxLines`, where it was one line with dots.
+- **`ResponsiveTable`**: takes the whole width, scrolls if its height is limited, and has chips to sort cards. Choosing the sorted column again turns the direction around. For the Tab key it is one group, so in an app with an `OrderedTraversalPolicy`, a number for the table needs a `FocusTraversalOrder` around it.
+- **`ResponsiveNavigation`**: its page keeps its state. The keyboard covers it. The labels take the fonts of the theme and the colors of the widget, and the rail has the full height.
+- **`elevation`** of `ResponsiveNavigation` and `ScalifySliverAppBar`: a real shadow, where Material 3 showed none.
+- **`ScalifySliverAppBar`**: the title stands where Flutter puts it, beside the back button and not over it.
+- **`ResponsiveImage`**: a small desktop shows `smallDesktop` or `tablet`. The old picture stays until the new one is there.
+- **`AnimatedResponsiveTransition`**: animates only if another widget is shown.
+- **`ContainerQuery`**: has default breakpoints, where it was always `xs`. `onChanged` gets the last report and the new size, where both were the same.
+- **`AdaptiveContainer`**: reports a widget that can never appear.
+- **`AppWidthLimiter`**: reports the real width of the page, and keeps its state at both limits.
+- **`ScalifySliverPersistentHeader`**: always shows the latest content, where `builder` was only used once.
+- **Insets**: a section and a limiter only hear of what reaches into them.
+- **Watch parameters**: count only with `ScalifyConfig.watch`.
+- **`ScalifyBox`**: a fit other than `width` without a `referenceHeight` is an error in release builds too.
+- **`ScalifyDebugOverlay`**: "Updates" instead of "Rebuilds", which counted the panel itself.
+
+Everything else that changed is in the [changelog](https://github.com/alaa989/flutter_scalify/blob/main/CHANGELOG.md).
+
+## Coming from flutter_screenutil
+
+Compared with version 5.9.3.
+
+| flutter_screenutil | flutter_scalify |
+|---|---|
+| `ScreenUtilInit` around the app | `ScalifyProvider` in `MaterialApp.builder`: [Setup](#setup) |
+| `designSize: Size(375, 812)` | `designWidth: 375, designHeight: 812` |
+| `16.sp` | `16.fz` or `context.sp(16)` |
+| `16.w` `16.h` `16.r` | The same names. For most sizes, `16.s` |
+| `1.sw` `0.5.sh` | `100.pw` `50.hp` |
+| `20.verticalSpace` `20.horizontalSpace` | `20.sbh` `20.sbw` |
+| `REdgeInsets.all(8)` | `8.p` |
+
+What looks different: `.w` and `.h` there grow with the screen without a limit, so on a tablet and a desktop, things are smaller here. On phones, widths are the same.
+
+The names are the same, so one file can't use both packages. Move file by file, with [`hide ResponsiveExtension`](#name-clashes) where both are imported.
+
+## Coming from sizer
+
+**Take care: `.w` and `.h` have the same name and another meaning.** In sizer 3 they are percent of the screen, here they are sizes of the design. `50.w` compiles in both.
+
+| sizer | flutter_scalify |
+|---|---|
+| `Sizer(builder: ...)` around the app | `ScalifyProvider` in `MaterialApp.builder`: [Setup](#setup) |
+| `50.w` `20.h` | `50.pw` `20.hp` |
+| `15.sp` `15.dp` | `15.fz`, with the number from your design |
+| `Device.screenType` | `context.responsiveData.screenType` |
+| `Device.orientation` | `MediaQuery.orientationOf(context)`, or `ResponsiveLayout` |
+
+Replace `.w` and `.h` first, in the whole project, and then the import.
+
+## Testing an app that uses it
+
+Give the test window a size, and pump your real app. A `MediaQuery` that only claims a size isn't enough, because the layout still has that of the window:
+
+```dart
+import 'package:flutter_scalify/flutter_scalify.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  for (final size in const [Size(240, 390), Size(393, 851), Size(1280, 720)]) {
+    testWidgets('the app fits into $size', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = size;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+
+      // An overflow fails the test by itself.
+      await tester.pumpWidget(const MyApp());
+      await tester.pumpAndSettle();
+      expect(find.byType(HomePage), findsOneWidget);
+    });
+  }
+
+  testWidgets('a widget of its own needs a provider', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: (context, child) => ScalifyProvider(child: child),
+        home: const CompactCard(),
+      ),
+    );
+    expect(find.byType(CompactCard), findsOneWidget);
+  });
+}
+```
+
+The package itself has 1,386 tests, and the example 187. In a clone of the repository, `flutter test` runs them, in the root and in `example`.
+
+## Example
+
+[`example/`](https://github.com/alaa989/flutter_scalify/tree/main/example) is a small shop with a catalog, 200 orders and settings, and a page for every feature of this package. An inspector in it changes the size of the window, the text size, the language, the direction and every setting, while you watch.
+
+```shell
+cd example
+flutter run
+```
+
+It starts in English, and one button in the bar changes to Arabic. There is a [short guide](https://github.com/alaa989/flutter_scalify/blob/main/QUICK_START.md) as well.
+
+Found a mistake? Please open an [issue](https://github.com/alaa989/flutter_scalify/issues).
+
+## Author and license
+
+Alaa Hassan Damad. [MIT license](https://github.com/alaa989/flutter_scalify/blob/main/LICENSE).
