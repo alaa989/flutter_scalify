@@ -7,7 +7,9 @@ cd example
 flutter run
 ```
 
-It starts in **English**, whatever the language of your device is. The button with the translate icon in the bar changes the whole app to **Arabic**, from right to left, and back. The open page, the text in a form and the place in a list stay. It is the same setting as the language on the page "Settings" and in the inspector.
+The download from pub.dev has no folders for the platforms. There, run `flutter create .` first.
+
+It starts in **English**, whatever the language of your device is. The button with the translate icon in the bar changes the whole app to **Arabic**, from right to left, and back. The open page, the text in a form and the place in a list stay. It is the same setting as the language on the page "Settings" and in the inspector. Where the bar has no room for the button, on a watch and on a second page of a very small phone, use one of those.
 
 It works without a network: all pictures are in the app. Only the web version loads Flutter's engine and its fonts from Google's servers.
 

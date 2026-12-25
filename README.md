@@ -163,7 +163,7 @@ Without a provider, the methods of the context throw an error that says so. Exte
 
 The **shorter side** of the window decides how large things are. So turning a phone changes neither `.s` nor the size of text, and a window of 812×375 has the same ones as a phone of 375×812.
 
-- **Up to 1.2 times the design, sizes follow the window exactly.** On a phone 393 wide, a design of 375 is drawn 1.05 times as large. On very small phones, text stops shrinking at 0.8 times the design, and everything else at 0.5.
+- **Up to 1.2 times the design, sizes follow the window exactly.** On a phone 393 wide, a design of 375 is drawn 1.05 times as large. On very small phones, text stops shrinking at 0.8 times the design, and `.s` at 0.5.
 - **Beyond that, they grow slowly.** A large screen shows more content instead of larger controls. Text and icons grow even more slowly than the rest.
 - **Text never shrinks below 11 pixels.** Text that was designed smaller than that doesn't shrink at all.
 - **`.w` and `.h` also follow the width and the height, but only a little.** Both stay within 1.25 times of `.s`.
@@ -840,6 +840,7 @@ ScalifyProvider(
 - A window counts as a watch if its shorter side is under 250 pixels and the longer one at most 1.35 times as long. So phones of 240×390 stay phones.
 - Watches have a design of their own, 200×200, and all four scales are the same, from 0.9 to 1.2.
 - `context.responsiveData.roundScreenInset` is what content has to keep free at the edges of a round screen: 29.3 pixels at 200×200. Put that padding into the content, and not around an `AppWidthLimiter`. What it leaves would be too long for a watch.
+- `designSize`, `breakpoint`, `maxAspectRatio`, `minScale` and `maxScale` of [ScalifyWatchConfig](https://pub.dev/documentation/flutter_scalify/latest/flutter_scalify/ScalifyWatchConfig-class.html) change these numbers.
 - `watch:` parameters, like those of `ResponsiveGrid` and `valueByScreen`, only count with this on.
 
 This was tested in windows of the size of a watch, and not on a real one.
@@ -873,7 +874,7 @@ scalify.Spacing.md.gap
 
 **Tables**
 
-- A table with 200 rows and 5 columns creates about 17,400 widgets at once. On a Redmi Note 8 that takes about 0.9 seconds when the phone is turned, with and without this package. See [Performance](#performance).
+- A table with 200 rows and 5 columns creates about 17,400 widgets at once. On a Redmi Note 8 that takes 0.8 to 0.9 seconds when the phone is turned, with and without this package. See [Performance](#performance).
 - With `onRowTap`, Flutter's `DataTable` makes a button of every cell. So 200 rows have about 1,000 stops for the Tab key. A filter or pages help.
 
 **Badges at very large text**
@@ -902,7 +903,7 @@ These builds and devices weren't available, so nothing here was seen on them:
 
 ## Performance
 
-Measured on a **Redmi Note 8** (2019, 60 Hz, Android 11) in profile mode with Flutter 3.50.4: the example app, once with this package, and once with a stand-in that has the same names, but fixed sizes and Flutter's plain widgets. Three runs each in turn, the phone in Arabic with its text size at 1.4×, airplane mode on, battery at 97% and about 25 °C, times from Flutter's own timeline. The numbers are those of the middle run, in milliseconds. A frame at 60 Hz has 16.7.
+Measured on a **Redmi Note 8** (2019, 60 Hz, Android 11) in profile mode with Flutter 3.50.4: the example app, once with this package, and once with a stand-in that has the same names, but fixed sizes and Flutter's plain widgets. Three runs each in turn, the phone in Arabic with its text size at 1.4×, airplane mode on, battery at 97% and about 25 °C, times from Flutter's own timeline. The numbers are those of the middle run, in milliseconds. A frame at 60 Hz has 16.7. A second round, three more runs each, measured the released example, which starts in English.
 
 | | Build: average, 99th percentile | Raster: average | Without the package: build, raster |
 |---|---|---|---|
@@ -911,13 +912,13 @@ Measured on a **Redmi Note 8** (2019, 60 Hz, Android 11) in profile mode with Fl
 | Open every tab for the first time | 4.8, 54.8 | 12.7 | 5.1, 53.9 and 12.9 |
 | Switch every tab, twice around | 4.2, 14.0 | 12.2 | 3.9, 11.6 and 12.3 |
 
-While scrolling and switching tabs, the difference is within the scatter between two runs. While the keyboard opens, a frame takes about 1.2 ms less to build and 1.3 ms more to draw. **Turning the phone is where you see a cost.** Each turn takes one long frame. This is the middle one of 15:
+While scrolling and with the tabs, the package made the average frame between 0.2 ms shorter and 0.3 ms longer, to build and to draw, in both rounds. While the keyboard opens, a frame takes about 1.2 ms less to build, and 0.6 to 1.3 ms more to draw. **Turning the phone is where you see a cost.** Each turn takes one long frame. These are the middle ones:
 
-| One turn | With the package | Without |
-|---|---|---|
-| The home page | 54 ms (47 to 97) | 30 ms (27 to 41) |
-| 200 orders, from cards to the table | 895 ms | 864 ms |
-| 200 orders, from the table back to cards | 449 ms | 454 ms |
+| One turn | With the package | Without | Second round |
+|---|---|---|---|
+| The home page | 54 ms (47 to 97) | 30 ms (27 to 41) | 48 and 35 ms |
+| 200 orders, from cards to the table | 895 ms | 864 ms | 771 and 744 ms |
+| 200 orders, from the table back to cards | 449 ms | 454 ms | 510 and 378 ms |
 
 - The home page has 29 parts that find out their own width, like text that shrinks to fit and sections. The stand-in has 3.
 - Raster is the work of Flutter's renderer. A bare list of text takes 13.2 to 13.7 ms on this phone too. So some frames take longer than 16.7 ms to draw, with and without the package: 85 of 780 and 88 of 774 while scrolling.
