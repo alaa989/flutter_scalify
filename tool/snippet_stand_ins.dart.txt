@@ -1,0 +1,125 @@
+// What the code samples of the documentation use and don't show. See check_snippets.dart.
+import 'package:material_ui/material_ui.dart';
+
+/// A sample stands in the `State` of a widget, because some of them call `setState`.
+abstract class SampleState extends State<StatefulWidget> {
+  Widget get child => throw UnimplementedError();
+  List<Widget> get tiles => throw UnimplementedError();
+  List<Product> get products => throw UnimplementedError();
+  int get count => throw UnimplementedError();
+  void open(Product product) => throw UnimplementedError();
+
+  @override
+  Widget build(BuildContext context) => throw UnimplementedError();
+}
+
+class Product {
+  const Product(this.name, this.price, this.status, this.date);
+
+  final String name;
+  final double price;
+  final String status;
+  final String date;
+}
+
+class ProductCard extends StandIn {
+  const ProductCard(this.product, {super.key});
+
+  final Product product;
+}
+
+abstract class StandIn extends StatelessWidget {
+  const StandIn({super.key});
+
+  @override
+  Widget build(BuildContext context) => throw UnimplementedError();
+}
+
+class MyApp extends StandIn {
+  const MyApp({super.key});
+}
+
+class MyPage extends StandIn {
+  const MyPage({super.key});
+}
+
+class HomePage extends StandIn {
+  const HomePage({super.key});
+}
+
+class CompactCard extends StandIn {
+  const CompactCard({super.key});
+}
+
+class NormalCard extends StandIn {
+  const NormalCard({super.key});
+}
+
+class DetailedCard extends StandIn {
+  const DetailedCard({super.key});
+}
+
+class MediumCard extends StandIn {
+  const MediumCard({super.key});
+}
+
+class ExpandedCard extends StandIn {
+  const ExpandedCard({super.key});
+}
+
+class SmallCard extends StandIn {
+  const SmallCard({super.key});
+}
+
+class LargeCard extends StandIn {
+  const LargeCard({super.key});
+}
+
+class LoginForm extends StandIn {
+  const LoginForm({super.key});
+}
+
+class Photo extends StandIn {
+  const Photo({super.key});
+}
+
+class Description extends StandIn {
+  const Description({super.key});
+}
+
+class SingleColumn extends StandIn {
+  const SingleColumn({super.key});
+}
+
+class TwoColumns extends StandIn {
+  const TwoColumns({super.key});
+}
+
+class MenuButton extends StandIn {
+  const MenuButton({super.key});
+}
+
+class Sidebar extends StandIn {
+  const Sidebar({super.key});
+}
+
+class Details extends StandIn {
+  const Details({super.key});
+}
+
+class CompactHeader extends StandIn {
+  const CompactHeader({super.key});
+}
+
+class LargeHeader extends StandIn {
+  const LargeHeader({super.key});
+}
+
+class CatalogPage extends StandIn {
+  const CatalogPage({super.key});
+}
+
+class SettingsPage extends StandIn {
+  const SettingsPage({super.key});
+}
+
