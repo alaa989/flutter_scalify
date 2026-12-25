@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -47,5 +48,26 @@ void expectNoTextIsCut(WidgetTester tester, Finder places, String where) {
           '${paragraph.size}, $where',
     );
     whole.dispose();
+  }
+}
+
+/// Fails if a word of the texts in [places] goes on in the next line.
+void expectNoWordIsBroken(WidgetTester tester, Finder places, String where) {
+  final texts = find.descendant(of: places, matching: find.byType(RichText));
+  expect(texts, findsWidgets, reason: where);
+  for (final text in texts.evaluate()) {
+    final paragraph = text.renderObject! as RenderParagraph;
+    for (final word in RegExp(
+      r'\S+',
+    ).allMatches(paragraph.text.toPlainText())) {
+      final boxes = paragraph.getBoxesForSelection(
+        TextSelection(baseOffset: word.start, extentOffset: word.end),
+      );
+      expect(
+        boxes.map((box) => box.top).toSet(),
+        hasLength(1),
+        reason: '"${word[0]}", $where',
+      );
+    }
   }
 }

@@ -96,7 +96,11 @@ class NumberTile extends StatelessWidget {
                     SizedBox(height: context.s(8)),
                     Expanded(child: nameText),
                     valueText,
-                    noteText,
+                    // Always two lines, so that the numbers of all tiles are in one line.
+                    SizedBox(
+                      height: heightOfLines(context, styles.bodySmall!, 2),
+                      child: noteText,
+                    ),
                   ],
                 )
               : Row(

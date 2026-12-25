@@ -1,9 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter_scalify/flutter_scalify.dart';
 import 'package:flutter_scalify_example/features/dashboard/goal_card.dart';
 import 'package:flutter_scalify_example/features/dashboard/latest_orders_card.dart';
 import 'package:flutter_scalify_example/features/dashboard/number_tile.dart';
 import 'package:flutter_scalify_example/features/dashboard/revenue_card.dart';
+import 'package:flutter_scalify_example/features/dashboard/welcome.dart';
 import 'package:flutter_scalify_example/features/shop/shop.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -107,6 +110,68 @@ void main() {
     await tester.pumpAndSettle();
     expect(_valueOf(tester, 'Orders to pack'), '8');
     expect(_valueOf(tester, 'Prints running low'), '2');
+  });
+
+  testWidgets('four tiles side by side have their numbers in one line', (
+    tester,
+  ) async {
+    // The note of one of them has only one line.
+    for (final size in const [Size(1280, 720), Size(3840, 2160)]) {
+      final window = ExampleWindow(tester, size);
+      await window.open(const PlaygroundSettings(locale: Locale('en')));
+      final values = [
+        for (final tile in find.byType(NumberTile).evaluate())
+          tester
+              .getRect(
+                find.descendant(
+                  of: find.byWidget(tile.widget),
+                  matching: find.text((tile.widget as NumberTile).value),
+                ),
+              )
+              .bottom,
+      ];
+      expect(values, hasLength(4));
+      expect(values.toSet(), hasLength(1), reason: '$size: $values');
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('no line runs through the dark ground of the name', (
+    tester,
+  ) async {
+    // Seen in a real window: two dark areas met in the middle of a pixel, and the picture shone
+    // through there.
+    for (final size in windows.where((size) => size.height > 500)) {
+      final window = ExampleWindow(tester, size);
+      await window.open(_english);
+      final place = tester.getRect(find.byType(Welcome));
+      final drawn =
+          tester.binding.renderViews.single.debugLayer! as OffsetLayer;
+      final lights = (await tester.runAsync(() async {
+        final image = await drawn.toImage(Offset.zero & size);
+        final bytes = (await image.toByteData())!;
+        final width = image.width;
+        image.dispose();
+        // The middle of 40 pixels in each line, so that a star of the picture doesn't count.
+        final right = place.right.round() - 20;
+        return [
+          for (var y = place.top.ceil() + 1; y < place.bottom.floor() - 1; y++)
+            ([
+              for (var x = right - 40; x < right; x++)
+                bytes.getUint8((y * width + x) * 4),
+            ]..sort())[20],
+        ];
+      }))!;
+      expect(lights.toSet().length, greaterThan(5), reason: 'a drawing');
+      for (var y = 1; y < lights.length - 1; y++) {
+        expect(
+          lights[y] - math.max(lights[y - 1], lights[y + 1]),
+          lessThan(3),
+          reason: '$size, line $y of $lights',
+        );
+      }
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('a bar is as long as its share of the best day', (tester) async {

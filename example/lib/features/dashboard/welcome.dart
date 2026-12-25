@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter_scalify/flutter_scalify.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,8 +10,6 @@ import '../shop/shop.dart';
 /// The name of the shop in front of a picture, and its message.
 class Welcome extends StatelessWidget {
   const Welcome({super.key});
-
-  static const Color _ground = Color(0x8C000000);
 
   @override
   Widget build(BuildContext context) {
@@ -39,48 +39,31 @@ class Welcome extends StatelessWidget {
                 minHeight: context.responsiveData.isShort ? 0 : context.s(132),
               ),
               alignment: Alignment.bottomCenter,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // White text needs a dark ground, whatever part of the picture is behind it. The
-                  // rest of the picture stays clear.
-                  Container(
-                    height: space,
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0x00000000), _ground],
+              child: CustomPaint(
+                painter: GroundPainter(fade: space),
+                child: Padding(
+                  padding: EdgeInsets.all(space),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        settings.name.isEmpty
+                            ? strings.usualShopName
+                            : settings.name,
+                        style: styles.headlineSmall!.copyWith(
+                          color: Colors.white,
+                        ),
                       ),
-                    ),
+                      Text(
+                        settings.message.isEmpty
+                            ? strings.usualMessage
+                            : settings.message,
+                        style: styles.bodyLarge!.copyWith(color: Colors.white),
+                      ),
+                    ],
                   ),
-                  Container(
-                    color: _ground,
-                    padding: EdgeInsets.fromLTRB(space, 0, space, space),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          settings.name.isEmpty
-                              ? strings.usualShopName
-                              : settings.name,
-                          style: styles.headlineSmall!.copyWith(
-                            color: Colors.white,
-                          ),
-                        ),
-                        Text(
-                          settings.message.isEmpty
-                              ? strings.usualMessage
-                              : settings.message,
-                          style: styles.bodyLarge!.copyWith(
-                            color: Colors.white,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ],
@@ -88,4 +71,31 @@ class Welcome extends StatelessWidget {
       ),
     );
   }
+}
+
+/// White text needs a dark ground, whatever part of the picture is behind it. The rest of the
+/// picture stays clear.
+///
+/// The ground and its soft edge are one drawing. Two boxes would meet in the middle of a pixel in
+/// most windows, and the picture would shine through there as a thin line.
+class GroundPainter extends CustomPainter {
+  const GroundPainter({required this.fade});
+
+  /// How high the soft edge at the top is.
+  final double fade;
+
+  static const color = Color(0x8C000000);
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawRect(
+    Offset.zero & size,
+    Paint()
+      ..shader = ui.Gradient.linear(Offset.zero, Offset(0, fade), [
+        color.withAlpha(0),
+        color,
+      ]),
+  );
+
+  @override
+  bool shouldRepaint(GroundPainter oldDelegate) => fade != oldDelegate.fade;
 }

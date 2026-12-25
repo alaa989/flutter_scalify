@@ -4,6 +4,7 @@ import 'package:flutter_scalify/flutter_scalify.dart';
 import 'package:flutter_scalify_example/app/strings.dart';
 import 'package:flutter_scalify_example/app/themes.dart';
 import 'package:flutter_scalify_example/features/catalog/print_page.dart';
+import 'package:flutter_scalify_example/features/dashboard/welcome.dart';
 import 'package:flutter_scalify_example/features/orders/order_details.dart';
 import 'package:flutter_scalify_example/features/shop/shop.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -283,6 +284,7 @@ int _expectContrast(WidgetTester tester, String where) {
         color,
       DecoratedBox(decoration: ShapeDecoration(:final color?)) => color,
       Ink(decoration: ShapeDecoration(:final color?)) => color,
+      CustomPaint(painter: GroundPainter()) => GroundPainter.color,
       _ => null,
     };
     final behind = color == null ? ground : Color.alphaBlend(color, ground);

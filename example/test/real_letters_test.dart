@@ -1,5 +1,7 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter_scalify/flutter_scalify.dart';
+import 'package:flutter_scalify_example/lab/pages/navigation_page.dart';
+import 'package:flutter_scalify_example/lab/panes.dart';
 import 'package:flutter_scalify_example/playground/window_caption.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -107,5 +109,41 @@ void main() {
         await tester.pumpWidget(const SizedBox());
       }
     }
+  });
+
+  testWidgets('the sidebar in the lab breaks no word', (tester) async {
+    var sidebars = 0;
+    for (final size in windows) {
+      for (final (scale, isLinear) in const [
+        (1.0, true),
+        (1.4, true),
+        (2.0, true), // set in the system before Android 14
+        (1.3, false), (1.5, false), (2.0, false), // and since then
+      ]) {
+        final window = ExampleWindow(tester, size);
+        await window.open(
+          PlaygroundSettings(
+            locale: const Locale('en'),
+            textScale: scale,
+            hasNonLinearText: !isLinear,
+          ),
+        );
+        await window.push(const NavigationPage());
+        final where = '$size at $scale×${isLinear ? '' : ' of Android 14'}';
+        Finder inDemo(Type type) => find.descendant(
+          of: find.byType(ClassPane),
+          matching: find.byType(type),
+        );
+        // Where the pane has no room for a sidebar, a rail or a bar is there.
+        if (inDemo(NavigationRail).evaluate().isEmpty &&
+            inDemo(NavigationBar).evaluate().isEmpty) {
+          sidebars++;
+          expectNoWordIsBroken(tester, inDemo(ResponsiveNavigation), where);
+        }
+        window.expectNoError(where);
+        await tester.pumpWidget(const SizedBox());
+      }
+    }
+    expect(sidebars, greaterThan(60));
   });
 }
