@@ -1,6 +1,6 @@
 # Quick start
 
-From an empty app to a page that fits a phone, a tablet and a desktop window. It needs Flutter 3.50 or later.
+From an empty app to a page that fits a phone, a tablet and a desktop window. It needs Flutter 3.50 or later, which comes with Dart 3.14.
 
 ## 1. Add the packages
 

@@ -18,6 +18,7 @@ The same app while its window gets wider and narrower again:
 
 - [When to use it](#when-to-use-it)
 - [Requirements](#requirements)
+- [Installation](#installation)
 - [Setup](#setup)
 - [How sizes work](#how-sizes-work)
 - [Sizes in your code](#sizes-in-your-code)
@@ -62,8 +63,24 @@ You don't have to use all of it. The sizes work without the widgets, and most wi
 | Platforms | Android, iOS, Linux, macOS, web and Windows. [Known limits](#known-limits) says what was tested where |
 | Dependencies | One direct dependency: [`material_ui`](https://pub.dev/packages/material_ui), published by flutter.dev. It brings a few packages of its own |
 
+## Installation
+
 ```shell
 flutter pub add flutter_scalify material_ui
+```
+
+Or add both to your `pubspec.yaml` by hand:
+
+```text
+dependencies:
+  flutter_scalify: ^4.0.0
+  material_ui: ^1.14.0
+```
+
+and run:
+
+```shell
+flutter pub get
 ```
 
 ### Your app has to use `material_ui`
